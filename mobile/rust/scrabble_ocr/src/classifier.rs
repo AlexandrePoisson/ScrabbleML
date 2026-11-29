@@ -200,12 +200,70 @@ impl BoardOcr {
     ) -> Result<BoardReading, OcrError> {
         let inputs = crate::board_inputs(photo, corners, opts, self.info.image_size)?;
         let mut cells = self.classify(&inputs)?;
+        let mut quarter_turns = 0;
+        if opts.auto_orient {
+            (cells, quarter_turns) = self.orient(&inputs, cells)?;
+        }
         for c in cells.iter_mut() {
             if c.prob < opts.min_confidence {
                 c.label = '.';
             }
         }
-        Ok(BoardReading { cells })
+        Ok(BoardReading {
+            cells,
+            quarter_turns,
+        })
+    }
+
+    /// Read the tiles turned by 0 to 3 quarter turns, keep the turn with
+    /// the highest mean log-probability, and turn the grid the same way.
+    fn orient(&mut self, inputs: &[Img], cells: Vec<Cell>) -> Result<(Vec<Cell>, u8), OcrError> {
+        const N: usize = crate::pipeline::BOARD_SIZE;
+        let tiles: Vec<usize> = (0..cells.len())
+            .filter(|&i| cells[i].label != '.')
+            .collect();
+        if tiles.len() < 3 {
+            return Ok((cells, 0));
+        }
+        let fit = |cs: &[Cell]| {
+            cs.iter()
+                .map(|c| (c.prob.max(1e-6) as f64).ln())
+                .sum::<f64>()
+                / cs.len() as f64
+        };
+        let mut best: (f64, u8, Vec<Cell>) = (
+            fit(&tiles.iter().map(|&i| cells[i]).collect::<Vec<_>>()),
+            0,
+            Vec::new(),
+        );
+        let mut turned: Vec<Img> = tiles.iter().map(|&i| inputs[i].clone()).collect();
+        for k in 1..4u8 {
+            turned = turned.iter().map(rotate_cw).collect();
+            let read = self.classify(&turned)?;
+            let f = fit(&read);
+            if f > best.0 {
+                best = (f, k, read);
+            }
+        }
+        let (_, k, read) = best;
+        if k == 0 {
+            return Ok((cells, 0));
+        }
+        let mut upright = cells;
+        for (&i, c) in tiles.iter().zip(read) {
+            upright[i] = c;
+        }
+        // Turning the board clockwise moves cell (r, c) to (c, N-1-r).
+        for _ in 0..k {
+            let mut next = upright.clone();
+            for r in 0..N {
+                for c in 0..N {
+                    next[c * N + (N - 1 - r)] = upright[r * N + c];
+                }
+            }
+            upright = next;
+        }
+        Ok((upright, k))
     }
 
     /// Read the rack: `corners` enclose its tiles in `photo` pixels (any
@@ -223,4 +281,18 @@ impl BoardOcr {
             .filter(|c| c.label != '.' && c.prob >= opts.min_confidence)
             .collect())
     }
+}
+
+/// A square gray image turned a quarter turn clockwise.
+fn rotate_cw(img: &Img) -> Img {
+    let n = img.width;
+    debug_assert_eq!(img.height, n);
+    let mut out = Img::new(n, n, 1);
+    for y in 0..n {
+        for x in 0..n {
+            // Source (x, y) goes to (n-1-y, x).
+            out.data[x * n + (n - 1 - y)] = img.data[y * n + x];
+        }
+    }
+    out
 }

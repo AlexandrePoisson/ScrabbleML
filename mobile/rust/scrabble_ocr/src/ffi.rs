@@ -49,7 +49,8 @@ fn reading_json(r: &BoardReading, micros: u128) -> String {
     let rows: Vec<String> = r.to_board_string().lines().map(json_str).collect();
     let probs: Vec<String> = r.cells.iter().map(|c| format!("{:.4}", c.prob)).collect();
     format!(
-        "{{\"ok\":true,\"micros\":{micros},\"rows\":[{}],\"probs\":[{}]}}",
+        "{{\"ok\":true,\"micros\":{micros},\"turns\":{},\"rows\":[{}],\"probs\":[{}]}}",
+        r.quarter_turns,
         rows.join(","),
         probs.join(",")
     )

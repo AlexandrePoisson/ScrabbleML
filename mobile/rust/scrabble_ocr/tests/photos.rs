@@ -67,3 +67,58 @@ fn finds_the_grid_on_real_photos() {
     }
     assert!(failures.is_empty(), "{failures:#?}");
 }
+
+/// Board reading on the iPhone photos against `pictures/labels.json`: the
+/// right orientation must be found (two photos show the board turned by a
+/// quarter turn), and most squares read right. These photos are in the
+/// model's training set, so this checks the pipeline, not the model's
+/// accuracy on new photos.
+#[cfg(feature = "onnx")]
+#[test]
+fn reads_the_iphone_photos_upright() {
+    use scrabble_ocr::{BoardOcr, OcrOptions};
+    if std::env::var_os("ORT_DYLIB_PATH").is_none() {
+        eprintln!("ORT_DYLIB_PATH not set: skipping");
+        return;
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let models = root.join("mobile/assets/models");
+    let mut ocr =
+        BoardOcr::from_files(models.join("cnn_ocr.onnx"), models.join("cnn_ocr.json")).unwrap();
+    let labels: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("pictures/labels.json")).unwrap())
+            .unwrap();
+    for p in labels["photos"].as_array().unwrap() {
+        let file = p["file"].as_str().unwrap();
+        let truth: Vec<&str> = labels["games"][p["game"].as_str().unwrap()]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r.as_str().unwrap())
+            .collect();
+        let c: Vec<f64> = p["corners"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_f64().unwrap())
+            .collect();
+        let corners = std::array::from_fn(|i| [c[2 * i], c[2 * i + 1]]);
+        let photo =
+            scrabble_ocr::decode_image(&std::fs::read(root.join("pictures").join(file)).unwrap())
+                .unwrap();
+        let reading = ocr
+            .recognize(&photo, &corners, &OcrOptions::default())
+            .unwrap();
+        let text = reading.to_board_string();
+        let right = text
+            .lines()
+            .zip(&truth)
+            .map(|(a, b)| a.chars().zip(b.chars()).filter(|(x, y)| x == y).count())
+            .sum::<usize>();
+        eprintln!(
+            "{file}: {} quarter turn(s), {right}/225 squares right",
+            reading.quarter_turns
+        );
+        assert!(right >= 215, "{file}: {right}/225 right\n{text}");
+    }
+}

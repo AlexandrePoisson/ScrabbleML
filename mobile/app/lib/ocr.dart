@@ -53,7 +53,7 @@ class OcrException implements Exception {
 
 /// What the OCR read on the board.
 class BoardReading {
-  BoardReading(this.rows, this.probs, this.micros);
+  BoardReading(this.rows, this.probs, this.micros, this.turns);
 
   /// 15 strings of 15 chars: '.' empty, 'A'-'Z', '?' blank tile.
   final List<String> rows;
@@ -63,6 +63,9 @@ class BoardReading {
 
   /// Time spent in Rust (warp, 225 cells, CNN).
   final int micros;
+
+  /// Quarter turns (clockwise) applied so that the letters stand upright.
+  final int turns;
 
   double prob(int r, int c) => probs[r * 15 + c];
 }
@@ -115,7 +118,7 @@ Future<Object> readPhoto(OcrModel model, RgbaPhoto photo, List<(double, double)>
     if (j['ok'] != true) throw OcrException(j['error'] as String? ?? 'erreur OCR');
     final probs = [for (final p in j['probs'] as List) (p as num).toDouble()];
     if (target == OcrTarget.board) {
-      return BoardReading([for (final r in j['rows'] as List) r as String], probs, j['micros'] as int);
+      return BoardReading([for (final r in j['rows'] as List) r as String], probs, j['micros'] as int, j['turns'] as int? ?? 0);
     }
     return RackReading(j['letters'] as String, probs, j['micros'] as int);
   });

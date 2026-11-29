@@ -50,6 +50,10 @@ pub struct OcrOptions {
     /// Cells whose best probability is below this are reported empty
     /// (`cnn_min_conf`; the web app sends `minConf / 100`).
     pub min_confidence: f32,
+    /// Turn the reading so that the letters stand upright when the photo
+    /// was taken from another side of the board: the tiles are read in
+    /// the 4 orientations and the most confident one wins.
+    pub auto_orient: bool,
 }
 
 impl Default for OcrOptions {
@@ -58,6 +62,7 @@ impl Default for OcrOptions {
             max_side: None,
             inner_margin: 0.18,
             min_confidence: 0.0,
+            auto_orient: true,
         }
     }
 }
@@ -75,6 +80,9 @@ pub struct Cell {
 #[derive(Clone, Debug, PartialEq)]
 pub struct BoardReading {
     pub cells: Vec<Cell>,
+    /// Quarter turns (clockwise) applied to the photo's board to stand the
+    /// letters upright.
+    pub quarter_turns: u8,
 }
 
 impl BoardReading {

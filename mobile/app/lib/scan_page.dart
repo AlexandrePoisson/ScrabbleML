@@ -112,7 +112,8 @@ class _ScanPageState extends State<ScanPage> {
         _reading = r;
         _rows = r.rows;
         _probs = r.probs;
-        _status = 'Lu en ${(r.micros / 1000).round()} ms. $unsure case(s) incertaine(s) en orange.';
+        final turned = r.turns == 0 ? '' : ' Plateau remis à l\'endroit (${r.turns} quart(s) de tour).';
+        _status = 'Lu en ${(r.micros / 1000).round()} ms.$turned $unsure case(s) incertaine(s) en orange.';
       });
     } catch (e) {
       setState(() => _status = 'Erreur : $e');
