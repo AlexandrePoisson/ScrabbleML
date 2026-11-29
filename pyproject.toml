@@ -20,6 +20,13 @@ cnn = [
   "torch>=2.2.0",
   "torchvision>=0.17.0",
 ]
+# Asset exports for the mobile app (see mobile/README.md)
+mobile = [
+  "torch>=2.2.0",
+  "torchvision>=0.17.0",
+  "onnx>=1.15",
+  "onnxruntime>=1.17",
+]
 
 [project.scripts]
 scrabble = "scrabble.cli:main"

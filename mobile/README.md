@@ -1,0 +1,77 @@
+# ScrabbleML mobile (Flutter + Rust), work in progress
+
+Goal: run ScrabbleML fully offline on iOS and Android, with a Samsung
+Galaxy A40 (Exynos 7904, 4 GB RAM, Android 11) as the minimum target.
+
+## Architecture
+
+| Layer | Technology | Source of truth |
+| --- | --- | --- |
+| UI (camera, corner adjustment, board, rack) | Flutter | to write |
+| Bridge | flutter_rust_bridge | to write |
+| Move engine | Rust crate, Appel-Jacobson on a DAWG | port of `src/scrabble/{board,scoring,move_generator}.py` |
+| Board image processing (warp, 15×15 crops) | Rust (`image` / `imageproc`) | port of `src/scrabble/ocr.py` |
+| Tile classifier | ONNX Runtime (`ort` crate) | `models/cnn_checkpoint/cnn_ocr.pt` exported to ONNX |
+
+Labelling and training stay on the desktop (`/label`, `python -m scrabble.cnn_ocr train`).
+
+## Plan
+
+1. **Python exports** (this folder): dictionary DAWG, ONNX model, reference fixtures.
+2. **Rust engine**: scoring + move generation, `cargo test` against `fixtures/`, benchmark.
+3. **On-device OCR**: perspective warp + crops in Rust, CNN through ONNX Runtime.
+4. **Flutter app** wired through flutter_rust_bridge, then a test APK for the A40.
+
+## Assets
+
+Regenerate everything from the repository root (needs `uv pip install -e ".[mobile]"`):
+
+```bash
+python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
+python -m scrabble.dawg build dictionaries/fr_small.txt mobile/assets/dict/fr_small.dawg
+python -m scrabble.dawg build dictionaries/en_small.txt mobile/assets/dict/en_small.dawg
+python -m scrabble.export_onnx --verify-manifest webdata/cnn_manifest_flat.jsonl
+python -m scrabble.export_fixtures
+```
+
+### `assets/dict/*.dawg`
+
+Minimal DAWG as a flat array of little-endian `u32` (ODS8: 402,325 words in
+449 KB). Readable in Rust with no parsing beyond `u32::from_le_bytes`, e.g.
+from `include_bytes!`. The exact layout is documented in
+`src/scrabble/dawg.py`, which also contains the reference reader:
+
+* 8-word header: magic `DAWG`, version 1, edge count, root index, word count,
+  max and min word length, reserved.
+* Each edge: bits 0-4 letter (`A` = 0), bit 5 end of word, bit 6 last edge of
+  its node, bits 7-31 index of the child's first edge (0 = leaf). Edge 0 is a
+  dummy so that 0 can mean "no child".
+
+Same word filter as the Python engine: `A-Z` only, 2 to 15 letters.
+
+### `assets/models/cnn_ocr.onnx` + `cnn_ocr.json`
+
+Input `input` `[batch, 1, 32, 32]` float32, output `logits` `[batch, 28]`.
+`cnn_ocr.json` gives the alphabet (`.` empty, `A`-`Z`, `?` blank) and the
+preprocessing to reproduce: grayscale, bilinear resize to 32×32, `x/255`,
+then `(x - 0.5) / 0.5`. ONNX Runtime matches PyTorch on all 882 labelled
+crops (max logit difference 6e-5).
+
+### `fixtures/`
+
+* `scoring.json`: 1,160 placements with the exact Python score, the full main
+  word formed and the validity of main and cross-words. The Rust scorer must
+  match every score.
+* `best_moves.json`: 34 positions (README regression cases, unit-test cases,
+  self-play mid-game boards on ODS8) with the Python engine's best move.
+
+The Python engine is a **lower bound**, not an exact target, because it:
+
+* only finds plays whose main word goes through a tile already on the board
+  (parallel plays and hooks are missed: with `CAT` on the board and rack `SO`
+  it plays `CATS` instead of `SO` + `CATS`);
+* does not add the 50-point bonus for playing all 7 tiles;
+* rebuilds the whole trie on every call (about 3.5 s per ODS8 move on a desktop).
+
+The Rust engine must find a move scoring at least `python_best.score`
+(without the bonus), and Python's move must be legal with the same score.
