@@ -1,0 +1,215 @@
+//! C ABI used by the Flutter app through `dart:ffi` (same conventions as
+//! `scrabble_core::ffi`).
+//!
+//! Strings are NUL-terminated UTF-8; strings returned here must be released
+//! with `scrabble_ocr_string_free`. Results are JSON:
+//!
+//! ```json
+//! {"ok":true,"micros":812000,"rows":["...............", ...],
+//!  "probs":[0.99, ...]}
+//! {"ok":false,"error":"the 4 corners do not describe a board"}
+//! ```
+//!
+//! `rows` are 15 strings of 15 characters: `.` empty, `A`-`Z`, `?` blank.
+//! `probs` are the 225 softmax probabilities, row-major.
+
+use std::ffi::{c_char, CStr, CString};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::time::Instant;
+
+use crate::classifier::ModelInfo;
+use crate::{BoardOcr, BoardReading, Img, OcrError, OcrOptions};
+
+fn to_c(s: String) -> *mut c_char {
+    CString::new(s)
+        .map(CString::into_raw)
+        .unwrap_or(std::ptr::null_mut())
+}
+
+fn json_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn error_json(msg: &str) -> String {
+    format!("{{\"ok\":false,\"error\":{}}}", json_str(msg))
+}
+
+fn reading_json(r: &BoardReading, micros: u128) -> String {
+    let rows: Vec<String> = r.to_board_string().lines().map(json_str).collect();
+    let probs: Vec<String> = r.cells.iter().map(|c| format!("{:.4}", c.prob)).collect();
+    format!(
+        "{{\"ok\":true,\"micros\":{micros},\"rows\":[{}],\"probs\":[{}]}}",
+        rows.join(","),
+        probs.join(",")
+    )
+}
+
+unsafe fn read_str<'a>(p: *const c_char) -> Result<&'a str, String> {
+    if p.is_null() {
+        return Err("null string".into());
+    }
+    CStr::from_ptr(p)
+        .to_str()
+        .map_err(|_| "invalid UTF-8".to_string())
+}
+
+/// Load the tile CNN. `model` is `cnn_ocr.onnx` (bytes are copied),
+/// `info_json` the content of `cnn_ocr.json`, `runtime_path` the path of
+/// `libonnxruntime.so` or null to load it by name (Android: the library
+/// packaged from the onnxruntime-android AAR). Returns null on failure.
+///
+/// # Safety
+/// `model` must point to `len` readable bytes; strings must be C strings.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_new(
+    model: *const u8,
+    len: usize,
+    info_json: *const c_char,
+    runtime_path: *const c_char,
+) -> *mut BoardOcr {
+    let r = catch_unwind(AssertUnwindSafe(|| -> Result<BoardOcr, OcrError> {
+        if model.is_null() {
+            return Err(OcrError::Model("null model".into()));
+        }
+        let bytes = std::slice::from_raw_parts(model, len);
+        let info = ModelInfo::parse(read_str(info_json).map_err(OcrError::Model)?)?;
+        if runtime_path.is_null() {
+            BoardOcr::new(bytes, info)
+        } else {
+            BoardOcr::with_runtime(
+                read_str(runtime_path).map_err(OcrError::Model)?,
+                bytes,
+                info,
+            )
+        }
+    }));
+    match r {
+        Ok(Ok(ocr)) => Box::into_raw(Box::new(ocr)),
+        _ => std::ptr::null_mut(),
+    }
+}
+
+/// # Safety
+/// `ocr` must come from `scrabble_ocr_new` and not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_free(ocr: *mut BoardOcr) {
+    if !ocr.is_null() {
+        drop(Box::from_raw(ocr));
+    }
+}
+
+/// # Safety
+/// `s` must come from this module and not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_string_free(s: *mut c_char) {
+    if !s.is_null() {
+        drop(CString::from_raw(s));
+    }
+}
+
+unsafe fn run(
+    ocr: *mut BoardOcr,
+    corners: *const f64,
+    max_side: u32,
+    min_confidence: f32,
+    photo: impl FnOnce() -> Result<Img, OcrError>,
+) -> *mut c_char {
+    let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, OcrError> {
+        let ocr = ocr
+            .as_mut()
+            .ok_or_else(|| OcrError::Model("null ocr".into()))?;
+        if corners.is_null() {
+            return Err(OcrError::BadCorners);
+        }
+        let c = std::slice::from_raw_parts(corners, 8);
+        let corners: [[f64; 2]; 4] = std::array::from_fn(|i| [c[2 * i], c[2 * i + 1]]);
+        let t0 = Instant::now();
+        let img = photo()?;
+        let opts = OcrOptions {
+            max_side: if max_side == 0 {
+                None
+            } else {
+                Some(max_side as usize)
+            },
+            min_confidence,
+            ..OcrOptions::default()
+        };
+        let reading = ocr.recognize(&img, &corners, &opts)?;
+        Ok(reading_json(&reading, t0.elapsed().as_micros()))
+    }));
+    to_c(match r {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) => error_json(&e.to_string()),
+        Err(_) => error_json("internal error"),
+    })
+}
+
+/// Read the board from decoded pixels (e.g. Flutter's `Image.toByteData`
+/// with `ImageByteFormat.rawRgba`). `channels` is 3 (RGB) or 4 (RGBA, alpha
+/// ignored), `stride` the bytes per row. `corners` points to 8 doubles
+/// `x0, y0, ... x3, y3`: the 4 corners of the 15x15 grid in pixels, any
+/// order. `max_side` 0 keeps full resolution (1500 = what the tests use).
+///
+/// # Safety
+/// `pixels` must point to `stride * height` bytes, `corners` to 8 doubles.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_read_pixels(
+    ocr: *mut BoardOcr,
+    pixels: *const u8,
+    width: u32,
+    height: u32,
+    stride: u32,
+    channels: u32,
+    corners: *const f64,
+    max_side: u32,
+    min_confidence: f32,
+) -> *mut c_char {
+    run(ocr, corners, max_side, min_confidence, || {
+        let (w, h, s, cn) = (
+            width as usize,
+            height as usize,
+            stride as usize,
+            channels as usize,
+        );
+        if pixels.is_null() || !(cn == 3 || cn == 4) || w == 0 || h == 0 || s < w * cn {
+            return Err(OcrError::Image("bad pixel buffer".into()));
+        }
+        let buf = std::slice::from_raw_parts(pixels, s * h);
+        Ok(Img::from_interleaved(buf, w, h, s, cn))
+    })
+}
+
+/// Same as `scrabble_ocr_read_pixels` from an encoded JPEG/PNG file (EXIF
+/// orientation applied, like `cv2.imread`). Decoding the JPEG in Rust can
+/// differ from libjpeg-turbo by a few grey levels; prefer the platform
+/// decoder and `scrabble_ocr_read_pixels` when possible.
+///
+/// # Safety
+/// `data` must point to `len` readable bytes, `corners` to 8 doubles.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_read_encoded(
+    ocr: *mut BoardOcr,
+    data: *const u8,
+    len: usize,
+    corners: *const f64,
+    max_side: u32,
+    min_confidence: f32,
+) -> *mut c_char {
+    run(ocr, corners, max_side, min_confidence, || {
+        if data.is_null() {
+            return Err(OcrError::Image("null image".into()));
+        }
+        crate::decode_image(std::slice::from_raw_parts(data, len))
+    })
+}
