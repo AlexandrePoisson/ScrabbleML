@@ -1,0 +1,6176 @@
+[
+{
+"file": "DOT_f82253391a648c6f.png",
+"label": ".",
+"input_fnv": "7834b9ddd5515c6d",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_1f1ac5d1b3b2f501.png",
+"label": ".",
+"input_fnv": "09e922699f157fc7",
+"pred": ".",
+"prob": 0.999997
+},
+{
+"file": "DOT_5b789e4d584838f9.png",
+"label": ".",
+"input_fnv": "f9fb92080462b357",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "F_5ce93b0e4b15ca62.png",
+"label": "F",
+"input_fnv": "d3e8c44f08a8ff96",
+"pred": "F",
+"prob": 0.984292
+},
+{
+"file": "DOT_24980908ee1dde7b.png",
+"label": ".",
+"input_fnv": "f4f7bb54f8711431",
+"pred": ".",
+"prob": 0.999992
+},
+{
+"file": "U_e9db1d1647fe6523.png",
+"label": "U",
+"input_fnv": "66bb128c92fee272",
+"pred": "U",
+"prob": 0.999821
+},
+{
+"file": "DOT_b982e56efa8659b6.png",
+"label": ".",
+"input_fnv": "749bc6d60430edc1",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "DOT_07130d24924d3efb.png",
+"label": ".",
+"input_fnv": "c47ea4e56d1b8ac5",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "F_cc852c6aded9d50f.png",
+"label": "F",
+"input_fnv": "59904329b8223ae5",
+"pred": "F",
+"prob": 0.991503
+},
+{
+"file": "I_a4387c37989b259f.png",
+"label": "I",
+"input_fnv": "dda3daa8acf7873b",
+"pred": "I",
+"prob": 0.987309
+},
+{
+"file": "DOT_48ecf57fc0641a70.png",
+"label": ".",
+"input_fnv": "0cae723f854e861c",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "V_af2c32933b314876.png",
+"label": "V",
+"input_fnv": "914f948f05edc8de",
+"pred": "V",
+"prob": 0.99549
+},
+{
+"file": "A_dabb2d1a0aa5fab8.png",
+"label": "A",
+"input_fnv": "61de5c46966a6a2a",
+"pred": "A",
+"prob": 0.999995
+},
+{
+"file": "DOT_4e7c0d3996d92af8.png",
+"label": ".",
+"input_fnv": "40dfbea2d9448bed",
+"pred": ".",
+"prob": 0.999994
+},
+{
+"file": "T_b94f5e063ae24668.png",
+"label": "T",
+"input_fnv": "92936de865205517",
+"pred": "T",
+"prob": 0.998277
+},
+{
+"file": "DOT_c940de2eb56c1412.png",
+"label": ".",
+"input_fnv": "7c41702c72bde8b1",
+"pred": ".",
+"prob": 0.999997
+},
+{
+"file": "U_d59ff0c757b3a9e2.png",
+"label": "U",
+"input_fnv": "bb60fe104045e032",
+"pred": "U",
+"prob": 0.999923
+},
+{
+"file": "DOT_2bd52121ccf4a1b6.png",
+"label": ".",
+"input_fnv": "bdadeb9aff6fc9b6",
+"pred": ".",
+"prob": 0.99999
+},
+{
+"file": "J_e67447e1edb53203.png",
+"label": "J",
+"input_fnv": "267163779e232294",
+"pred": "J",
+"prob": 0.997839
+},
+{
+"file": "E_fcdbad3ba2a1a532.png",
+"label": "E",
+"input_fnv": "b2ad1db0a18718de",
+"pred": "E",
+"prob": 0.999961
+},
+{
+"file": "U_cac7bb995e68abc6.png",
+"label": "U",
+"input_fnv": "730d07809a37454b",
+"pred": "U",
+"prob": 0.999567
+},
+{
+"file": "T_e62d6fda784bea1d.png",
+"label": "T",
+"input_fnv": "caf244bbfcfe4530",
+"pred": "T",
+"prob": 0.999319
+},
+{
+"file": "E_915789d0a1ad15d8.png",
+"label": "E",
+"input_fnv": "f80c7bc49506b46d",
+"pred": "E",
+"prob": 0.999953
+},
+{
+"file": "T_bf8a3ea2f6eeb0ff.png",
+"label": "T",
+"input_fnv": "143d1722385cffcf",
+"pred": "T",
+"prob": 0.999268
+},
+{
+"file": "E_322bc4e5c53f7f0d.png",
+"label": "E",
+"input_fnv": "c7327c0283cb5b1b",
+"pred": "E",
+"prob": 0.999936
+},
+{
+"file": "DOT_843c0f2b63bb902e.png",
+"label": ".",
+"input_fnv": "d2f71150711883a3",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_f7fa1f23e01e3a8e.png",
+"label": ".",
+"input_fnv": "7ba433426d7ba1c4",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "B_fa1adee6b5392f62.png",
+"label": "B",
+"input_fnv": "4e6aabfff09da00a",
+"pred": "B",
+"prob": 0.997423
+},
+{
+"file": "E_ad928c6e0d3dff36.png",
+"label": "E",
+"input_fnv": "8254a63ee025b528",
+"pred": "E",
+"prob": 0.997868
+},
+{
+"file": "R_d78931f2b8a44ba2.png",
+"label": "R",
+"input_fnv": "53043ab1f8e31cd0",
+"pred": "R",
+"prob": 0.987206
+},
+{
+"file": "L_6e1fc63e7fe860b9.png",
+"label": "L",
+"input_fnv": "4746f0712b6fb943",
+"pred": "L",
+"prob": 0.998066
+},
+{
+"file": "I_4c3b89d15a4d6dbe.png",
+"label": "I",
+"input_fnv": "fe114eb5596442f8",
+"pred": "I",
+"prob": 0.974887
+},
+{
+"file": "N_8f9377c74863440a.png",
+"label": "N",
+"input_fnv": "13c46ed94df7e772",
+"pred": "N",
+"prob": 0.999573
+},
+{
+"file": "A_94edef1d9f4493d9.png",
+"label": "A",
+"input_fnv": "3dbe265ac454c602",
+"pred": "A",
+"prob": 0.999994
+},
+{
+"file": "DOT_877586ecde3c39d2.png",
+"label": ".",
+"input_fnv": "7526d0ff8e4bb377",
+"pred": ".",
+"prob": 0.999995
+},
+{
+"file": "DOT_02c3fdbd76fa447f.png",
+"label": ".",
+"input_fnv": "9dd8f481cf4962ef",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_336d2b9fce499b10.png",
+"label": ".",
+"input_fnv": "5be1237da87b5a2a",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "H_0c0d170182462ab9.png",
+"label": "H",
+"input_fnv": "2fbf90fc7e966dae",
+"pred": "H",
+"prob": 0.998546
+},
+{
+"file": "A_7ffc9ef681752756.png",
+"label": "A",
+"input_fnv": "ea708616e28707f6",
+"pred": "A",
+"prob": 0.999999
+},
+{
+"file": "N_6db5a3ee91addee8.png",
+"label": "N",
+"input_fnv": "0442eb9c281942eb",
+"pred": "N",
+"prob": 0.999008
+},
+{
+"file": "DOT_6c1c5cfbeaec263c.png",
+"label": ".",
+"input_fnv": "9989dcb5c0dc0f43",
+"pred": ".",
+"prob": 0.999997
+},
+{
+"file": "DOT_e065d8ecfa60f6b1.png",
+"label": ".",
+"input_fnv": "f3fbeebee2ee8ce6",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "DOT_9b41d42027b7d69d.png",
+"label": ".",
+"input_fnv": "efe3566eb3cfb5f8",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "DOT_23fc139e4c1cf8e9.png",
+"label": ".",
+"input_fnv": "40d37447b2d09519",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_2bb342cb9233a461.png",
+"label": ".",
+"input_fnv": "1557ac3204535a0e",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_e7c9faa8ef8608fc.png",
+"label": ".",
+"input_fnv": "2f544a25c875e4b8",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_51d625766ff94e45.png",
+"label": ".",
+"input_fnv": "b6d480782d60f3a5",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "F_822761ef98c1af89.png",
+"label": "F",
+"input_fnv": "04a3e926b0fe0981",
+"pred": "F",
+"prob": 0.514193
+},
+{
+"file": "O_bfe87aff108f9991.png",
+"label": "O",
+"input_fnv": "3831c504bb88367c",
+"pred": "O",
+"prob": 0.98626
+},
+{
+"file": "G_9959806669c22783.png",
+"label": "G",
+"input_fnv": "98b4202b002b12ef",
+"pred": "G",
+"prob": 0.953526
+},
+{
+"file": "DOT_c5bdb80ce8dabe37.png",
+"label": ".",
+"input_fnv": "ed2a9a496fd79599",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "B_3817bfdc32017642.png",
+"label": "B",
+"input_fnv": "42a1e7259670ca5d",
+"pred": "B",
+"prob": 0.998901
+},
+{
+"file": "A_bff6bb8b2d2ba506.png",
+"label": "A",
+"input_fnv": "b83bf1d4350e3ce2",
+"pred": "A",
+"prob": 0.980468
+},
+{
+"file": "Q_cb8856fc14f4e676.png",
+"label": "Q",
+"input_fnv": "8326e3f118932344",
+"pred": "Q",
+"prob": 0.993619
+},
+{
+"file": "U_8a18d2e7b5b01558.png",
+"label": "U",
+"input_fnv": "caf3a39586743036",
+"pred": "U",
+"prob": 0.96016
+},
+{
+"file": "E_e9ce39a5235b20cb.png",
+"label": "E",
+"input_fnv": "4475d2c0318d1a37",
+"pred": "E",
+"prob": 0.972885
+},
+{
+"file": "T_95c0a539f53ba5cc.png",
+"label": "T",
+"input_fnv": "0a92852a06ae5087",
+"pred": "T",
+"prob": 0.986002
+},
+{
+"file": "A_f359254bfe877e49.png",
+"label": "A",
+"input_fnv": "924a99f8780633b0",
+"pred": "A",
+"prob": 0.999167
+},
+{
+"file": "J_77340887687e78c5.png",
+"label": "J",
+"input_fnv": "7689090ea5487f87",
+"pred": "J",
+"prob": 0.998319
+},
+{
+"file": "Y_324e5ab3cd05a3f5.png",
+"label": "Y",
+"input_fnv": "77a3a484b3daa499",
+"pred": "Y",
+"prob": 0.998583
+},
+{
+"file": "DOT_d92fca0bece99747.png",
+"label": ".",
+"input_fnv": "4375f76e23ad3cfa",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "L_26cadd59153f98e3.png",
+"label": "L",
+"input_fnv": "6e53c4c50ff67673",
+"pred": "L",
+"prob": 0.993748
+},
+{
+"file": "A_e32fab2cacb73f4a.png",
+"label": "A",
+"input_fnv": "866568ae32f1ccd8",
+"pred": "A",
+"prob": 0.997786
+},
+{
+"file": "D_710e24c6e431c3a4.png",
+"label": "D",
+"input_fnv": "e141a8fef9800b7f",
+"pred": "D",
+"prob": 0.988817
+},
+{
+"file": "E_36543b4da82b5000.png",
+"label": "E",
+"input_fnv": "c6016be7be30e963",
+"pred": "E",
+"prob": 0.999614
+},
+{
+"file": "U_1aad5ac04144da22.png",
+"label": "U",
+"input_fnv": "ba6f37f491f47fd5",
+"pred": "U",
+"prob": 0.999507
+},
+{
+"file": "X_9d85b0da83c5fc2f.png",
+"label": "X",
+"input_fnv": "59c848494274c7a3",
+"pred": "X",
+"prob": 0.999992
+},
+{
+"file": "I_1796a1dce9f86212.png",
+"label": "I",
+"input_fnv": "f8f410bd5f9f98ea",
+"pred": "I",
+"prob": 0.994879
+},
+{
+"file": "E_9eb6291c3714d765.png",
+"label": "E",
+"input_fnv": "1dbb66b65a980109",
+"pred": "E",
+"prob": 0.999874
+},
+{
+"file": "M_9c15e5cc4ab9b92a.png",
+"label": "M",
+"input_fnv": "cdd9de93f782c56e",
+"pred": "M",
+"prob": 0.989924
+},
+{
+"file": "E_0837edf81b292fb8.png",
+"label": "E",
+"input_fnv": "49c67075bc8db7da",
+"pred": "E",
+"prob": 0.999668
+},
+{
+"file": "A_14280d2c6d05db4d.png",
+"label": "A",
+"input_fnv": "6a522bf6c5ee549c",
+"pred": "A",
+"prob": 0.999664
+},
+{
+"file": "U_b5f32a4f192e96cb.png",
+"label": "U",
+"input_fnv": "88e716ecf4661edd",
+"pred": "U",
+"prob": 0.999293
+},
+{
+"file": "N_38ef397563c113b5.png",
+"label": "N",
+"input_fnv": "519b1c924a2c058c",
+"pred": "N",
+"prob": 0.998829
+},
+{
+"file": "E_dfa33bd599e290e8.png",
+"label": "E",
+"input_fnv": "340723b116a72aa8",
+"pred": "E",
+"prob": 0.999958
+},
+{
+"file": "R_9781951cad641002.png",
+"label": "R",
+"input_fnv": "338283de601cd295",
+"pred": "R",
+"prob": 0.999244
+},
+{
+"file": "B_a3c60abc55a81f59.png",
+"label": "B",
+"input_fnv": "aa0983b959b47bb6",
+"pred": "B",
+"prob": 0.995827
+},
+{
+"file": "O_832485778fa97233.png",
+"label": "O",
+"input_fnv": "2f7f519b7b200d01",
+"pred": "O",
+"prob": 0.998899
+},
+{
+"file": "N_10e1beee8ae9210a.png",
+"label": "N",
+"input_fnv": "82372173e48109b5",
+"pred": "N",
+"prob": 0.98649
+},
+{
+"file": "L_68539f73c225dfbd.png",
+"label": "L",
+"input_fnv": "d72a8d80a103ab6f",
+"pred": "L",
+"prob": 0.997825
+},
+{
+"file": "N_ae2abe9d565e4559.png",
+"label": "N",
+"input_fnv": "8e79d823914c110f",
+"pred": "N",
+"prob": 0.997975
+},
+{
+"file": "U_3567d8d13b341cd4.png",
+"label": "U",
+"input_fnv": "d714c998547bae1e",
+"pred": "U",
+"prob": 0.999186
+},
+{
+"file": "S_87d6cd8a37ac5389.png",
+"label": "S",
+"input_fnv": "a102190f8ebf9a31",
+"pred": "S",
+"prob": 0.994004
+},
+{
+"file": "DOT_d11664ca82a01088.png",
+"label": ".",
+"input_fnv": "0a1122c9e9ad8ff2",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "T_dbdccd48e7eebc4e.png",
+"label": "T",
+"input_fnv": "69d8f671a80a58c4",
+"pred": "T",
+"prob": 0.955906
+},
+{
+"file": "O_1019166627cf8eb0.png",
+"label": "O",
+"input_fnv": "f2bceeb07426ebef",
+"pred": "O",
+"prob": 0.995107
+},
+{
+"file": "A_1fd293f4125c594f.png",
+"label": "A",
+"input_fnv": "c22d361ddd98cae4",
+"pred": "A",
+"prob": 0.999967
+},
+{
+"file": "C_d28c1c2e1933cbfa.png",
+"label": "C",
+"input_fnv": "00cd19424e85744f",
+"pred": "C",
+"prob": 0.460556
+},
+{
+"file": "E_18abd52b132547a3.png",
+"label": "E",
+"input_fnv": "a9a7bf55de5e62b4",
+"pred": "E",
+"prob": 0.999911
+},
+{
+"file": "V_f124611cfa5bbdb0.png",
+"label": "V",
+"input_fnv": "5dfede153c05b624",
+"pred": "V",
+"prob": 0.543531
+},
+{
+"file": "V_eba847d8cf68c62d.png",
+"label": "V",
+"input_fnv": "e2db3d063de9666f",
+"pred": "V",
+"prob": 0.924556
+},
+{
+"file": "E_28a84c70561fe9fd.png",
+"label": "E",
+"input_fnv": "2ff0d7594f1ea6fb",
+"pred": "E",
+"prob": 0.999661
+},
+{
+"file": "U_43aa36364299c2ab.png",
+"label": "U",
+"input_fnv": "5a44ff5ab6056db1",
+"pred": "U",
+"prob": 0.998691
+},
+{
+"file": "T_c6863d90971e27e7.png",
+"label": "T",
+"input_fnv": "04a6254093c5076a",
+"pred": "T",
+"prob": 0.997083
+},
+{
+"file": "BLANK_df07d9635e786c8d.png",
+"label": "?",
+"input_fnv": "60bb65d30510a208",
+"pred": "?",
+"prob": 0.99513
+},
+{
+"file": "K_d1d580b599a1afc9.png",
+"label": "K",
+"input_fnv": "67a97956c487cc48",
+"pred": "K",
+"prob": 0.99571
+},
+{
+"file": "A_5163323f8100f5b4.png",
+"label": "A",
+"input_fnv": "081cb390eb781784",
+"pred": "A",
+"prob": 0.999037
+},
+{
+"file": "N_5728b48ca9c21366.png",
+"label": "N",
+"input_fnv": "b1638c3ffdcdffcc",
+"pred": "N",
+"prob": 0.999569
+},
+{
+"file": "I_ff32ed43eeae3ec7.png",
+"label": "I",
+"input_fnv": "5b2f389d47e989b4",
+"pred": "I",
+"prob": 0.996829
+},
+{
+"file": "E_949d7faadaa02dcd.png",
+"label": "E",
+"input_fnv": "b8a07cc42cf16cdb",
+"pred": "E",
+"prob": 0.999875
+},
+{
+"file": "D_ee98e5e7bd5f7ed1.png",
+"label": "D",
+"input_fnv": "54295c6515d578b1",
+"pred": "D",
+"prob": 0.998615
+},
+{
+"file": "S_3e9646930c38cf08.png",
+"label": "S",
+"input_fnv": "b4ec0a632954983f",
+"pred": "S",
+"prob": 0.999195
+},
+{
+"file": "E_7b3983d07b48dce7.png",
+"label": "E",
+"input_fnv": "2a11592e3053a195",
+"pred": "E",
+"prob": 0.999614
+},
+{
+"file": "R_42cc659194d6f576.png",
+"label": "R",
+"input_fnv": "2a43a5ba43f2cfb4",
+"pred": "R",
+"prob": 0.999513
+},
+{
+"file": "M_e7a6d34d5a388048.png",
+"label": "M",
+"input_fnv": "4b3ec5153597f422",
+"pred": "M",
+"prob": 0.972243
+},
+{
+"file": "O_f5202697e2ab0520.png",
+"label": "O",
+"input_fnv": "862f87f615a992f6",
+"pred": "O",
+"prob": 0.996764
+},
+{
+"file": "N_4eeb384ece7bf288.png",
+"label": "N",
+"input_fnv": "616aa734767a4f3c",
+"pred": "N",
+"prob": 0.997984
+},
+{
+"file": "E_e9a9d78d857d93e1.png",
+"label": "E",
+"input_fnv": "95c53074787d9846",
+"pred": "E",
+"prob": 0.999585
+},
+{
+"file": "R_a9124d30e2fb308c.png",
+"label": "R",
+"input_fnv": "12465fb44fa73059",
+"pred": "R",
+"prob": 0.998926
+},
+{
+"file": "E_46eebc4767aa4321.png",
+"label": "E",
+"input_fnv": "72eb7a926a0ef7d4",
+"pred": "E",
+"prob": 0.999443
+},
+{
+"file": "T_cbd34487da65d7d7.png",
+"label": "T",
+"input_fnv": "a77b42b46686cdb6",
+"pred": "T",
+"prob": 0.996722
+},
+{
+"file": "S_ad5c07d9bd1f5a26.png",
+"label": "S",
+"input_fnv": "5031c8da67e1909d",
+"pred": "S",
+"prob": 0.994232
+},
+{
+"file": "S_83e7ae8c955b6fdc.png",
+"label": "S",
+"input_fnv": "12aa539b04f3b86e",
+"pred": "S",
+"prob": 0.999682
+},
+{
+"file": "L_f620db6a39184a78.png",
+"label": "L",
+"input_fnv": "7caed71a01887091",
+"pred": "L",
+"prob": 0.991618
+},
+{
+"file": "C_aba26a3ea2e8992b.png",
+"label": "C",
+"input_fnv": "f07e0a40b84f0623",
+"pred": "C",
+"prob": 0.811527
+},
+{
+"file": "DOT_cfb9eb5b33be5e5f.png",
+"label": ".",
+"input_fnv": "d30620336b786167",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "U_1aa34b74a79f1e3e.png",
+"label": "U",
+"input_fnv": "443ab14578f295dd",
+"pred": "U",
+"prob": 0.99991
+},
+{
+"file": "I_c0e033a2476765e6.png",
+"label": "I",
+"input_fnv": "4efc7e4ed9e01d27",
+"pred": "I",
+"prob": 0.995877
+},
+{
+"file": "L_292d597d4bee614d.png",
+"label": "L",
+"input_fnv": "2ff11c6db7ed2a0b",
+"pred": "L",
+"prob": 0.969545
+},
+{
+"file": "F_516d004e152ba9a3.png",
+"label": "F",
+"input_fnv": "02be6aa8f687b352",
+"pred": "F",
+"prob": 0.986616
+},
+{
+"file": "H_2ba33888ef65445f.png",
+"label": "H",
+"input_fnv": "9bbdafd35e3752af",
+"pred": "H",
+"prob": 0.773659
+},
+{
+"file": "DOT_91cad67fa533d7db.png",
+"label": ".",
+"input_fnv": "4d6d3acaf8afdf02",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "M_c600bf25870e48bf.png",
+"label": "M",
+"input_fnv": "53388289d6e346f4",
+"pred": "M",
+"prob": 0.999458
+},
+{
+"file": "E_2a40cf1b903228d6.png",
+"label": "E",
+"input_fnv": "7ba5118fcc1f2c7c",
+"pred": "E",
+"prob": 0.999746
+},
+{
+"file": "R_d4b8548a54be6995.png",
+"label": "R",
+"input_fnv": "4bc144504eaac7b3",
+"pred": "R",
+"prob": 0.999846
+},
+{
+"file": "P_c285c7ecaf6c9a61.png",
+"label": "P",
+"input_fnv": "7ec9c85c28ecfd0d",
+"pred": "P",
+"prob": 0.607279
+},
+{
+"file": "I_69812e24909adfb5.png",
+"label": "I",
+"input_fnv": "89d661e3571a6cc8",
+"pred": "I",
+"prob": 0.94934
+},
+{
+"file": "Z_ba28361db499750c.png",
+"label": "Z",
+"input_fnv": "93b66046380b161f",
+"pred": "Z",
+"prob": 0.995749
+},
+{
+"file": "I_e5e5c30a4330abd7.png",
+"label": "I",
+"input_fnv": "f2ef522d9050f813",
+"pred": "I",
+"prob": 0.984101
+},
+{
+"file": "BLANK_c1634e5007fbe549.png",
+"label": "?",
+"input_fnv": "16af00242d15f4c2",
+"pred": "?",
+"prob": 0.983624
+},
+{
+"file": "I_8c81d932767a0964.png",
+"label": "I",
+"input_fnv": "4c3fef4848dd9a08",
+"pred": "I",
+"prob": 0.999488
+},
+{
+"file": "DOT_fc237b05071f8ba2.png",
+"label": ".",
+"input_fnv": "7da5056aee243526",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "A_f6445db43d1d6c40.png",
+"label": "A",
+"input_fnv": "785f70801acf9975",
+"pred": "A",
+"prob": 0.999859
+},
+{
+"file": "R_80e3d43e57eed907.png",
+"label": "R",
+"input_fnv": "39761ca1664390c4",
+"pred": "R",
+"prob": 0.840443
+},
+{
+"file": "O_146c8cc51a280072.png",
+"label": "O",
+"input_fnv": "4fab78c5deb2a4c2",
+"pred": "O",
+"prob": 0.999215
+},
+{
+"file": "DOT_1906b3034b477a7d.png",
+"label": ".",
+"input_fnv": "c7232ce8b05a6d99",
+"pred": ".",
+"prob": 0.999615
+},
+{
+"file": "E_2109fe76ea7bd8dc.png",
+"label": "E",
+"input_fnv": "9019bf85525ef1a9",
+"pred": "E",
+"prob": 0.994793
+},
+{
+"file": "D_2a310a8450f0a79c.png",
+"label": "D",
+"input_fnv": "f860e1636a458c8d",
+"pred": "D",
+"prob": 0.941317
+},
+{
+"file": "I_b8664605d5c4b888.png",
+"label": "I",
+"input_fnv": "b9a6f97781d4ba43",
+"pred": "I",
+"prob": 0.987942
+},
+{
+"file": "T_50ec1120a5bb904b.png",
+"label": "T",
+"input_fnv": "aa75ae1094ab06e5",
+"pred": "T",
+"prob": 0.869012
+},
+{
+"file": "DOT_22af8e937ac01862.png",
+"label": ".",
+"input_fnv": "d44363bf5d40b18d",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "W_986449589e3732b4.png",
+"label": "W",
+"input_fnv": "a739822a38330e39",
+"pred": "W",
+"prob": 0.999982
+},
+{
+"file": "A_2e193f446522a6a8.png",
+"label": "A",
+"input_fnv": "0db8bf02c45405e5",
+"pred": "A",
+"prob": 0.792993
+},
+{
+"file": "G_4abb2f464f685239.png",
+"label": "G",
+"input_fnv": "e4e6fcaef669365e",
+"pred": "G",
+"prob": 0.926312
+},
+{
+"file": "O_75fced94f2791130.png",
+"label": "O",
+"input_fnv": "604c36447e3ad101",
+"pred": "O",
+"prob": 0.99873
+},
+{
+"file": "N_7ef495330047fc15.png",
+"label": "N",
+"input_fnv": "d89aa9a0203b5f9a",
+"pred": "N",
+"prob": 0.972495
+},
+{
+"file": "S_126d7e7a41e97ac4.png",
+"label": "S",
+"input_fnv": "dcdcf90867ddd0d9",
+"pred": "S",
+"prob": 0.99547
+},
+{
+"file": "DOT_041bd7d674c1bdf4.png",
+"label": ".",
+"input_fnv": "a2bcba8b52e24b51",
+"pred": ".",
+"prob": 0.999564
+},
+{
+"file": "L_c16fe4770f0d588b.png",
+"label": "L",
+"input_fnv": "c9bf5de6a0a55e63",
+"pred": "L",
+"prob": 0.979303
+},
+{
+"file": "A_e012f4481963dc2f.png",
+"label": "A",
+"input_fnv": "0dd86e7360295d7c",
+"pred": "A",
+"prob": 0.999765
+},
+{
+"file": "P_8a84462914d0c13f.png",
+"label": "P",
+"input_fnv": "d9ec1de03aae1fcb",
+"pred": "P",
+"prob": 0.882253
+},
+{
+"file": "DOT_f6e643ff4f3d56d9.png",
+"label": ".",
+"input_fnv": "6e0ecc3f285d03f5",
+"pred": ".",
+"prob": 0.999995
+},
+{
+"file": "S_49d9cf30e4539374.png",
+"label": "S",
+"input_fnv": "b443298fb25c8336",
+"pred": "S",
+"prob": 0.998163
+},
+{
+"file": "DOT_f84d648daa059d2d.png",
+"label": ".",
+"input_fnv": "fc045aed64546f4f",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "T_7a71ca14cbf13e3b.png",
+"label": "T",
+"input_fnv": "7b654577cb503ee4",
+"pred": "T",
+"prob": 0.734768
+},
+{
+"file": "H_a722af466745fab7.png",
+"label": "H",
+"input_fnv": "c2a646d1feffb3de",
+"pred": "H",
+"prob": 0.689699
+},
+{
+"file": "E_b04e977b2a5a5863.png",
+"label": "E",
+"input_fnv": "da987e1b5a52eae1",
+"pred": "E",
+"prob": 0.999856
+},
+{
+"file": "I_f9bd6441318b9c04.png",
+"label": "I",
+"input_fnv": "12596da0f027d901",
+"pred": "I",
+"prob": 0.965215
+},
+{
+"file": "R_9744acc22accd361.png",
+"label": "R",
+"input_fnv": "130cf8aee1427231",
+"pred": "R",
+"prob": 0.998075
+},
+{
+"file": "E_31bd1c80dee1af98.png",
+"label": "E",
+"input_fnv": "2849c8e7161ea5ac",
+"pred": "E",
+"prob": 0.999359
+},
+{
+"file": "E_ec10a22ed272786a.png",
+"label": "E",
+"input_fnv": "96ff75a0a8c8ddf8",
+"pred": "E",
+"prob": 0.999029
+},
+{
+"file": "D_a9e8e8b56dae5710.png",
+"label": "D",
+"input_fnv": "ee67e675cb645f4a",
+"pred": "D",
+"prob": 0.958808
+},
+{
+"file": "BLANK_5d2a0da078b06156.png",
+"label": "?",
+"input_fnv": "486239e8b9b3c2e6",
+"pred": "?",
+"prob": 0.998458
+},
+{
+"file": "A_b8a82aa9e0a6fd60.png",
+"label": "A",
+"input_fnv": "c84d33b839be23bc",
+"pred": "A",
+"prob": 0.999838
+},
+{
+"file": "L_2a5a4f230deb20be.png",
+"label": "L",
+"input_fnv": "f481678e79f20e07",
+"pred": "L",
+"prob": 0.990913
+},
+{
+"file": "U_d98a805c425b2112.png",
+"label": "U",
+"input_fnv": "f0e5ae42143a04ab",
+"pred": "U",
+"prob": 0.999857
+},
+{
+"file": "A_237541ad1ec71c2a.png",
+"label": "A",
+"input_fnv": "79dcae3fed5a5f16",
+"pred": "A",
+"prob": 0.999904
+},
+{
+"file": "T_34c1382ad43d2287.png",
+"label": "T",
+"input_fnv": "e8c439f852586de0",
+"pred": "T",
+"prob": 0.993593
+},
+{
+"file": "DOT_6d555be79220ef25.png",
+"label": ".",
+"input_fnv": "ff342ea7ef70a966",
+"pred": ".",
+"prob": 0.977129
+},
+{
+"file": "U_7ac8bcb152bb67cd.png",
+"label": "U",
+"input_fnv": "8818a286aa1cdf72",
+"pred": "U",
+"prob": 0.999947
+},
+{
+"file": "T_7f4cadc336fb9326.png",
+"label": "T",
+"input_fnv": "e74499fcddb1b792",
+"pred": "T",
+"prob": 0.992793
+},
+{
+"file": "N_669a0219a412494c.png",
+"label": "N",
+"input_fnv": "45f3ddcede82ab29",
+"pred": "N",
+"prob": 0.956603
+},
+{
+"file": "DOT_5c3917e4f213ba65.png",
+"label": ".",
+"input_fnv": "5873aae468378e96",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "D_74c9c005e240df57.png",
+"label": "D",
+"input_fnv": "e34e83286824c579",
+"pred": "D",
+"prob": 0.992325
+},
+{
+"file": "M_2722a883f216f43d.png",
+"label": "M",
+"input_fnv": "e8fbb13f4916dd51",
+"pred": "M",
+"prob": 0.992111
+},
+{
+"file": "K_a4f58fc4a92b0773.png",
+"label": "K",
+"input_fnv": "18468bbac8f382a5",
+"pred": "K",
+"prob": 0.999875
+},
+{
+"file": "E_541eabf1bee226ef.png",
+"label": "E",
+"input_fnv": "b86f89a5e43fe062",
+"pred": "E",
+"prob": 0.998502
+},
+{
+"file": "D_668d1d001eeba8e2.png",
+"label": "D",
+"input_fnv": "9b7367ba977c5962",
+"pred": "D",
+"prob": 0.945851
+},
+{
+"file": "A_7fb2d740711e9f70.png",
+"label": "A",
+"input_fnv": "b2d190230c612a66",
+"pred": "A",
+"prob": 0.999084
+},
+{
+"file": "F_9e9cbc83765d1b57.png",
+"label": "F",
+"input_fnv": "34a30a068e729c4c",
+"pred": "F",
+"prob": 0.996814
+},
+{
+"file": "L_4e1cc45c64cedb86.png",
+"label": "L",
+"input_fnv": "f46fbc3c7d1c220e",
+"pred": "L",
+"prob": 0.98761
+},
+{
+"file": "I_cc93374bbf387254.png",
+"label": "I",
+"input_fnv": "d5ff0a37e0dae55e",
+"pred": "I",
+"prob": 0.999902
+},
+{
+"file": "E_2553029d1c7505b0.png",
+"label": "E",
+"input_fnv": "7a7756c1de5eece1",
+"pred": "E",
+"prob": 0.999516
+},
+{
+"file": "I_7b5938509b49593b.png",
+"label": "I",
+"input_fnv": "6ba5d363274b24dc",
+"pred": "I",
+"prob": 0.99622
+},
+{
+"file": "S_2b4bfb2dc586b86e.png",
+"label": "S",
+"input_fnv": "a53556947e5624e6",
+"pred": "S",
+"prob": 0.982533
+},
+{
+"file": "S_6aaad5bedbb2ab2b.png",
+"label": "S",
+"input_fnv": "7e76c852c59e2503",
+"pred": "S",
+"prob": 0.98635
+},
+{
+"file": "A_70ea7becfcc513b7.png",
+"label": "A",
+"input_fnv": "a190f67964913ae6",
+"pred": "A",
+"prob": 0.999593
+},
+{
+"file": "C_0634f8bad99e582e.png",
+"label": "C",
+"input_fnv": "ed5c80fd8520e6f7",
+"pred": "C",
+"prob": 0.950152
+},
+{
+"file": "DOT_9c2b9bbd8d172d58.png",
+"label": ".",
+"input_fnv": "d49dd2475cfbcde5",
+"pred": ".",
+"prob": 0.97838
+},
+{
+"file": "E_a53eae588abf939c.png",
+"label": "E",
+"input_fnv": "1c09947ed723ee7e",
+"pred": "E",
+"prob": 0.997203
+},
+{
+"file": "DOT_d2b3b85a4d45d645.png",
+"label": ".",
+"input_fnv": "be935119bdfba76f",
+"pred": ".",
+"prob": 0.999993
+},
+{
+"file": "O_771b3e6cb8bc721c.png",
+"label": "O",
+"input_fnv": "7edfe9b88036fc29",
+"pred": "O",
+"prob": 0.998571
+},
+{
+"file": "T_668f77f711d22bb6.png",
+"label": "T",
+"input_fnv": "1313a8d269f04cb3",
+"pred": "T",
+"prob": 0.989136
+},
+{
+"file": "A_5aebe37c6fa4b0d9.png",
+"label": "A",
+"input_fnv": "5ec016c1fb417850",
+"pred": "A",
+"prob": 0.999678
+},
+{
+"file": "T_721a3e3501d9496a.png",
+"label": "T",
+"input_fnv": "36a21ebe63f94597",
+"pred": "T",
+"prob": 0.99963
+},
+{
+"file": "A_1b288a28f3503a92.png",
+"label": "A",
+"input_fnv": "a6060130ee88e0a8",
+"pred": "A",
+"prob": 0.999754
+},
+{
+"file": "R_7ab7b969403982ae.png",
+"label": "R",
+"input_fnv": "463fcb888cdb534d",
+"pred": "R",
+"prob": 0.991209
+},
+{
+"file": "DOT_ca159bdc8714cb7d.png",
+"label": ".",
+"input_fnv": "7cec12f4653cded7",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "DOT_36bbb5a48c5c2338.png",
+"label": ".",
+"input_fnv": "c37b13e954bb443b",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "E_900253609133dc53.png",
+"label": "E",
+"input_fnv": "d7f3dfcf7a443d6f",
+"pred": "E",
+"prob": 0.998926
+},
+{
+"file": "E_fea6e001ae88138e.png",
+"label": "E",
+"input_fnv": "b97a62f967748790",
+"pred": "E",
+"prob": 0.999511
+},
+{
+"file": "N_1215fc352f66ea23.png",
+"label": "N",
+"input_fnv": "6512d3231e67aea0",
+"pred": "N",
+"prob": 0.962355
+},
+{
+"file": "R_983448e5038b328c.png",
+"label": "R",
+"input_fnv": "2bb3dbd67f87e9bd",
+"pred": "R",
+"prob": 0.99454
+},
+{
+"file": "U_769d834408142e81.png",
+"label": "U",
+"input_fnv": "e2e8608b83c33802",
+"pred": "U",
+"prob": 0.999735
+},
+{
+"file": "G_46431276e02c221e.png",
+"label": "G",
+"input_fnv": "96dbe216f2643729",
+"pred": "G",
+"prob": 0.703759
+},
+{
+"file": "H_880f5a7339a97f4c.png",
+"label": "H",
+"input_fnv": "bce533ad4bb35f81",
+"pred": "H",
+"prob": 0.995029
+},
+{
+"file": "R_8d3c083ce5ae6e80.png",
+"label": "R",
+"input_fnv": "5763a9105dd26066",
+"pred": "R",
+"prob": 0.997948
+},
+{
+"file": "U_cac26c9964b41615.png",
+"label": "U",
+"input_fnv": "b8babf6cf95bb626",
+"pred": "U",
+"prob": 0.999617
+},
+{
+"file": "X_06dcb5eda38af31f.png",
+"label": "X",
+"input_fnv": "14d70946852fc8e0",
+"pred": "X",
+"prob": 0.998901
+},
+{
+"file": "E_79a2b4785d03b13d.png",
+"label": "E",
+"input_fnv": "59c4654aba0108e9",
+"pred": "E",
+"prob": 0.997739
+},
+{
+"file": "M_ac2ee86a691dddf7.png",
+"label": "M",
+"input_fnv": "7edd666dab9cf404",
+"pred": "M",
+"prob": 0.88314
+},
+{
+"file": "S_2d902bba3479cbea.png",
+"label": "S",
+"input_fnv": "e4d2c13f3839a8b1",
+"pred": "S",
+"prob": 0.996224
+},
+{
+"file": "I_7c8e34ba49d77adf.png",
+"label": "I",
+"input_fnv": "906056755557f3ef",
+"pred": "I",
+"prob": 0.998954
+},
+{
+"file": "DOT_73bda9e6d0a75c3e.png",
+"label": ".",
+"input_fnv": "6047d481849c8969",
+"pred": ".",
+"prob": 0.999507
+},
+{
+"file": "I_a08027fdd2f82a8e.png",
+"label": "I",
+"input_fnv": "0429385132c08290",
+"pred": "I",
+"prob": 0.990142
+},
+{
+"file": "P_9b1ea5c0bb766db4.png",
+"label": "P",
+"input_fnv": "5f0ef2d3e95ff69d",
+"pred": "R",
+"prob": 0.643035
+},
+{
+"file": "S_8c69de27bf391213.png",
+"label": "S",
+"input_fnv": "0c0358909fa30b6c",
+"pred": "S",
+"prob": 0.990053
+},
+{
+"file": "O_7099e830b7e2d263.png",
+"label": "O",
+"input_fnv": "0da2e0aafdbafa2b",
+"pred": "O",
+"prob": 0.9964
+},
+{
+"file": "N_eb4d83f0cf22ed2f.png",
+"label": "N",
+"input_fnv": "5f2c43b18108490f",
+"pred": "N",
+"prob": 0.98619
+},
+{
+"file": "E_efa6f91efd6805eb.png",
+"label": "E",
+"input_fnv": "6bcb90fecc409f44",
+"pred": "E",
+"prob": 0.999061
+},
+{
+"file": "J_62b21d279054a6c5.png",
+"label": "J",
+"input_fnv": "a1698f9c3dbe0f45",
+"pred": "J",
+"prob": 0.97576
+},
+{
+"file": "R_03bb222689aab00f.png",
+"label": "R",
+"input_fnv": "ce6107e42bb38512",
+"pred": "R",
+"prob": 0.998745
+},
+{
+"file": "W_b4f485ff16ea528f.png",
+"label": "W",
+"input_fnv": "60f34d35e0e340c0",
+"pred": "W",
+"prob": 0.999979
+},
+{
+"file": "P_2a554e48aced53a0.png",
+"label": "P",
+"input_fnv": "403aab1f52eb767f",
+"pred": "P",
+"prob": 0.536743
+},
+{
+"file": "N_d5485840ee03ecc6.png",
+"label": "N",
+"input_fnv": "863d54b00a1e37c8",
+"pred": "N",
+"prob": 0.995288
+},
+{
+"file": "M_dd467b65fcc3ed7d.png",
+"label": "M",
+"input_fnv": "748b6b11886bec5c",
+"pred": "M",
+"prob": 0.977048
+},
+{
+"file": "E_c859d4e956535221.png",
+"label": "E",
+"input_fnv": "59f57901abc26ec0",
+"pred": "E",
+"prob": 0.999442
+},
+{
+"file": "A_77f357ad7019144a.png",
+"label": "A",
+"input_fnv": "cef72839973d67c7",
+"pred": "A",
+"prob": 0.994213
+},
+{
+"file": "R_90e57f95c4e5ee17.png",
+"label": "R",
+"input_fnv": "b6949da0e9fd0a78",
+"pred": "R",
+"prob": 0.992663
+},
+{
+"file": "I_d696611447824b81.png",
+"label": "I",
+"input_fnv": "94ddf603e97fa74b",
+"pred": "I",
+"prob": 0.996931
+},
+{
+"file": "L_a54c1f0713e9ae2a.png",
+"label": "L",
+"input_fnv": "aa1f88ba9e5a38c0",
+"pred": "L",
+"prob": 0.996171
+},
+{
+"file": "L_eee3a1ea61bc1a61.png",
+"label": "L",
+"input_fnv": "22788c8f667bc105",
+"pred": "L",
+"prob": 0.994389
+},
+{
+"file": "E_d75cb5301c0053e3.png",
+"label": "E",
+"input_fnv": "fdeb40672ec5831f",
+"pred": "E",
+"prob": 0.999533
+},
+{
+"file": "I_122e0870c27d8d1b.png",
+"label": "I",
+"input_fnv": "faf3a508a4b31197",
+"pred": "I",
+"prob": 0.990109
+},
+{
+"file": "V_2c9b1896aa9b0a2f.png",
+"label": "V",
+"input_fnv": "d74368290183aac4",
+"pred": "V",
+"prob": 0.932615
+},
+{
+"file": "E_c4065e1f97b04374.png",
+"label": "E",
+"input_fnv": "dba70329609a9211",
+"pred": "E",
+"prob": 0.996983
+},
+{
+"file": "Y_760007b7b7f6ea64.png",
+"label": "Y",
+"input_fnv": "1dd488e9d27be2e1",
+"pred": "Y",
+"prob": 0.989947
+},
+{
+"file": "B_1e59266ab66a2cec.png",
+"label": "B",
+"input_fnv": "354f631dce77f78b",
+"pred": "B",
+"prob": 0.998696
+},
+{
+"file": "G_a0e48f344a1f1e63.png",
+"label": "G",
+"input_fnv": "4c8a3f3c34813954",
+"pred": "G",
+"prob": 0.963263
+},
+{
+"file": "DOT_ebcfef058a2df5f8.png",
+"label": ".",
+"input_fnv": "185e70548f619383",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "R_ab8536b9ce608677.png",
+"label": "R",
+"input_fnv": "7ce287c8c1f715c2",
+"pred": "R",
+"prob": 0.995796
+},
+{
+"file": "DOT_f371da21d129c7c4.png",
+"label": ".",
+"input_fnv": "23abf3eb8b2e5831",
+"pred": ".",
+"prob": 0.99985
+},
+{
+"file": "A_1b9429347a452f6d.png",
+"label": "A",
+"input_fnv": "ef9b8fa20a0c8b62",
+"pred": "A",
+"prob": 0.999149
+},
+{
+"file": "S_b9b524e1fee589e3.png",
+"label": "S",
+"input_fnv": "58da02146dec5217",
+"pred": "S",
+"prob": 0.966206
+},
+{
+"file": "O_f30e66363b9b1ff8.png",
+"label": "O",
+"input_fnv": "24e492a821683f85",
+"pred": "O",
+"prob": 0.999405
+},
+{
+"file": "O_dd6aa536ac4b7808.png",
+"label": "O",
+"input_fnv": "98558cfcc234bc3e",
+"pred": "O",
+"prob": 0.999319
+},
+{
+"file": "Z_a85f6ae14c54f628.png",
+"label": "Z",
+"input_fnv": "e0c8cd7788cfa981",
+"pred": "Z",
+"prob": 0.960215
+},
+{
+"file": "V_895748269efcf9dd.png",
+"label": "V",
+"input_fnv": "0e61f89ac0e91b90",
+"pred": "V",
+"prob": 0.930455
+},
+{
+"file": "B_3d728ed6fd27eab7.png",
+"label": "B",
+"input_fnv": "8c0d583fedf45d66",
+"pred": "B",
+"prob": 0.998119
+},
+{
+"file": "Q_7e970d9df55a2bb6.png",
+"label": "Q",
+"input_fnv": "8477d7274e639d91",
+"pred": "Q",
+"prob": 0.98977
+},
+{
+"file": "DOT_1509873babc99e4e.png",
+"label": ".",
+"input_fnv": "4795867d4d61b513",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_ff392b9b02e9d7a6.png",
+"label": ".",
+"input_fnv": "863c12f4287e2d4c",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "N_b2c5a729818f2726.png",
+"label": "N",
+"input_fnv": "0aa56f2cd3b59d51",
+"pred": "N",
+"prob": 0.994078
+},
+{
+"file": "I_3fbcdfdafc0e766d.png",
+"label": "I",
+"input_fnv": "40e02d7f344764fc",
+"pred": "I",
+"prob": 0.9949
+},
+{
+"file": "F_3defb06c49e38d60.png",
+"label": "F",
+"input_fnv": "85ba351b4efc9f41",
+"pred": "F",
+"prob": 0.985304
+},
+{
+"file": "E_9d2f0c67843e638a.png",
+"label": "E",
+"input_fnv": "83a90cce54216d4f",
+"pred": "E",
+"prob": 0.998714
+},
+{
+"file": "T_e171369dc854aeaf.png",
+"label": "T",
+"input_fnv": "d0c82fdf8a42d62e",
+"pred": "T",
+"prob": 0.994863
+},
+{
+"file": "O_a7a2c957fe24e79f.png",
+"label": "O",
+"input_fnv": "cbcfc363db00b980",
+"pred": "O",
+"prob": 0.997433
+},
+{
+"file": "U_8b6b3cfea8982018.png",
+"label": "U",
+"input_fnv": "ace37bd1a9fc9c88",
+"pred": "U",
+"prob": 0.999667
+},
+{
+"file": "S_5ba641f7cc334d16.png",
+"label": "S",
+"input_fnv": "debaa4a9e2cae409",
+"pred": "S",
+"prob": 0.995901
+},
+{
+"file": "DOT_94f0e07365f33995.png",
+"label": ".",
+"input_fnv": "513e4ad5d0886579",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "U_e9ffbc169f800ea8.png",
+"label": "U",
+"input_fnv": "5daede3ce8b9dbdb",
+"pred": "U",
+"prob": 0.999919
+},
+{
+"file": "N_7d25addcd06ec201.png",
+"label": "N",
+"input_fnv": "4f6d5e209d25b684",
+"pred": "N",
+"prob": 0.995335
+},
+{
+"file": "A_70c0f1af74835149.png",
+"label": "A",
+"input_fnv": "811425f62b415486",
+"pred": "A",
+"prob": 0.999905
+},
+{
+"file": "L_b141a9be9714ffc0.png",
+"label": "L",
+"input_fnv": "6683da6887f3da77",
+"pred": "L",
+"prob": 0.99448
+},
+{
+"file": "E_2947ce35da35b725.png",
+"label": "E",
+"input_fnv": "7e47c4f7d0b0b459",
+"pred": "E",
+"prob": 0.999332
+},
+{
+"file": "DOT_ddf056a06934e4f7.png",
+"label": ".",
+"input_fnv": "37c9d0c6951a656d",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "E_cf0a71de21291ef6.png",
+"label": "E",
+"input_fnv": "55f8db930b6edd45",
+"pred": "E",
+"prob": 0.946632
+},
+{
+"file": "I_b9a9296dae46bfda.png",
+"label": "I",
+"input_fnv": "9985ef25da08bca4",
+"pred": "I",
+"prob": 0.981923
+},
+{
+"file": "H_9012c55b5c9cc37d.png",
+"label": "H",
+"input_fnv": "b7eb85126cf69268",
+"pred": "H",
+"prob": 0.998879
+},
+{
+"file": "C_c39d4382d67092fe.png",
+"label": "C",
+"input_fnv": "180cbe5a21569d0c",
+"pred": "C",
+"prob": 0.966875
+},
+{
+"file": "E_2df0f75ed6c5a031.png",
+"label": "E",
+"input_fnv": "5abe6d5f2a32a210",
+"pred": "E",
+"prob": 0.999916
+},
+{
+"file": "T_476c065d85f1e2fc.png",
+"label": "T",
+"input_fnv": "431b27972fe40245",
+"pred": "T",
+"prob": 0.980196
+},
+{
+"file": "O_1bf2099fdcdab82a.png",
+"label": "O",
+"input_fnv": "d5afa2469525b3ff",
+"pred": "O",
+"prob": 0.999484
+},
+{
+"file": "E_9ff6848ce87024d3.png",
+"label": "E",
+"input_fnv": "c92db638c76d7f1c",
+"pred": "E",
+"prob": 0.997988
+},
+{
+"file": "D_525a3c67e9930247.png",
+"label": "D",
+"input_fnv": "c83a723d74f08dc0",
+"pred": "D",
+"prob": 0.99146
+},
+{
+"file": "BLANK_1cb2a4a3ee90d05a.png",
+"label": "?",
+"input_fnv": "1793a26d4c933913",
+"pred": "?",
+"prob": 0.999375
+},
+{
+"file": "A_ef5eae39c4235c2f.png",
+"label": "A",
+"input_fnv": "d866e5b0a2aaaf4d",
+"pred": "A",
+"prob": 0.992113
+},
+{
+"file": "L_76c6cd3dec91e47a.png",
+"label": "L",
+"input_fnv": "f6ebc68c970b623b",
+"pred": "L",
+"prob": 0.997483
+},
+{
+"file": "U_0eca6d7c2666a9ea.png",
+"label": "U",
+"input_fnv": "77da23ed63f61bd0",
+"pred": "U",
+"prob": 0.999327
+},
+{
+"file": "A_276b26eaecb4593b.png",
+"label": "A",
+"input_fnv": "5324e551f4304a08",
+"pred": "A",
+"prob": 0.999857
+},
+{
+"file": "T_f9a884f6dc377fbc.png",
+"label": "T",
+"input_fnv": "b13a52eff5f199a7",
+"pred": "T",
+"prob": 0.997797
+},
+{
+"file": "DOT_9435f6b7e7732012.png",
+"label": ".",
+"input_fnv": "0110d111edeff2b4",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_1c402c3871f8347a.png",
+"label": ".",
+"input_fnv": "c141afe3ede7ee88",
+"pred": ".",
+"prob": 0.746664
+},
+{
+"file": "U_079236ef23ad4a29.png",
+"label": "U",
+"input_fnv": "6ddc52c634606576",
+"pred": "U",
+"prob": 0.99992
+},
+{
+"file": "T_8c951bd656bc862b.png",
+"label": "T",
+"input_fnv": "ad8dc7a3465abf90",
+"pred": "T",
+"prob": 0.980905
+},
+{
+"file": "DOT_5d6fa9c3793dfb17.png",
+"label": ".",
+"input_fnv": "be23d9c2badef9e1",
+"pred": ".",
+"prob": 0.999996
+},
+{
+"file": "N_0675e6fb6be81bc6.png",
+"label": "N",
+"input_fnv": "53e490e36b1cd966",
+"pred": "N",
+"prob": 0.993824
+},
+{
+"file": "DOT_3c1ce8c697d55a05.png",
+"label": ".",
+"input_fnv": "0b6bf17ecec5d75d",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "D_80e056675fe34df2.png",
+"label": "D",
+"input_fnv": "52426b8e9425a828",
+"pred": "D",
+"prob": 0.830444
+},
+{
+"file": "M_a6e2a35dc57164c8.png",
+"label": "M",
+"input_fnv": "1b739f95d6552089",
+"pred": "M",
+"prob": 0.996661
+},
+{
+"file": "K_0d328ddbbdc33978.png",
+"label": "K",
+"input_fnv": "d84eaefb0cb7a8f7",
+"pred": "K",
+"prob": 0.999738
+},
+{
+"file": "E_973957fcec397a21.png",
+"label": "E",
+"input_fnv": "aeefcbc783f52825",
+"pred": "E",
+"prob": 0.998886
+},
+{
+"file": "D_de9a352dc7358b8f.png",
+"label": "D",
+"input_fnv": "4067aa0879118404",
+"pred": "D",
+"prob": 0.923212
+},
+{
+"file": "A_0736bd6192e9e314.png",
+"label": "A",
+"input_fnv": "d66cefdd0ee8459d",
+"pred": "A",
+"prob": 0.997441
+},
+{
+"file": "F_9c2a34314735d03d.png",
+"label": "F",
+"input_fnv": "cec1e615c6e15745",
+"pred": "F",
+"prob": 0.981062
+},
+{
+"file": "L_fb6daf5830291478.png",
+"label": "L",
+"input_fnv": "5cbc741750c914b2",
+"pred": "L",
+"prob": 0.977578
+},
+{
+"file": "I_9f1f9ee8c17fc84a.png",
+"label": "I",
+"input_fnv": "646c34cf01cd8f3e",
+"pred": "I",
+"prob": 0.99856
+},
+{
+"file": "E_7af7ab83ccb046f5.png",
+"label": "E",
+"input_fnv": "096ab6b9618ee5dd",
+"pred": "E",
+"prob": 0.999602
+},
+{
+"file": "I_34ad4e48fdb62785.png",
+"label": "I",
+"input_fnv": "13b1de4005cbbfd3",
+"pred": "I",
+"prob": 0.999942
+},
+{
+"file": "S_152b2dda9e89a61f.png",
+"label": "S",
+"input_fnv": "b6216e02047ac3e8",
+"pred": "S",
+"prob": 0.954905
+},
+{
+"file": "S_06ebb8cfb109d1c3.png",
+"label": "S",
+"input_fnv": "2bee9679f75db222",
+"pred": "S",
+"prob": 0.995277
+},
+{
+"file": "A_90a5311e7868f2b2.png",
+"label": "A",
+"input_fnv": "a28afa5b632a2b6d",
+"pred": "A",
+"prob": 0.999897
+},
+{
+"file": "C_1b8d183936a8a1f7.png",
+"label": "C",
+"input_fnv": "cd09bc0fab5722a7",
+"pred": "C",
+"prob": 0.752896
+},
+{
+"file": "DOT_3b50de74c3798269.png",
+"label": ".",
+"input_fnv": "a47196b54d5d7d7f",
+"pred": ".",
+"prob": 0.999455
+},
+{
+"file": "E_21dbaea8c96200b1.png",
+"label": "E",
+"input_fnv": "7f4f3914b850298c",
+"pred": "E",
+"prob": 0.977398
+},
+{
+"file": "O_af4570bcbf7c7979.png",
+"label": "O",
+"input_fnv": "47a5c677636c8c35",
+"pred": "O",
+"prob": 0.999257
+},
+{
+"file": "T_1d32de18565a8f61.png",
+"label": "T",
+"input_fnv": "22d7bc75678c3a61",
+"pred": "T",
+"prob": 0.991504
+},
+{
+"file": "A_c7d0a66223b2609a.png",
+"label": "A",
+"input_fnv": "195ad2d9433bc8eb",
+"pred": "A",
+"prob": 0.999787
+},
+{
+"file": "T_34a23f225389f4f8.png",
+"label": "T",
+"input_fnv": "50987f3099d72ad0",
+"pred": "T",
+"prob": 0.997338
+},
+{
+"file": "A_1dc1c92c20620b0a.png",
+"label": "A",
+"input_fnv": "66b7319b46902267",
+"pred": "A",
+"prob": 0.909488
+},
+{
+"file": "R_35388178a0d563b9.png",
+"label": "R",
+"input_fnv": "d18e7df873501905",
+"pred": "R",
+"prob": 0.997335
+},
+{
+"file": "E_baab9affcb79a124.png",
+"label": "E",
+"input_fnv": "a6d2e4accfbd6f7b",
+"pred": "E",
+"prob": 0.99789
+},
+{
+"file": "E_4e6947f868d85646.png",
+"label": "E",
+"input_fnv": "87c1113a540538cc",
+"pred": "E",
+"prob": 0.98736
+},
+{
+"file": "N_d6b2c549709ec4ec.png",
+"label": "N",
+"input_fnv": "2cfdecd58424b8b9",
+"pred": "N",
+"prob": 0.997967
+},
+{
+"file": "R_f3f1b567182d243f.png",
+"label": "R",
+"input_fnv": "ad0166cb66cd1586",
+"pred": "R",
+"prob": 0.947387
+},
+{
+"file": "U_34eb64638e718c62.png",
+"label": "U",
+"input_fnv": "4ec4cf09a4b4557d",
+"pred": "U",
+"prob": 0.999815
+},
+{
+"file": "G_314b4b301dca0886.png",
+"label": "G",
+"input_fnv": "48c062f4e477a626",
+"pred": "G",
+"prob": 0.92123
+},
+{
+"file": "H_0055cf10849c53ff.png",
+"label": "H",
+"input_fnv": "d69c63b11dbb41d6",
+"pred": "H",
+"prob": 0.999771
+},
+{
+"file": "R_789543cd34b91a43.png",
+"label": "R",
+"input_fnv": "5dc13056f4f3fcdb",
+"pred": "R",
+"prob": 0.999563
+},
+{
+"file": "U_2d4a8bd74f270241.png",
+"label": "U",
+"input_fnv": "40c8a3faecfae1be",
+"pred": "U",
+"prob": 0.99983
+},
+{
+"file": "X_a3b337f65a82914d.png",
+"label": "X",
+"input_fnv": "760972997cdec8c0",
+"pred": "X",
+"prob": 0.999947
+},
+{
+"file": "DOT_2f287a6650ecb912.png",
+"label": ".",
+"input_fnv": "5d8c4349afd3f308",
+"pred": ".",
+"prob": 0.999997
+},
+{
+"file": "E_367e2435b8a6bb78.png",
+"label": "E",
+"input_fnv": "5875939154ec42b9",
+"pred": "E",
+"prob": 0.998004
+},
+{
+"file": "DOT_f3157405333b66a5.png",
+"label": ".",
+"input_fnv": "f16e1a530b2a4609",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "DOT_8e06a044a2e56c2b.png",
+"label": ".",
+"input_fnv": "e98306daf2379460",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "M_fb4872bf53c56b4a.png",
+"label": "M",
+"input_fnv": "79a9ac378f648a24",
+"pred": "M",
+"prob": 0.993942
+},
+{
+"file": "S_56684cc4affdbfb2.png",
+"label": "S",
+"input_fnv": "d2d720a659ab6462",
+"pred": "S",
+"prob": 0.937457
+},
+{
+"file": "I_550826394b0e576c.png",
+"label": "I",
+"input_fnv": "0491f50ee056e5b5",
+"pred": "I",
+"prob": 0.997633
+},
+{
+"file": "I_900218214f451227.png",
+"label": "I",
+"input_fnv": "a719f7201a0a79d9",
+"pred": "I",
+"prob": 0.995151
+},
+{
+"file": "P_dda63b342944e34d.png",
+"label": "P",
+"input_fnv": "66f2153c8d44803a",
+"pred": "P",
+"prob": 0.717269
+},
+{
+"file": "DOT_447a7d035768d36f.png",
+"label": ".",
+"input_fnv": "3fabacaee1daacab",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "S_6168ecb030bf746e.png",
+"label": "S",
+"input_fnv": "e7219876314487ab",
+"pred": "S",
+"prob": 0.852784
+},
+{
+"file": "O_3c309215f1da97f3.png",
+"label": "O",
+"input_fnv": "0324a942f5345bc8",
+"pred": "O",
+"prob": 0.99895
+},
+{
+"file": "N_c0e3ea379a64b06c.png",
+"label": "N",
+"input_fnv": "876fcb58dd01d2a1",
+"pred": "N",
+"prob": 0.995629
+},
+{
+"file": "J_0eaa21aabd4cf53f.png",
+"label": "J",
+"input_fnv": "8edc4a4ac934086e",
+"pred": "J",
+"prob": 0.976273
+},
+{
+"file": "R_9f634ad442f34b67.png",
+"label": "R",
+"input_fnv": "9ff8edd0b11313ec",
+"pred": "R",
+"prob": 0.999596
+},
+{
+"file": "W_cbf379b478de7d1e.png",
+"label": "W",
+"input_fnv": "ef1d31f8425da454",
+"pred": "W",
+"prob": 0.999731
+},
+{
+"file": "P_8416e58df630b63b.png",
+"label": "P",
+"input_fnv": "7d30862cef8c151b",
+"pred": "P",
+"prob": 0.968015
+},
+{
+"file": "N_4e609e406b931e77.png",
+"label": "N",
+"input_fnv": "dfb0c484aad72732",
+"pred": "N",
+"prob": 0.997408
+},
+{
+"file": "M_37ddf7087f86d9ad.png",
+"label": "M",
+"input_fnv": "05522e146ba20c90",
+"pred": "M",
+"prob": 0.991654
+},
+{
+"file": "E_97b2e6452d038dc7.png",
+"label": "E",
+"input_fnv": "6f8e8b6ec9a5d293",
+"pred": "E",
+"prob": 0.999138
+},
+{
+"file": "A_b567b659100f79fa.png",
+"label": "A",
+"input_fnv": "0057d17241a20b41",
+"pred": "A",
+"prob": 0.999227
+},
+{
+"file": "R_6fe09197ae10e030.png",
+"label": "R",
+"input_fnv": "36a4d5104f533892",
+"pred": "R",
+"prob": 0.986863
+},
+{
+"file": "I_cf6679f657682de6.png",
+"label": "I",
+"input_fnv": "0ab4355a4e1efe39",
+"pred": "I",
+"prob": 0.97361
+},
+{
+"file": "L_d6eb9a7d30546289.png",
+"label": "L",
+"input_fnv": "f3da54b5da07a1bc",
+"pred": "L",
+"prob": 0.997066
+},
+{
+"file": "L_3f850dd143282b31.png",
+"label": "L",
+"input_fnv": "ddf38bae109229e4",
+"pred": "L",
+"prob": 0.9849
+},
+{
+"file": "E_b106d99b33f282f8.png",
+"label": "E",
+"input_fnv": "7a07827914b5a979",
+"pred": "E",
+"prob": 0.996974
+},
+{
+"file": "I_5497f4d332e94fad.png",
+"label": "I",
+"input_fnv": "3fb5db0120195eca",
+"pred": "I",
+"prob": 0.994981
+},
+{
+"file": "V_9c7eb09da332e95f.png",
+"label": "V",
+"input_fnv": "d01fc0a2f2fbc580",
+"pred": "V",
+"prob": 0.912506
+},
+{
+"file": "E_cc527a4617942933.png",
+"label": "E",
+"input_fnv": "5a125ba2956e90cf",
+"pred": "E",
+"prob": 0.989516
+},
+{
+"file": "Y_8e7975572b5bb69c.png",
+"label": "Y",
+"input_fnv": "90cdcc73dce87c8b",
+"pred": "Y",
+"prob": 0.996806
+},
+{
+"file": "B_ee85158bcb04d561.png",
+"label": "B",
+"input_fnv": "fe9d9267041a9813",
+"pred": "B",
+"prob": 0.998738
+},
+{
+"file": "DOT_722d7f26d95a8ffd.png",
+"label": ".",
+"input_fnv": "5700fc45ca550011",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "G_94c31e606aa77405.png",
+"label": "G",
+"input_fnv": "dcdd88945af0d74f",
+"pred": "G",
+"prob": 0.955736
+},
+{
+"file": "R_6b0c8346e6db99ca.png",
+"label": "R",
+"input_fnv": "77d854409cf04fed",
+"pred": "R",
+"prob": 0.999758
+},
+{
+"file": "A_a13d3fbd862ef694.png",
+"label": "A",
+"input_fnv": "2d548118b41319a0",
+"pred": "A",
+"prob": 0.999954
+},
+{
+"file": "S_17beec1ee164dd79.png",
+"label": "S",
+"input_fnv": "5abf38017a5f9850",
+"pred": "S",
+"prob": 0.997997
+},
+{
+"file": "O_8fe3ef15dd461042.png",
+"label": "O",
+"input_fnv": "06f8b6ed4f1fd2c3",
+"pred": "O",
+"prob": 0.999069
+},
+{
+"file": "O_26131749665fa6cc.png",
+"label": "O",
+"input_fnv": "f4e7aace405f048e",
+"pred": "O",
+"prob": 0.999601
+},
+{
+"file": "Z_54bfa1db7bbc2c4d.png",
+"label": "Z",
+"input_fnv": "66bd371ffec30aba",
+"pred": "Z",
+"prob": 0.996766
+},
+{
+"file": "V_572d614bdf6cf6ef.png",
+"label": "V",
+"input_fnv": "f20f37518da41e5c",
+"pred": "V",
+"prob": 0.941775
+},
+{
+"file": "B_669a36d355e418e2.png",
+"label": "B",
+"input_fnv": "1625e2c110eaaba0",
+"pred": "B",
+"prob": 0.995728
+},
+{
+"file": "Q_da647687cd7dd015.png",
+"label": "Q",
+"input_fnv": "62dd3dd942120fa5",
+"pred": "Q",
+"prob": 0.889795
+},
+{
+"file": "N_1bacf66dfa472283.png",
+"label": "N",
+"input_fnv": "b4e035f97a5a58e8",
+"pred": "N",
+"prob": 0.994937
+},
+{
+"file": "I_f5899d953e4b4028.png",
+"label": "I",
+"input_fnv": "7a442f7cdc6ca7ba",
+"pred": "I",
+"prob": 0.99912
+},
+{
+"file": "F_87f87b8e0b8011a3.png",
+"label": "F",
+"input_fnv": "1a5e3678bfbce2f2",
+"pred": "F",
+"prob": 0.993966
+},
+{
+"file": "E_cb3b2f63f768682d.png",
+"label": "E",
+"input_fnv": "97724cd2aac7dbe0",
+"pred": "E",
+"prob": 0.999168
+},
+{
+"file": "T_46db78cb6f9ba8bb.png",
+"label": "T",
+"input_fnv": "de5d1e33c61b8c9e",
+"pred": "T",
+"prob": 0.995665
+},
+{
+"file": "O_d5b38367b72dc79d.png",
+"label": "O",
+"input_fnv": "cfb2b717c28a0f59",
+"pred": "O",
+"prob": 0.999368
+},
+{
+"file": "U_63890265eb056cb1.png",
+"label": "U",
+"input_fnv": "e1233b3f859696dd",
+"pred": "U",
+"prob": 0.999678
+},
+{
+"file": "S_a23b980ec1f27051.png",
+"label": "S",
+"input_fnv": "5ca5c3fad81d7a65",
+"pred": "S",
+"prob": 0.995272
+},
+{
+"file": "U_c58d9d820249fc50.png",
+"label": "U",
+"input_fnv": "795367b508b0686c",
+"pred": "U",
+"prob": 0.999982
+},
+{
+"file": "N_02635fffe12640e3.png",
+"label": "N",
+"input_fnv": "af1bfa90fdf560a1",
+"pred": "N",
+"prob": 0.992922
+},
+{
+"file": "A_8508d4c98b9eadb4.png",
+"label": "A",
+"input_fnv": "adab759531c84a2b",
+"pred": "A",
+"prob": 0.999865
+},
+{
+"file": "L_219ccfbca321396a.png",
+"label": "L",
+"input_fnv": "c32d8cf29d882737",
+"pred": "L",
+"prob": 0.996217
+},
+{
+"file": "E_d04533144e7d4a37.png",
+"label": "E",
+"input_fnv": "ffe2b52e25d62577",
+"pred": "E",
+"prob": 0.998649
+},
+{
+"file": "E_482fa8ca1cfc2384.png",
+"label": "E",
+"input_fnv": "e594021bef1ae153",
+"pred": "E",
+"prob": 0.998427
+},
+{
+"file": "I_2b1839e0e7df97a0.png",
+"label": "I",
+"input_fnv": "3393650b488e9a95",
+"pred": "I",
+"prob": 0.999163
+},
+{
+"file": "H_20bde60e5e11e5f5.png",
+"label": "H",
+"input_fnv": "670599b2d847ee72",
+"pred": "H",
+"prob": 0.99974
+},
+{
+"file": "C_6080bc4529ee1bd5.png",
+"label": "C",
+"input_fnv": "f21b629584a44077",
+"pred": "C",
+"prob": 0.993708
+},
+{
+"file": "E_8feab51e992ed710.png",
+"label": "E",
+"input_fnv": "58ba3063e48d69a0",
+"pred": "E",
+"prob": 0.990553
+},
+{
+"file": "T_57989f93b5fed16c.png",
+"label": "T",
+"input_fnv": "4922414ed6fbab24",
+"pred": "T",
+"prob": 0.983196
+},
+{
+"file": "O_604a8b04b5625e82.png",
+"label": "O",
+"input_fnv": "7a9e6581863fde0d",
+"pred": "O",
+"prob": 0.999478
+},
+{
+"file": "DOT_5972faf240d2ce69.png",
+"label": ".",
+"input_fnv": "001e959efa8eb676",
+"pred": ".",
+"prob": 0.999989
+},
+{
+"file": "E_edd8da14c5106998.png",
+"label": "E",
+"input_fnv": "a7a359da7eb17966",
+"pred": "E",
+"prob": 0.99951
+},
+{
+"file": "D_7f219ef8282cb73e.png",
+"label": "D",
+"input_fnv": "5dacc2d5e9b8bf6f",
+"pred": "D",
+"prob": 0.937539
+},
+{
+"file": "BLANK_b1dd6b8c19a942ff.png",
+"label": "?",
+"input_fnv": "bc34e05bbddee4df",
+"pred": "?",
+"prob": 0.99814
+},
+{
+"file": "A_9b620a26d4add0c5.png",
+"label": "A",
+"input_fnv": "cd872f418198c8be",
+"pred": "A",
+"prob": 0.999403
+},
+{
+"file": "L_9059ac27796d7862.png",
+"label": "L",
+"input_fnv": "1c8df21c9383c905",
+"pred": "L",
+"prob": 0.996487
+},
+{
+"file": "U_e600e6c2e7741717.png",
+"label": "U",
+"input_fnv": "09039500ada1df53",
+"pred": "U",
+"prob": 0.999856
+},
+{
+"file": "A_b873257a9412bb23.png",
+"label": "A",
+"input_fnv": "097b500afada435d",
+"pred": "A",
+"prob": 0.997302
+},
+{
+"file": "T_7e83ff3fe08df1e9.png",
+"label": "T",
+"input_fnv": "c5b3fbadd2edfc61",
+"pred": "T",
+"prob": 0.983656
+},
+{
+"file": "DOT_a5adbb2a8203d4ca.png",
+"label": ".",
+"input_fnv": "6350e53cd5ee506d",
+"pred": ".",
+"prob": 0.999978
+},
+{
+"file": "U_387fa0670b8434ab.png",
+"label": "U",
+"input_fnv": "459ebe31b20accad",
+"pred": "U",
+"prob": 0.999788
+},
+{
+"file": "T_508c74ea6ce3ea94.png",
+"label": "T",
+"input_fnv": "a4f04012008e6971",
+"pred": "T",
+"prob": 0.989942
+},
+{
+"file": "N_ef2e7b2d78d8f607.png",
+"label": "N",
+"input_fnv": "5a3d173586c8c43d",
+"pred": "N",
+"prob": 0.993012
+},
+{
+"file": "DOT_15890c1ae92e2137.png",
+"label": ".",
+"input_fnv": "98d294a30b97f80f",
+"pred": ".",
+"prob": 0.99678
+},
+{
+"file": "DOT_4ff0d2d02b179ef3.png",
+"label": ".",
+"input_fnv": "faa71589518b9833",
+"pred": ".",
+"prob": 0.54119
+},
+{
+"file": "D_a104d11f2f18b8ec.png",
+"label": "D",
+"input_fnv": "3277ce99248de625",
+"pred": "D",
+"prob": 0.634971
+},
+{
+"file": "M_d356a85c98be2af4.png",
+"label": "M",
+"input_fnv": "ccfaddf94f0122f5",
+"pred": "M",
+"prob": 0.992041
+},
+{
+"file": "K_81601eadcae587e8.png",
+"label": "K",
+"input_fnv": "98b602f1f21cf5bd",
+"pred": "K",
+"prob": 0.997716
+},
+{
+"file": "E_c769d74ed3dc0a0e.png",
+"label": "E",
+"input_fnv": "e1ceffe9c12bed0c",
+"pred": "E",
+"prob": 0.998363
+},
+{
+"file": "D_be951539ba7888d9.png",
+"label": "D",
+"input_fnv": "682d25a5cf6c8c20",
+"pred": "D",
+"prob": 0.850904
+},
+{
+"file": "A_e535187f0620060f.png",
+"label": "A",
+"input_fnv": "edd6c250f14a1d98",
+"pred": "A",
+"prob": 0.997326
+},
+{
+"file": "F_81db1ad1c56c7919.png",
+"label": "F",
+"input_fnv": "3415dfd9456a58a8",
+"pred": "F",
+"prob": 0.967195
+},
+{
+"file": "L_b09e2cba436546c5.png",
+"label": "L",
+"input_fnv": "6464ea348bbb0a5f",
+"pred": "L",
+"prob": 0.989016
+},
+{
+"file": "I_6baccbec269f9929.png",
+"label": "I",
+"input_fnv": "211bd488b98f58d3",
+"pred": "I",
+"prob": 0.980772
+},
+{
+"file": "E_7afd3f5099e027a3.png",
+"label": "E",
+"input_fnv": "5be0545e11dc56e0",
+"pred": "E",
+"prob": 0.998986
+},
+{
+"file": "I_eea52176119ee514.png",
+"label": "I",
+"input_fnv": "217dce5dfe435fd1",
+"pred": "I",
+"prob": 0.954013
+},
+{
+"file": "S_88f581eb393d2ebd.png",
+"label": "S",
+"input_fnv": "d2a7a9de034cd8ef",
+"pred": "S",
+"prob": 0.99836
+},
+{
+"file": "S_a8762c2d41ff9f5c.png",
+"label": "S",
+"input_fnv": "9f121c855331a7c2",
+"pred": "S",
+"prob": 0.999174
+},
+{
+"file": "A_18af9d4bbd9601a5.png",
+"label": "A",
+"input_fnv": "cf71d2be0cedd114",
+"pred": "A",
+"prob": 0.999747
+},
+{
+"file": "C_bbe68c3ba81eff7e.png",
+"label": "C",
+"input_fnv": "c1470421433907c3",
+"pred": "C",
+"prob": 0.913754
+},
+{
+"file": "E_2a2916d48a86a92b.png",
+"label": "E",
+"input_fnv": "3a159ea70ffaaa0b",
+"pred": "E",
+"prob": 0.998114
+},
+{
+"file": "DOT_396c18293638f2ab.png",
+"label": ".",
+"input_fnv": "679351c1cc417049",
+"pred": ".",
+"prob": 0.99876
+},
+{
+"file": "O_747c0e864588b06a.png",
+"label": "O",
+"input_fnv": "04fc970d50e708c5",
+"pred": "O",
+"prob": 0.993931
+},
+{
+"file": "T_798e992ce923fa50.png",
+"label": "T",
+"input_fnv": "14c3fa262a8498e5",
+"pred": "T",
+"prob": 0.947835
+},
+{
+"file": "A_f53b45c3c3c7d714.png",
+"label": "A",
+"input_fnv": "a17e21be61552734",
+"pred": "A",
+"prob": 0.997293
+},
+{
+"file": "T_0d01d032952e26cc.png",
+"label": "T",
+"input_fnv": "2cad2b8d5b4833fd",
+"pred": "T",
+"prob": 0.900592
+},
+{
+"file": "A_02d3f0af8bbe3d51.png",
+"label": "A",
+"input_fnv": "b71644426110e353",
+"pred": "A",
+"prob": 0.999383
+},
+{
+"file": "R_925b047f45c3be58.png",
+"label": "R",
+"input_fnv": "b5223bc47174ed85",
+"pred": "R",
+"prob": 0.998629
+},
+{
+"file": "E_451a1cdf3734df78.png",
+"label": "E",
+"input_fnv": "ed1187ee8154d6b3",
+"pred": "E",
+"prob": 0.9975
+},
+{
+"file": "E_5233edaa8e83ad17.png",
+"label": "E",
+"input_fnv": "52b97841aaf0662c",
+"pred": "E",
+"prob": 0.993814
+},
+{
+"file": "N_270732fa0159ce31.png",
+"label": "N",
+"input_fnv": "219bd622a5f603b6",
+"pred": "N",
+"prob": 0.997465
+},
+{
+"file": "R_5e7196bdcf8e1078.png",
+"label": "R",
+"input_fnv": "349b46f64205df17",
+"pred": "R",
+"prob": 0.995769
+},
+{
+"file": "U_d869119c479911f8.png",
+"label": "U",
+"input_fnv": "44268350011d0644",
+"pred": "U",
+"prob": 0.999975
+},
+{
+"file": "G_b46ce431c9c14e18.png",
+"label": "G",
+"input_fnv": "6b1597bd9019e179",
+"pred": "G",
+"prob": 0.714691
+},
+{
+"file": "H_1cd0db4087ef5ee5.png",
+"label": "H",
+"input_fnv": "dd78b1dceefb1849",
+"pred": "H",
+"prob": 0.94812
+},
+{
+"file": "DOT_40a509f4c8153f97.png",
+"label": ".",
+"input_fnv": "32aae340e95cc27d",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "R_10941171c987fc9a.png",
+"label": "R",
+"input_fnv": "ede2cf9dea480c91",
+"pred": "R",
+"prob": 0.995118
+},
+{
+"file": "U_950239f386f0c6dc.png",
+"label": "U",
+"input_fnv": "88f00a9e6f96e280",
+"pred": "U",
+"prob": 0.99972
+},
+{
+"file": "X_5c8f9f32638d4508.png",
+"label": "X",
+"input_fnv": "1634687e411769c1",
+"pred": "X",
+"prob": 0.999713
+},
+{
+"file": "E_ea70dba10cfb6a2c.png",
+"label": "E",
+"input_fnv": "d55ed043ba1b15f3",
+"pred": "E",
+"prob": 0.99819
+},
+{
+"file": "M_58e07e236100b339.png",
+"label": "M",
+"input_fnv": "052f37d525817e01",
+"pred": "M",
+"prob": 0.986355
+},
+{
+"file": "DOT_e72f5c229c04abd9.png",
+"label": ".",
+"input_fnv": "013714f024eddf54",
+"pred": ".",
+"prob": 0.9995
+},
+{
+"file": "S_a5154868e820b1c4.png",
+"label": "S",
+"input_fnv": "65e20a7eeabeb271",
+"pred": "S",
+"prob": 0.93532
+},
+{
+"file": "I_5b0b7ec60419d7f1.png",
+"label": "I",
+"input_fnv": "5f1ce5c27cf3a8c1",
+"pred": "I",
+"prob": 0.998599
+},
+{
+"file": "I_a0da4adcdc828d9d.png",
+"label": "I",
+"input_fnv": "683b79bc368bc051",
+"pred": "I",
+"prob": 0.965215
+},
+{
+"file": "P_a4583add894644dd.png",
+"label": "P",
+"input_fnv": "d367811c575e877d",
+"pred": "R",
+"prob": 0.820998
+},
+{
+"file": "S_85865cfb954df527.png",
+"label": "S",
+"input_fnv": "6d657e9b4e364f91",
+"pred": "S",
+"prob": 0.980062
+},
+{
+"file": "O_4831ba75647d2fe3.png",
+"label": "O",
+"input_fnv": "f89b5683f3cf1d18",
+"pred": "O",
+"prob": 0.99909
+},
+{
+"file": "N_d338f18e8dd8197b.png",
+"label": "N",
+"input_fnv": "ed1e229269db75da",
+"pred": "N",
+"prob": 0.983937
+},
+{
+"file": "E_fec570be6782e648.png",
+"label": "E",
+"input_fnv": "4e005d05a2216545",
+"pred": "E",
+"prob": 0.999234
+},
+{
+"file": "J_8a35ab361e43ecb7.png",
+"label": "J",
+"input_fnv": "61b11c06ac1f42d5",
+"pred": "J",
+"prob": 0.989638
+},
+{
+"file": "DOT_98bef875c99fd587.png",
+"label": ".",
+"input_fnv": "8782f3bbeecfa774",
+"pred": ".",
+"prob": 0.993041
+},
+{
+"file": "R_7657bc22b0cf80e0.png",
+"label": "R",
+"input_fnv": "2461171721c18e5e",
+"pred": "R",
+"prob": 0.871688
+},
+{
+"file": "W_6fee8fa856927b50.png",
+"label": "W",
+"input_fnv": "7374a164af2eb845",
+"pred": "W",
+"prob": 0.999997
+},
+{
+"file": "P_c1d56a6bc58551b1.png",
+"label": "P",
+"input_fnv": "26abb286b21256ea",
+"pred": "H",
+"prob": 0.555768
+},
+{
+"file": "N_5d5ae93e7b7518ca.png",
+"label": "N",
+"input_fnv": "3377708ce8682b1f",
+"pred": "N",
+"prob": 0.963573
+},
+{
+"file": "M_6d282b9a8aec4708.png",
+"label": "M",
+"input_fnv": "3bd9daa2fd8e3325",
+"pred": "M",
+"prob": 0.987624
+},
+{
+"file": "E_52cb63b24dcb0dd4.png",
+"label": "E",
+"input_fnv": "d67f328de963306f",
+"pred": "E",
+"prob": 0.999161
+},
+{
+"file": "A_886753cd6987f9af.png",
+"label": "A",
+"input_fnv": "8626169de9e7fbeb",
+"pred": "Z",
+"prob": 0.561339
+},
+{
+"file": "R_b0c5302d41313649.png",
+"label": "R",
+"input_fnv": "1f52eff7a5517528",
+"pred": "M",
+"prob": 0.929647
+},
+{
+"file": "I_ca25b3133f67df77.png",
+"label": "I",
+"input_fnv": "8022d7ccbc419c0d",
+"pred": "I",
+"prob": 0.992106
+},
+{
+"file": "L_a02bc1fa0ddc5297.png",
+"label": "L",
+"input_fnv": "d4b3d10a39bfcf46",
+"pred": "L",
+"prob": 0.991244
+},
+{
+"file": "L_4435622930a72b57.png",
+"label": "L",
+"input_fnv": "3607538e796683bc",
+"pred": "L",
+"prob": 0.99495
+},
+{
+"file": "E_e114a9c2a9ead64d.png",
+"label": "E",
+"input_fnv": "a85209ee44165cba",
+"pred": "E",
+"prob": 0.99454
+},
+{
+"file": "I_942b7f82e46e9136.png",
+"label": "I",
+"input_fnv": "6a5b8f1745958e53",
+"pred": "I",
+"prob": 0.994392
+},
+{
+"file": "V_96d97a7a5c90bdaf.png",
+"label": "V",
+"input_fnv": "05e8ee6d8bcbd55d",
+"pred": "V",
+"prob": 0.776781
+},
+{
+"file": "E_0b4b69436fb37c37.png",
+"label": "E",
+"input_fnv": "035d0efac4c4ab39",
+"pred": "E",
+"prob": 0.997794
+},
+{
+"file": "Y_e05f15d2f1d3120f.png",
+"label": "Y",
+"input_fnv": "bff5256416d55aa3",
+"pred": "Y",
+"prob": 0.986519
+},
+{
+"file": "B_a11fca435d62503d.png",
+"label": "B",
+"input_fnv": "f8048a7e89df59e2",
+"pred": "B",
+"prob": 0.990262
+},
+{
+"file": "G_a7aac102337ee7d8.png",
+"label": "G",
+"input_fnv": "e4659c639cad2782",
+"pred": "G",
+"prob": 0.684875
+},
+{
+"file": "R_b4c5cf33bbe284ac.png",
+"label": "R",
+"input_fnv": "9190be33cdb09a99",
+"pred": "R",
+"prob": 0.99716
+},
+{
+"file": "A_ba44a5c5e31e9fb7.png",
+"label": "A",
+"input_fnv": "8e4c7b38d3547df3",
+"pred": "A",
+"prob": 0.996618
+},
+{
+"file": "S_f8fb396e4cafe725.png",
+"label": "S",
+"input_fnv": "5fc897c5e947d6d1",
+"pred": "S",
+"prob": 0.914989
+},
+{
+"file": "O_0de92e96767a11de.png",
+"label": "O",
+"input_fnv": "68e4c54297a0b8b9",
+"pred": "O",
+"prob": 0.995181
+},
+{
+"file": "O_e18fc371487729cb.png",
+"label": "O",
+"input_fnv": "3c74c587739dabb8",
+"pred": "O",
+"prob": 0.997171
+},
+{
+"file": "Z_76f17d3ac8f0c849.png",
+"label": "Z",
+"input_fnv": "b1409689d1dcfd42",
+"pred": "Z",
+"prob": 0.987937
+},
+{
+"file": "V_9c3ecf0d01228ea5.png",
+"label": "V",
+"input_fnv": "2bd8ff4c63e06548",
+"pred": "V",
+"prob": 0.941158
+},
+{
+"file": "DOT_742c68fc194f1d64.png",
+"label": ".",
+"input_fnv": "5ad82e5832f736f2",
+"pred": ".",
+"prob": 0.999946
+},
+{
+"file": "B_478cf922037778d0.png",
+"label": "B",
+"input_fnv": "55ab95bdfbc001d7",
+"pred": "B",
+"prob": 0.990733
+},
+{
+"file": "Q_c8ab89417d3c2fc0.png",
+"label": "Q",
+"input_fnv": "90fb27bc7e90490d",
+"pred": "Q",
+"prob": 0.978683
+},
+{
+"file": "N_e1492b2b920f0958.png",
+"label": "N",
+"input_fnv": "a4f53bd28011859a",
+"pred": "N",
+"prob": 0.985209
+},
+{
+"file": "I_92ca40146a81c4d7.png",
+"label": "I",
+"input_fnv": "badd8eb02758114b",
+"pred": "I",
+"prob": 0.98691
+},
+{
+"file": "F_6245744f32db28dd.png",
+"label": "F",
+"input_fnv": "fffbba4c6c758a45",
+"pred": "F",
+"prob": 0.975764
+},
+{
+"file": "E_bc7803b0546af154.png",
+"label": "E",
+"input_fnv": "d19ad5c13b2e75f9",
+"pred": "E",
+"prob": 0.99946
+},
+{
+"file": "T_784173f11702da5e.png",
+"label": "T",
+"input_fnv": "0159de57c4238065",
+"pred": "T",
+"prob": 0.996073
+},
+{
+"file": "O_fb9dd1273d7021e1.png",
+"label": "O",
+"input_fnv": "ace38e713d5e59b7",
+"pred": "O",
+"prob": 0.996112
+},
+{
+"file": "U_00781ae4d5213f6d.png",
+"label": "U",
+"input_fnv": "c76ceb16309f107b",
+"pred": "U",
+"prob": 0.998599
+},
+{
+"file": "S_5f359b5c0b5ba79f.png",
+"label": "S",
+"input_fnv": "5a5ccd4905233874",
+"pred": "S",
+"prob": 0.9952
+},
+{
+"file": "BLANK_ac9a1374f2f2eadc.png",
+"label": "?",
+"input_fnv": "7bdf2ff55832219b",
+"pred": "?",
+"prob": 0.963123
+},
+{
+"file": "U_fe281f694b0c28b3.png",
+"label": "U",
+"input_fnv": "8b6dcc1d227c563d",
+"pred": "U",
+"prob": 0.999441
+},
+{
+"file": "N_4a9ecbb3e0c84217.png",
+"label": "N",
+"input_fnv": "3c3a00c606890e62",
+"pred": "N",
+"prob": 0.985608
+},
+{
+"file": "A_06aeb3b7d4d09fa4.png",
+"label": "A",
+"input_fnv": "bc49a45bee681f3b",
+"pred": "A",
+"prob": 0.999348
+},
+{
+"file": "L_ccd27e5502393b71.png",
+"label": "L",
+"input_fnv": "d6c5bd7785a22007",
+"pred": "L",
+"prob": 0.996596
+},
+{
+"file": "E_2ea31bead806e4ed.png",
+"label": "E",
+"input_fnv": "2ab877e665b3b76d",
+"pred": "E",
+"prob": 0.97957
+},
+{
+"file": "DOT_75842f5f1747fa61.png",
+"label": ".",
+"input_fnv": "3c9a4f3bd69ee948",
+"pred": ".",
+"prob": 0.993012
+},
+{
+"file": "DOT_1354f70bcc7e61d5.png",
+"label": ".",
+"input_fnv": "b6305daf4afcb856",
+"pred": ".",
+"prob": 0.999011
+},
+{
+"file": "E_c0e487dbb691bf5e.png",
+"label": "E",
+"input_fnv": "4eec07f9011b59ab",
+"pred": "E",
+"prob": 0.997177
+},
+{
+"file": "I_6956f1a7cb2c7d97.png",
+"label": "I",
+"input_fnv": "c305e80eaa89c23e",
+"pred": "I",
+"prob": 0.993988
+},
+{
+"file": "H_b4ad1a3740e72230.png",
+"label": "H",
+"input_fnv": "d7cd5104a6f0606c",
+"pred": "H",
+"prob": 0.998964
+},
+{
+"file": "C_460d937617b1bf12.png",
+"label": "C",
+"input_fnv": "2a2103ea67ee72ed",
+"pred": "C",
+"prob": 0.951656
+},
+{
+"file": "E_56dd4eacd6355907.png",
+"label": "E",
+"input_fnv": "310589c4b03d237c",
+"pred": "E",
+"prob": 0.999232
+},
+{
+"file": "T_fd823130f3765eea.png",
+"label": "T",
+"input_fnv": "d49a750a29da1733",
+"pred": "T",
+"prob": 0.976922
+},
+{
+"file": "O_4f62aa852c3b264c.png",
+"label": "O",
+"input_fnv": "12cc7c5f336893c5",
+"pred": "O",
+"prob": 0.998223
+},
+{
+"file": "DOT_a8af2f0b940ca8b7.png",
+"label": ".",
+"input_fnv": "23b6b7ae556e15cd",
+"pred": ".",
+"prob": 0.99917
+},
+{
+"file": "E_b0463fe5f81090f6.png",
+"label": "E",
+"input_fnv": "0ae5f07cc9c7cb2a",
+"pred": "E",
+"prob": 0.998904
+},
+{
+"file": "D_f706f4fd31b6bb13.png",
+"label": "D",
+"input_fnv": "2c3961ece3f06c24",
+"pred": "D",
+"prob": 0.978139
+},
+{
+"file": "BLANK_2fcee79387f6e8e4.png",
+"label": "?",
+"input_fnv": "bcdca76a1e0fcd63",
+"pred": "?",
+"prob": 0.999596
+},
+{
+"file": "A_f3f609f3790db542.png",
+"label": "A",
+"input_fnv": "a5179cd2e40a392a",
+"pred": "A",
+"prob": 0.999847
+},
+{
+"file": "L_7aaf79ca35089de9.png",
+"label": "L",
+"input_fnv": "260a0fba98fff8af",
+"pred": "L",
+"prob": 0.99618
+},
+{
+"file": "U_698c0ddb0e9ece17.png",
+"label": "U",
+"input_fnv": "f3c3ceaf90dfb440",
+"pred": "U",
+"prob": 0.998976
+},
+{
+"file": "A_5fe5aef3a6f9ffce.png",
+"label": "A",
+"input_fnv": "8f2278fd765afa02",
+"pred": "A",
+"prob": 0.999973
+},
+{
+"file": "T_412671e35190deb2.png",
+"label": "T",
+"input_fnv": "a599e1210cebd4f0",
+"pred": "T",
+"prob": 0.991573
+},
+{
+"file": "DOT_b5714a04ba9ed9a4.png",
+"label": ".",
+"input_fnv": "d4669ec160b8e59b",
+"pred": ".",
+"prob": 0.986567
+},
+{
+"file": "DOT_31c91509bc2ab9a6.png",
+"label": ".",
+"input_fnv": "dfdb4282061cf850",
+"pred": "?",
+"prob": 0.844956
+},
+{
+"file": "DOT_6382ece9ef3ac876.png",
+"label": ".",
+"input_fnv": "cb3df081bc4b1c28",
+"pred": ".",
+"prob": 0.999832
+},
+{
+"file": "U_514eebb58b72851e.png",
+"label": "U",
+"input_fnv": "b781799427716eec",
+"pred": "U",
+"prob": 0.999168
+},
+{
+"file": "T_bde739e7f72b25be.png",
+"label": "T",
+"input_fnv": "5106a19aa33b65ee",
+"pred": "T",
+"prob": 0.981181
+},
+{
+"file": "DOT_fa4f2e35e1a74ada.png",
+"label": ".",
+"input_fnv": "8334f7e0281f418e",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "N_8a2109f26360b072.png",
+"label": "N",
+"input_fnv": "ac906396a15f42e7",
+"pred": "N",
+"prob": 0.969762
+},
+{
+"file": "D_8660627a9dce0d5b.png",
+"label": "D",
+"input_fnv": "48c84dc41fd87e87",
+"pred": "D",
+"prob": 0.981034
+},
+{
+"file": "M_de753112e1503a2b.png",
+"label": "M",
+"input_fnv": "5515064af0911ff5",
+"pred": "M",
+"prob": 0.975911
+},
+{
+"file": "K_0f26925255dbb691.png",
+"label": "K",
+"input_fnv": "96888b822db0c69f",
+"pred": "K",
+"prob": 0.997019
+},
+{
+"file": "E_414bec3c81d1e167.png",
+"label": "E",
+"input_fnv": "db4e591f68c0c5af",
+"pred": "E",
+"prob": 0.999061
+},
+{
+"file": "D_67ff4251491b03d9.png",
+"label": "D",
+"input_fnv": "1c70f9bd35449148",
+"pred": "D",
+"prob": 0.691404
+},
+{
+"file": "A_170f9936c67286dd.png",
+"label": "A",
+"input_fnv": "bce5de6e2fd34d6c",
+"pred": "A",
+"prob": 0.998987
+},
+{
+"file": "F_bf9c5149104e577a.png",
+"label": "F",
+"input_fnv": "11160826ff8c7129",
+"pred": "F",
+"prob": 0.978178
+},
+{
+"file": "L_4a7e24f8138e6eb7.png",
+"label": "L",
+"input_fnv": "cbd024aa6ef84ddc",
+"pred": "L",
+"prob": 0.999408
+},
+{
+"file": "I_752b5a2c6e90ca7f.png",
+"label": "I",
+"input_fnv": "1f417770c20df813",
+"pred": "I",
+"prob": 0.993939
+},
+{
+"file": "E_e3df1c2c68a6ff11.png",
+"label": "E",
+"input_fnv": "6f65ff0627f3e1cb",
+"pred": "E",
+"prob": 0.999619
+},
+{
+"file": "I_f702b93ba08ba050.png",
+"label": "I",
+"input_fnv": "80cc6a06da410b8a",
+"pred": "I",
+"prob": 0.994305
+},
+{
+"file": "S_d6b0db61aa2ce797.png",
+"label": "S",
+"input_fnv": "aff8280f69213f0f",
+"pred": "S",
+"prob": 0.996989
+},
+{
+"file": "S_b68b3a633b2e478a.png",
+"label": "S",
+"input_fnv": "58725c3220b8693b",
+"pred": "S",
+"prob": 0.998933
+},
+{
+"file": "A_97494cd81586ba29.png",
+"label": "A",
+"input_fnv": "ea092d18806fd754",
+"pred": "A",
+"prob": 0.999803
+},
+{
+"file": "C_62c14f12ad233f27.png",
+"label": "C",
+"input_fnv": "8fcfc8fc7bf8a007",
+"pred": "C",
+"prob": 0.89658
+},
+{
+"file": "E_9145affdac01b0dc.png",
+"label": "E",
+"input_fnv": "39a0382313730a29",
+"pred": "E",
+"prob": 0.999064
+},
+{
+"file": "O_b44a7aa7763e97e4.png",
+"label": "O",
+"input_fnv": "02d2a3a589661d64",
+"pred": "O",
+"prob": 0.998666
+},
+{
+"file": "T_5d06a1b354e0e5c2.png",
+"label": "T",
+"input_fnv": "5b67906b12184267",
+"pred": "T",
+"prob": 0.997713
+},
+{
+"file": "A_7002939fcc7c75aa.png",
+"label": "A",
+"input_fnv": "8a8b0f6db4c270c1",
+"pred": "A",
+"prob": 0.999805
+},
+{
+"file": "T_069c6b9726f18cff.png",
+"label": "T",
+"input_fnv": "7fc798a0509ad479",
+"pred": "T",
+"prob": 0.995977
+},
+{
+"file": "A_0843e2c9072e3b31.png",
+"label": "A",
+"input_fnv": "a76aa35bedaa5da2",
+"pred": "A",
+"prob": 0.999783
+},
+{
+"file": "R_e78383af27834838.png",
+"label": "R",
+"input_fnv": "5f31fac755f635e8",
+"pred": "R",
+"prob": 0.934444
+},
+{
+"file": "E_6117b8de59c49632.png",
+"label": "E",
+"input_fnv": "ea76d8b7175918b4",
+"pred": "E",
+"prob": 0.998071
+},
+{
+"file": "E_4501e58bd79af71d.png",
+"label": "E",
+"input_fnv": "e0d19f23607a670e",
+"pred": "E",
+"prob": 0.997969
+},
+{
+"file": "N_e01a4eab9d460ba5.png",
+"label": "N",
+"input_fnv": "7b88f702b6806d1b",
+"pred": "N",
+"prob": 0.994907
+},
+{
+"file": "R_c34f5b4dd2ac93a0.png",
+"label": "R",
+"input_fnv": "9050c3ee742d284c",
+"pred": "R",
+"prob": 0.975566
+},
+{
+"file": "U_95f929c99bccb7bb.png",
+"label": "U",
+"input_fnv": "04321ef5102b927d",
+"pred": "U",
+"prob": 0.999908
+},
+{
+"file": "G_4d402415ac1d95f3.png",
+"label": "G",
+"input_fnv": "bc170cc6a1d8f2f1",
+"pred": "G",
+"prob": 0.770853
+},
+{
+"file": "H_5d04b4ad1c81e8d0.png",
+"label": "H",
+"input_fnv": "f6c012d3c3e7208d",
+"pred": "H",
+"prob": 0.992487
+},
+{
+"file": "DOT_275d591021681a80.png",
+"label": ".",
+"input_fnv": "99d9dc8f3e33a0c6",
+"pred": ".",
+"prob": 0.999997
+},
+{
+"file": "R_e9e4522041623a9c.png",
+"label": "R",
+"input_fnv": "356a03e318178769",
+"pred": "R",
+"prob": 0.987212
+},
+{
+"file": "DOT_8cf84f03dad483cf.png",
+"label": ".",
+"input_fnv": "550200a8cfb08ad8",
+"pred": ".",
+"prob": 0.998773
+},
+{
+"file": "U_16db0204b579df45.png",
+"label": "U",
+"input_fnv": "017b807b62ecf4c5",
+"pred": "U",
+"prob": 0.999589
+},
+{
+"file": "DOT_2e23be028adafc10.png",
+"label": ".",
+"input_fnv": "5aea97495ce14a45",
+"pred": ".",
+"prob": 0.999835
+},
+{
+"file": "X_ed8f572a52ffdb0e.png",
+"label": "X",
+"input_fnv": "3ee4dcbbe9d112a7",
+"pred": "X",
+"prob": 0.999436
+},
+{
+"file": "DOT_3d9f12d3b839b6cd.png",
+"label": ".",
+"input_fnv": "343cc01f5b7b4102",
+"pred": ".",
+"prob": 0.999978
+},
+{
+"file": "DOT_0900a029c9c1b68f.png",
+"label": ".",
+"input_fnv": "f7e412818df8d1d7",
+"pred": ".",
+"prob": 0.999921
+},
+{
+"file": "E_380c83744a4c0f5c.png",
+"label": "E",
+"input_fnv": "bbf87160efdf1b3b",
+"pred": "E",
+"prob": 0.998614
+},
+{
+"file": "M_b4ca437df5ec9e78.png",
+"label": "M",
+"input_fnv": "3c870d33dd093249",
+"pred": "M",
+"prob": 0.978212
+},
+{
+"file": "S_c98068a0d2130f28.png",
+"label": "S",
+"input_fnv": "c35d7d9446ea38e0",
+"pred": "S",
+"prob": 0.998966
+},
+{
+"file": "I_ba6dbd88e363a33b.png",
+"label": "I",
+"input_fnv": "5ae3f95df5171842",
+"pred": "I",
+"prob": 0.998999
+},
+{
+"file": "I_10d9d2383edab7bc.png",
+"label": "I",
+"input_fnv": "ea673fc3126ce6f5",
+"pred": "I",
+"prob": 0.99939
+},
+{
+"file": "P_b333fe01629513ba.png",
+"label": "P",
+"input_fnv": "ec318957a28cd8a3",
+"pred": "P",
+"prob": 0.829138
+},
+{
+"file": "S_95c32f7dc41094a3.png",
+"label": "S",
+"input_fnv": "61c7fb1a57b255b8",
+"pred": "S",
+"prob": 0.998014
+},
+{
+"file": "O_00b104c1e08e5718.png",
+"label": "O",
+"input_fnv": "64f9c891e62176b7",
+"pred": "O",
+"prob": 0.994685
+},
+{
+"file": "N_074a90104466b2b3.png",
+"label": "N",
+"input_fnv": "f017abe2e5668e61",
+"pred": "N",
+"prob": 0.993485
+},
+{
+"file": "E_f61beffd9465a075.png",
+"label": "E",
+"input_fnv": "6062e9e20a3ba6cf",
+"pred": "E",
+"prob": 0.99646
+},
+{
+"file": "J_17638547b1aa8261.png",
+"label": "J",
+"input_fnv": "096749f748ca75eb",
+"pred": "J",
+"prob": 0.996658
+},
+{
+"file": "E_a37da696fea2fe4d.png",
+"label": "E",
+"input_fnv": "4b618f533a18c048",
+"pred": "E",
+"prob": 0.998853
+},
+{
+"file": "W_6f9e3b826ab993b1.png",
+"label": "W",
+"input_fnv": "29e047fad4819dbd",
+"pred": "W",
+"prob": 0.999968
+},
+{
+"file": "DOT_14d61dfea8943ca9.png",
+"label": ".",
+"input_fnv": "059aa4c3e2b49ace",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "P_8b4ec52052cb38c9.png",
+"label": "P",
+"input_fnv": "819bc280d030e472",
+"pred": "P",
+"prob": 0.727189
+},
+{
+"file": "DOT_90a6bf3c4f84e11e.png",
+"label": ".",
+"input_fnv": "72365972359fde8f",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "N_c9cbc43893e41868.png",
+"label": "N",
+"input_fnv": "9f53db4fc83b7ac5",
+"pred": "N",
+"prob": 0.993728
+},
+{
+"file": "M_254e6b54fb97070d.png",
+"label": "M",
+"input_fnv": "882dd6c5f3d7b0ee",
+"pred": "M",
+"prob": 0.923233
+},
+{
+"file": "R_4769666fe70db0ed.png",
+"label": "R",
+"input_fnv": "e620f26cd524b5f3",
+"pred": "R",
+"prob": 0.983982
+},
+{
+"file": "A_4e283af474bc4448.png",
+"label": "A",
+"input_fnv": "93232de794936407",
+"pred": "A",
+"prob": 0.985957
+},
+{
+"file": "R_4304740d207607de.png",
+"label": "R",
+"input_fnv": "5b11d7b07f3c08ce",
+"pred": "R",
+"prob": 0.997469
+},
+{
+"file": "I_69ead3d3d4497fa8.png",
+"label": "I",
+"input_fnv": "039eee2d537a0ae5",
+"pred": "I",
+"prob": 0.994042
+},
+{
+"file": "L_78221a5322aca519.png",
+"label": "L",
+"input_fnv": "4e6e2a98fa5a796f",
+"pred": "L",
+"prob": 0.998212
+},
+{
+"file": "L_e304a72eebfe8309.png",
+"label": "L",
+"input_fnv": "bc9a37041f6ea61e",
+"pred": "L",
+"prob": 0.911833
+},
+{
+"file": "E_ab6f7e5bb396bb5c.png",
+"label": "E",
+"input_fnv": "0643885c4219aea2",
+"pred": "E",
+"prob": 0.999585
+},
+{
+"file": "I_07c9b962755a3796.png",
+"label": "I",
+"input_fnv": "85bf89d3a763a03d",
+"pred": "I",
+"prob": 0.997951
+},
+{
+"file": "V_309d0a2a2b6aed4e.png",
+"label": "V",
+"input_fnv": "d4b922840b172398",
+"pred": "V",
+"prob": 0.929471
+},
+{
+"file": "E_6a6515b8612311a2.png",
+"label": "E",
+"input_fnv": "5ca5938a0f3b1a61",
+"pred": "E",
+"prob": 0.999378
+},
+{
+"file": "Y_880c78230f60ea36.png",
+"label": "Y",
+"input_fnv": "61bb59da039f3713",
+"pred": "Y",
+"prob": 0.987527
+},
+{
+"file": "B_8f7efe755dfe7b34.png",
+"label": "B",
+"input_fnv": "72091808be7fb465",
+"pred": "B",
+"prob": 0.999115
+},
+{
+"file": "E_cbd8c9e3f5a52ffa.png",
+"label": "E",
+"input_fnv": "20bb19ff94286dbd",
+"pred": "E",
+"prob": 0.998593
+},
+{
+"file": "G_3267fb0104aa6e86.png",
+"label": "G",
+"input_fnv": "6d15aeb55d648f64",
+"pred": "G",
+"prob": 0.938352
+},
+{
+"file": "DOT_52e8ab42a268a819.png",
+"label": ".",
+"input_fnv": "e673d265f8b8ff89",
+"pred": ".",
+"prob": 0.992838
+},
+{
+"file": "R_14e2a80d8652ee28.png",
+"label": "R",
+"input_fnv": "1686d247b50ed4e3",
+"pred": "R",
+"prob": 0.998821
+},
+{
+"file": "A_caaf1ef5582e25c5.png",
+"label": "A",
+"input_fnv": "9a6ad5746c59241f",
+"pred": "A",
+"prob": 0.999598
+},
+{
+"file": "S_18e92c9b9e820f9c.png",
+"label": "S",
+"input_fnv": "b6e0088036df39a9",
+"pred": "S",
+"prob": 0.991509
+},
+{
+"file": "O_5b7839ae6f0e5279.png",
+"label": "O",
+"input_fnv": "06b7c73d47a08d23",
+"pred": "O",
+"prob": 0.999507
+},
+{
+"file": "O_8fc58447f3ab91d0.png",
+"label": "O",
+"input_fnv": "e37a8fd336c1a588",
+"pred": "O",
+"prob": 0.994901
+},
+{
+"file": "Z_dadd29d4008f5390.png",
+"label": "Z",
+"input_fnv": "126307245422edf6",
+"pred": "Z",
+"prob": 0.97692
+},
+{
+"file": "V_758be430b6bcc775.png",
+"label": "V",
+"input_fnv": "e6341467b531860c",
+"pred": "V",
+"prob": 0.917885
+},
+{
+"file": "B_d9f70c90ada2a4bd.png",
+"label": "B",
+"input_fnv": "c0e32bcf62d7c81f",
+"pred": "B",
+"prob": 0.997146
+},
+{
+"file": "DOT_b3586adf100d197a.png",
+"label": ".",
+"input_fnv": "b809bfc2a1f1ea37",
+"pred": ".",
+"prob": 0.999982
+},
+{
+"file": "DOT_f59d30aec62cd223.png",
+"label": ".",
+"input_fnv": "9a95a70e1def506d",
+"pred": ".",
+"prob": 0.999854
+},
+{
+"file": "N_f346ce27acd7c15f.png",
+"label": "N",
+"input_fnv": "75ec160e71b11ee3",
+"pred": "N",
+"prob": 0.962821
+},
+{
+"file": "N_401cd40e18093a84.png",
+"label": "N",
+"input_fnv": "5a8995cd040ead15",
+"pred": "N",
+"prob": 0.989124
+},
+{
+"file": "I_62aaeda6d7cebc48.png",
+"label": "I",
+"input_fnv": "e1f97c4048b7eebb",
+"pred": "I",
+"prob": 0.997555
+},
+{
+"file": "F_2beeacb2fac2d5a7.png",
+"label": "F",
+"input_fnv": "c3a684a1b04b262d",
+"pred": "F",
+"prob": 0.996172
+},
+{
+"file": "DOT_67ea7e5bd140e6ed.png",
+"label": ".",
+"input_fnv": "60a456ff0a067fc4",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "E_aef8db0d333f803f.png",
+"label": "E",
+"input_fnv": "d67616ebb08aeae9",
+"pred": "E",
+"prob": 0.99858
+},
+{
+"file": "T_08bf9d99c4561ecf.png",
+"label": "T",
+"input_fnv": "17e9152631cb1f09",
+"pred": "T",
+"prob": 0.981609
+},
+{
+"file": "O_33d9f44429c825df.png",
+"label": "O",
+"input_fnv": "bd4238fbd0b7a7ce",
+"pred": "O",
+"prob": 0.994709
+},
+{
+"file": "L_e1b4289808b7d8ad.png",
+"label": "L",
+"input_fnv": "478332bdfddcc8c6",
+"pred": "L",
+"prob": 0.952436
+},
+{
+"file": "DOT_c04a6150410ec679.png",
+"label": ".",
+"input_fnv": "02865641862259c2",
+"pred": ".",
+"prob": 0.969112
+},
+{
+"file": "Q_8aeac954bdb01402.png",
+"label": "Q",
+"input_fnv": "5f691aca4edd197a",
+"pred": "Q",
+"prob": 0.998732
+},
+{
+"file": "S_80690a96402cc145.png",
+"label": "S",
+"input_fnv": "6e9ffd47e27fddef",
+"pred": "S",
+"prob": 0.994293
+},
+{
+"file": "BLANK_05f457285560ee54.png",
+"label": "?",
+"input_fnv": "264cf8f9c3b071a0",
+"pred": "?",
+"prob": 0.998304
+},
+{
+"file": "U_d0449fb16c2716aa.png",
+"label": "U",
+"input_fnv": "c3d33468a62e0566",
+"pred": "U",
+"prob": 0.999705
+},
+{
+"file": "A_a9ffc7c6af064494.png",
+"label": "A",
+"input_fnv": "3fe7b37b228ad0fe",
+"pred": "A",
+"prob": 0.999282
+},
+{
+"file": "U_fcc1a56b5471f5a0.png",
+"label": "U",
+"input_fnv": "bee1badaf7ca9c70",
+"pred": "U",
+"prob": 0.999273
+},
+{
+"file": "E_52468b329ccbadfa.png",
+"label": "E",
+"input_fnv": "89d12872f0744e92",
+"pred": "E",
+"prob": 0.999981
+},
+{
+"file": "I_ad1fc2fa292999a7.png",
+"label": "I",
+"input_fnv": "634354a57e5b612a",
+"pred": "I",
+"prob": 0.990573
+},
+{
+"file": "H_1cc15e243148b1b8.png",
+"label": "H",
+"input_fnv": "1d19d16da9c39773",
+"pred": "H",
+"prob": 0.998011
+},
+{
+"file": "C_4a6b9f137c16e78b.png",
+"label": "C",
+"input_fnv": "262d1d0ea4921713",
+"pred": "C",
+"prob": 0.910774
+},
+{
+"file": "T_a5c373ab64d3df13.png",
+"label": "T",
+"input_fnv": "6dc1706a67d71cb8",
+"pred": "T",
+"prob": 0.985063
+},
+{
+"file": "O_4ac363fd957987d1.png",
+"label": "O",
+"input_fnv": "135e35038ce0b3a2",
+"pred": "O",
+"prob": 0.989614
+},
+{
+"file": "E_be6893fc6bb8d3f8.png",
+"label": "E",
+"input_fnv": "e18cde43845542d6",
+"pred": "E",
+"prob": 0.999215
+},
+{
+"file": "F_4abc595e00445cec.png",
+"label": "F",
+"input_fnv": "1bc96083f74be616",
+"pred": "E",
+"prob": 0.887811
+},
+{
+"file": "O_843b69a613e59422.png",
+"label": "O",
+"input_fnv": "9c25a756cfe107f4",
+"pred": "O",
+"prob": 0.991706
+},
+{
+"file": "G_e555a90a793e8fc1.png",
+"label": "G",
+"input_fnv": "1f0d68a74a3f597c",
+"pred": "G",
+"prob": 0.744574
+},
+{
+"file": "B_f70ce65cf401ec87.png",
+"label": "B",
+"input_fnv": "ef7d1c8ce81293f7",
+"pred": "B",
+"prob": 0.975613
+},
+{
+"file": "A_e0e6062cf5f46a53.png",
+"label": "A",
+"input_fnv": "03f153c221b7159a",
+"pred": "A",
+"prob": 0.99698
+},
+{
+"file": "N_9138f6395682fc7c.png",
+"label": "N",
+"input_fnv": "a5ff90bf412ce15b",
+"pred": "N",
+"prob": 0.997504
+},
+{
+"file": "Q_fca8936d3fb1b077.png",
+"label": "Q",
+"input_fnv": "e56a3cb894359dc5",
+"pred": "Q",
+"prob": 0.99395
+},
+{
+"file": "U_2d4f755a8e6f348f.png",
+"label": "U",
+"input_fnv": "a65a83ffcdf92f2f",
+"pred": "U",
+"prob": 0.994541
+},
+{
+"file": "E_fa6fe8a0b0320175.png",
+"label": "E",
+"input_fnv": "020888bbd609ee6e",
+"pred": "E",
+"prob": 0.999602
+},
+{
+"file": "T_c6d0d4d30aed3469.png",
+"label": "T",
+"input_fnv": "5fb937f6e5ecc303",
+"pred": "T",
+"prob": 0.857644
+},
+{
+"file": "DOT_75a07d88483f8f2b.png",
+"label": ".",
+"input_fnv": "eeb261e40d840cc0",
+"pred": ".",
+"prob": 0.986292
+},
+{
+"file": "A_655bc250ee076085.png",
+"label": "A",
+"input_fnv": "7ed039ad1f868aaf",
+"pred": "A",
+"prob": 0.994841
+},
+{
+"file": "DOT_fc1ffca29a8f932c.png",
+"label": ".",
+"input_fnv": "b4a04b4b4d6cfe61",
+"pred": ".",
+"prob": 0.99992
+},
+{
+"file": "J_f9bbb1a0de1927c4.png",
+"label": "J",
+"input_fnv": "759fbbb161e395e6",
+"pred": "J",
+"prob": 0.978744
+},
+{
+"file": "Y_2691cd7e401c00fe.png",
+"label": "Y",
+"input_fnv": "b80953b4df9e5b76",
+"pred": "Y",
+"prob": 0.95983
+},
+{
+"file": "A_7797b1e8e9e34a17.png",
+"label": "A",
+"input_fnv": "7540f6df71a1d0e1",
+"pred": "A",
+"prob": 0.935486
+},
+{
+"file": "D_222bbc85d732bba2.png",
+"label": "D",
+"input_fnv": "a0d22d25d1396192",
+"pred": "D",
+"prob": 0.987163
+},
+{
+"file": "E_18fc23cacbeb7350.png",
+"label": "E",
+"input_fnv": "4a77f6d3ffbf16e2",
+"pred": "E",
+"prob": 0.995698
+},
+{
+"file": "U_38c56efb7888e185.png",
+"label": "U",
+"input_fnv": "cdf2b4d73e66045a",
+"pred": "U",
+"prob": 0.999339
+},
+{
+"file": "X_63edee84166a43ab.png",
+"label": "X",
+"input_fnv": "ab217074f61ebceb",
+"pred": "X",
+"prob": 0.999809
+},
+{
+"file": "I_731c5ab0e44b90e0.png",
+"label": "I",
+"input_fnv": "5a4f4e12237a6d31",
+"pred": "I",
+"prob": 0.989855
+},
+{
+"file": "E_2b94a3ddcd8c7a60.png",
+"label": "E",
+"input_fnv": "4d896fa6ac7cf524",
+"pred": "E",
+"prob": 0.99835
+},
+{
+"file": "M_9e5f1780a6da01f0.png",
+"label": "M",
+"input_fnv": "21288dc8c8c671e7",
+"pred": "M",
+"prob": 0.964712
+},
+{
+"file": "E_292058bae235144f.png",
+"label": "E",
+"input_fnv": "cecd1db5fca4d65e",
+"pred": "E",
+"prob": 0.997266
+},
+{
+"file": "DOT_f773f72603307108.png",
+"label": ".",
+"input_fnv": "49f544efae182c5f",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "L_9f5179624b9f4ecf.png",
+"label": "L",
+"input_fnv": "7963e5a84e131dd1",
+"pred": "L",
+"prob": 0.965606
+},
+{
+"file": "A_8af82de0a1477807.png",
+"label": "A",
+"input_fnv": "e65aecef5de49bb8",
+"pred": "A",
+"prob": 0.997092
+},
+{
+"file": "U_c5b2c41d65bfecba.png",
+"label": "U",
+"input_fnv": "8a22617189330d03",
+"pred": "U",
+"prob": 0.993092
+},
+{
+"file": "N_8e1a09bfaffa03e3.png",
+"label": "N",
+"input_fnv": "224a12666488ac30",
+"pred": "N",
+"prob": 0.996868
+},
+{
+"file": "E_4a93966bbe8ae183.png",
+"label": "E",
+"input_fnv": "79e0e17dc7229e18",
+"pred": "E",
+"prob": 0.99814
+},
+{
+"file": "B_f8240f2ae28d29dc.png",
+"label": "B",
+"input_fnv": "30d366e65049b52e",
+"pred": "B",
+"prob": 0.933799
+},
+{
+"file": "O_626b56972427d1ac.png",
+"label": "O",
+"input_fnv": "c1ef087f5ab23891",
+"pred": "O",
+"prob": 0.996132
+},
+{
+"file": "L_39bdf61b1591bb01.png",
+"label": "L",
+"input_fnv": "5afbf86f49cb2f66",
+"pred": "L",
+"prob": 0.974966
+},
+{
+"file": "DOT_d38efd4475da1cfb.png",
+"label": ".",
+"input_fnv": "f6b8fca0275a5a3a",
+"pred": ".",
+"prob": 0.999642
+},
+{
+"file": "N_19f4b478a31b53e5.png",
+"label": "N",
+"input_fnv": "c5f7fa255d0a039e",
+"pred": "N",
+"prob": 0.994885
+},
+{
+"file": "U_fb711d8037e29a25.png",
+"label": "U",
+"input_fnv": "c02098d62274d91b",
+"pred": "U",
+"prob": 0.99292
+},
+{
+"file": "S_dc5fda891dd8b1e8.png",
+"label": "S",
+"input_fnv": "9709ba630f576cfb",
+"pred": "S",
+"prob": 0.991719
+},
+{
+"file": "T_0683cf265ba83884.png",
+"label": "T",
+"input_fnv": "69acbc9f6aa0bfe9",
+"pred": "T",
+"prob": 0.989792
+},
+{
+"file": "O_84c1774cf2ee762f.png",
+"label": "O",
+"input_fnv": "09efebe5afdf0ace",
+"pred": "O",
+"prob": 0.994989
+},
+{
+"file": "A_2c51cd9c1665d3bc.png",
+"label": "A",
+"input_fnv": "e22fdbb02511f975",
+"pred": "A",
+"prob": 0.999463
+},
+{
+"file": "C_6dba624032bacfbd.png",
+"label": "C",
+"input_fnv": "57c6f9623341c653",
+"pred": "C",
+"prob": 0.585903
+},
+{
+"file": "E_37293aadc818d7f6.png",
+"label": "E",
+"input_fnv": "58bec8e34644e1a8",
+"pred": "E",
+"prob": 0.99916
+},
+{
+"file": "V_7db067889bb43274.png",
+"label": "V",
+"input_fnv": "0f1244f909120f98",
+"pred": "Y",
+"prob": 0.517365
+},
+{
+"file": "V_6f29eb36cb658f28.png",
+"label": "V",
+"input_fnv": "eb1a8b4f95caae9a",
+"pred": "V",
+"prob": 0.851509
+},
+{
+"file": "E_2a077c3115ab488c.png",
+"label": "E",
+"input_fnv": "6699c8d7098de2c3",
+"pred": "E",
+"prob": 0.99941
+},
+{
+"file": "U_74d5562341ddad3c.png",
+"label": "U",
+"input_fnv": "e1e9c80c716a1707",
+"pred": "U",
+"prob": 0.997803
+},
+{
+"file": "T_cffcde10fec60b98.png",
+"label": "T",
+"input_fnv": "cb361aa31cac0f71",
+"pred": "T",
+"prob": 0.992809
+},
+{
+"file": "BLANK_b09930f746b451f1.png",
+"label": "?",
+"input_fnv": "6cf0c94ed63fa23a",
+"pred": "?",
+"prob": 0.995888
+},
+{
+"file": "K_9f873265b89164af.png",
+"label": "K",
+"input_fnv": "55a33fbcb00e5cb5",
+"pred": "K",
+"prob": 0.98316
+},
+{
+"file": "A_8ac6a6231644e059.png",
+"label": "A",
+"input_fnv": "3568442389380f42",
+"pred": "A",
+"prob": 0.998764
+},
+{
+"file": "N_b1a36b14168a2885.png",
+"label": "N",
+"input_fnv": "eacb09aa3e63a57e",
+"pred": "N",
+"prob": 0.974033
+},
+{
+"file": "I_27ff9bb827cb14c8.png",
+"label": "I",
+"input_fnv": "73d301e702677a56",
+"pred": "I",
+"prob": 0.988
+},
+{
+"file": "DOT_281f492572f836e9.png",
+"label": ".",
+"input_fnv": "8edb957dfd89cc9a",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "DOT_7303e501c2291119.png",
+"label": ".",
+"input_fnv": "2a631fca666b02a7",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "D_bd5abee66f3ae402.png",
+"label": "D",
+"input_fnv": "789ffb4351b8e037",
+"pred": "D",
+"prob": 0.94226
+},
+{
+"file": "S_6046bee745cf5ff7.png",
+"label": "S",
+"input_fnv": "8a9b142a3be9f859",
+"pred": "S",
+"prob": 0.991825
+},
+{
+"file": "E_923acad6b413324a.png",
+"label": "E",
+"input_fnv": "27ca0a8be8293aa5",
+"pred": "E",
+"prob": 0.999062
+},
+{
+"file": "R_349a3393b481573c.png",
+"label": "R",
+"input_fnv": "3a3c0a4fa2c94d02",
+"pred": "R",
+"prob": 0.98766
+},
+{
+"file": "M_5af33e20d0254ec6.png",
+"label": "M",
+"input_fnv": "a87bdbc0a8500795",
+"pred": "M",
+"prob": 0.976366
+},
+{
+"file": "O_fc7b1ab1ebfbf74c.png",
+"label": "O",
+"input_fnv": "33213935c97fed7b",
+"pred": "O",
+"prob": 0.973841
+},
+{
+"file": "N_f47e320023d774c9.png",
+"label": "N",
+"input_fnv": "95e2acd6b064cb9a",
+"pred": "N",
+"prob": 0.996601
+},
+{
+"file": "E_99d637fa3304e214.png",
+"label": "E",
+"input_fnv": "7f4ae0bbc02806b1",
+"pred": "E",
+"prob": 0.999378
+},
+{
+"file": "R_d41264a1c05b6422.png",
+"label": "R",
+"input_fnv": "ec4a76a2c7ec5dda",
+"pred": "R",
+"prob": 0.995397
+},
+{
+"file": "DOT_cb88258709314569.png",
+"label": ".",
+"input_fnv": "105af3b34fd867c4",
+"pred": ".",
+"prob": 0.999981
+},
+{
+"file": "E_7f2614cee8d7a0df.png",
+"label": "E",
+"input_fnv": "da2f074728402d16",
+"pred": "E",
+"prob": 0.998868
+},
+{
+"file": "T_ffae0181343f1b1f.png",
+"label": "T",
+"input_fnv": "315a52431d42c4c8",
+"pred": "T",
+"prob": 0.916644
+},
+{
+"file": "S_90718f6a4d588b7b.png",
+"label": "S",
+"input_fnv": "5eeca0c0e15f0ca4",
+"pred": "S",
+"prob": 0.995451
+},
+{
+"file": "S_dd61c5c4de9289d1.png",
+"label": "S",
+"input_fnv": "9186bbc5e4473c83",
+"pred": "S",
+"prob": 0.99415
+},
+{
+"file": "DOT_0c9af6604e4c2497.png",
+"label": ".",
+"input_fnv": "4208e6dc6f1fda8f",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "C_4ed0df9e25d68b52.png",
+"label": "C",
+"input_fnv": "f9a76c6642de8f96",
+"pred": "C",
+"prob": 0.616485
+},
+{
+"file": "DOT_50ced918462124f1.png",
+"label": ".",
+"input_fnv": "0d2892160011afcb",
+"pred": ".",
+"prob": 0.999996
+},
+{
+"file": "U_b5891d716c0c9ab8.png",
+"label": "U",
+"input_fnv": "72b260d257cebd18",
+"pred": "U",
+"prob": 0.998684
+},
+{
+"file": "I_4f66c1632239f6e4.png",
+"label": "I",
+"input_fnv": "ad5bb405c4e501a0",
+"pred": "I",
+"prob": 0.991959
+},
+{
+"file": "DOT_739ab829e9444ed4.png",
+"label": ".",
+"input_fnv": "975b7b22c5942811",
+"pred": ".",
+"prob": 0.999971
+},
+{
+"file": "DOT_33666153d7088bc0.png",
+"label": ".",
+"input_fnv": "61f9782048dc7faa",
+"pred": ".",
+"prob": 0.999999
+},
+{
+"file": "L_3a9a7e2766776776.png",
+"label": "L",
+"input_fnv": "8f079dbbc3f0a11e",
+"pred": "L",
+"prob": 0.845515
+},
+{
+"file": "F_1b16161c4b472c45.png",
+"label": "F",
+"input_fnv": "781c188e839faac3",
+"pred": "F",
+"prob": 0.832308
+},
+{
+"file": "H_0bbb1d9f426f72bc.png",
+"label": "H",
+"input_fnv": "5816237721cbebed",
+"pred": "H",
+"prob": 0.557219
+},
+{
+"file": "M_abb9428b334beaf0.png",
+"label": "M",
+"input_fnv": "2c3ca77a1f5b2781",
+"pred": "M",
+"prob": 0.832279
+},
+{
+"file": "E_bd79f4b7ad9f78a4.png",
+"label": "E",
+"input_fnv": "cb56cd8483e774d5",
+"pred": "E",
+"prob": 0.999855
+},
+{
+"file": "R_00df643869ddfe04.png",
+"label": "R",
+"input_fnv": "58c8481152e3b9de",
+"pred": "R",
+"prob": 0.993977
+},
+{
+"file": "P_bbdebac974b79e2e.png",
+"label": "P",
+"input_fnv": "b058fd904ca1f25e",
+"pred": "P",
+"prob": 0.472534
+},
+{
+"file": "I_365c0fffae490fca.png",
+"label": "I",
+"input_fnv": "ffe0deca70ced2bb",
+"pred": "I",
+"prob": 0.985011
+},
+{
+"file": "Z_ba4243e0dc76b08d.png",
+"label": "Z",
+"input_fnv": "1b8e93b842c643c6",
+"pred": "Z",
+"prob": 0.773894
+},
+{
+"file": "I_a4fae540d136ae6f.png",
+"label": "I",
+"input_fnv": "9745d8670a059e32",
+"pred": "I",
+"prob": 0.984036
+},
+{
+"file": "BLANK_cce00c5b9044775e.png",
+"label": "?",
+"input_fnv": "810405a83be95742",
+"pred": "?",
+"prob": 0.998177
+},
+{
+"file": "I_e0c4ab383a10254c.png",
+"label": "I",
+"input_fnv": "e0aba2000145bafe",
+"pred": "I",
+"prob": 0.984559
+},
+{
+"file": "DOT_c5e4194a5a0d7248.png",
+"label": ".",
+"input_fnv": "52662697840cf920",
+"pred": ".",
+"prob": 0.999789
+},
+{
+"file": "DOT_6d1b0c3190d24bef.png",
+"label": ".",
+"input_fnv": "982ae58bb08f353f",
+"pred": ".",
+"prob": 0.970523
+},
+{
+"file": "A_a119391cb35b30a2.png",
+"label": "A",
+"input_fnv": "c2ba1172d51ad10d",
+"pred": "A",
+"prob": 0.982665
+},
+{
+"file": "DOT_db867859221c5ab2.png",
+"label": ".",
+"input_fnv": "1da80cca0579cd57",
+"pred": ".",
+"prob": 0.999998
+},
+{
+"file": "R_732acd86a7d52127.png",
+"label": "R",
+"input_fnv": "1f85ecdb66c6f98a",
+"pred": "R",
+"prob": 0.999278
+},
+{
+"file": "O_17f7a8d172d1b85a.png",
+"label": "O",
+"input_fnv": "e6a242f93062b029",
+"pred": "O",
+"prob": 0.991829
+},
+{
+"file": "E_9f6f1b738b208e7a.png",
+"label": "E",
+"input_fnv": "b860c117c8b311a1",
+"pred": "E",
+"prob": 0.999175
+},
+{
+"file": "D_f7e24fc014a34bd7.png",
+"label": "D",
+"input_fnv": "4236568b552af699",
+"pred": "D",
+"prob": 0.743562
+},
+{
+"file": "I_9b1a81737ac36a5f.png",
+"label": "I",
+"input_fnv": "5b456072f99cc5d7",
+"pred": "I",
+"prob": 0.994514
+},
+{
+"file": "T_2c602fc3d9b94be6.png",
+"label": "T",
+"input_fnv": "7f42707c47741d94",
+"pred": "T",
+"prob": 0.998609
+},
+{
+"file": "W_f7b464b65e4d702c.png",
+"label": "W",
+"input_fnv": "42daeb8ce5662aa6",
+"pred": "W",
+"prob": 0.999851
+},
+{
+"file": "A_16340dc04a536722.png",
+"label": "A",
+"input_fnv": "142d95c2ef0b546f",
+"pred": "A",
+"prob": 0.996643
+},
+{
+"file": "G_a60d19b5f582e3cf.png",
+"label": "G",
+"input_fnv": "d2ea5c5390872599",
+"pred": "G",
+"prob": 0.917093
+},
+{
+"file": "O_4b68e99f657dbeec.png",
+"label": "O",
+"input_fnv": "55e3b1e0a0367f7b",
+"pred": "O",
+"prob": 0.98174
+},
+{
+"file": "N_4f2ed252ccf65be0.png",
+"label": "N",
+"input_fnv": "b24b1b1ce070dc91",
+"pred": "N",
+"prob": 0.998309
+},
+{
+"file": "S_e17fab34faee80e6.png",
+"label": "S",
+"input_fnv": "b0b74a299bbd9945",
+"pred": "S",
+"prob": 0.998001
+},
+{
+"file": "L_3e86a425592e1261.png",
+"label": "L",
+"input_fnv": "002f735f1e7e5589",
+"pred": "L",
+"prob": 0.810696
+},
+{
+"file": "A_9734144809623340.png",
+"label": "A",
+"input_fnv": "30e4f13758011a4f",
+"pred": "A",
+"prob": 0.999951
+},
+{
+"file": "DOT_9d247db33f373afc.png",
+"label": ".",
+"input_fnv": "f0773f9dd1a00a3f",
+"pred": ".",
+"prob": 0.999995
+},
+{
+"file": "P_e0fbda961d1c07c3.png",
+"label": "P",
+"input_fnv": "69c0cb3f2ccadc32",
+"pred": "P",
+"prob": 0.389938
+},
+{
+"file": "DOT_de0e62ae2e61568c.png",
+"label": ".",
+"input_fnv": "bc5e347a99022e26",
+"pred": ".",
+"prob": 0.999995
+},
+{
+"file": "S_a561b9bc85071099.png",
+"label": "S",
+"input_fnv": "f2ef61efb99c066c",
+"pred": "S",
+"prob": 0.996394
+},
+{
+"file": "DOT_c2b3bd17384f80da.png",
+"label": ".",
+"input_fnv": "fedb535ea97ec927",
+"pred": ".",
+"prob": 0.99998
+},
+{
+"file": "T_c234a390458cf723.png",
+"label": "T",
+"input_fnv": "67c562c9de7ac527",
+"pred": "T",
+"prob": 0.989139
+},
+{
+"file": "H_4819cca533f6654e.png",
+"label": "H",
+"input_fnv": "94b847861ee5af8a",
+"pred": "H",
+"prob": 0.866145
+},
+{
+"file": "E_36ada633b7c4dbf8.png",
+"label": "E",
+"input_fnv": "40156ebe96b6cbe7",
+"pred": "E",
+"prob": 0.999586
+},
+{
+"file": "I_c05a14b8c6ee7c1f.png",
+"label": "I",
+"input_fnv": "a02ac8ed46064948",
+"pred": "I",
+"prob": 0.999289
+},
+{
+"file": "E_08000de4b7096ae4.png",
+"label": "E",
+"input_fnv": "be989d2b432b84fd",
+"pred": "E",
+"prob": 0.999696
+},
+{
+"file": "R_c84ccb3a94f8de17.png",
+"label": "R",
+"input_fnv": "3b7915be447a63c7",
+"pred": "R",
+"prob": 0.995079
+},
+{
+"file": "E_2e524c2a6ec86777.png",
+"label": "E",
+"input_fnv": "8eeb42915807fce9",
+"pred": "E",
+"prob": 0.999378
+},
+{
+"file": "DOT_4f7bb05ff07ac6b5.png",
+"label": ".",
+"input_fnv": "8c335336db5e050c",
+"pred": ".",
+"prob": 1.0
+},
+{
+"file": "K_e206dd6e7b9aff1a.png",
+"label": "K",
+"input_fnv": "4e658854793431c8",
+"pred": "K",
+"prob": 0.997305
+},
+{
+"file": "K_f30eb357b8874edc.png",
+"label": "K",
+"input_fnv": "24c6b43add0aa224",
+"pred": "K",
+"prob": 0.993959
+},
+{
+"file": "K_a51bff1823b7556d.png",
+"label": "K",
+"input_fnv": "ec25cc39a2b6b38d",
+"pred": "K",
+"prob": 0.999305
+},
+{
+"file": "K_ace8c06d54df8f61.png",
+"label": "K",
+"input_fnv": "50178d0368777552",
+"pred": "K",
+"prob": 0.998311
+},
+{
+"file": "K_3ff924d84c81648a.png",
+"label": "K",
+"input_fnv": "a756ef4c15adc237",
+"pred": "K",
+"prob": 0.994915
+},
+{
+"file": "K_a2503073f7cd544e.png",
+"label": "K",
+"input_fnv": "945efc80aa5fcd0b",
+"pred": "K",
+"prob": 0.999205
+},
+{
+"file": "K_2afa9a946d32e523.png",
+"label": "K",
+"input_fnv": "d7a80c1a0859b65d",
+"pred": "K",
+"prob": 0.99526
+},
+{
+"file": "K_d0513892a03c4763.png",
+"label": "K",
+"input_fnv": "2865357ac002bbd3",
+"pred": "K",
+"prob": 0.997893
+},
+{
+"file": "K_46d35781cec1dc34.png",
+"label": "K",
+"input_fnv": "d4750660c4670e15",
+"pred": "K",
+"prob": 0.998429
+},
+{
+"file": "K_7699b5646e0003b6.png",
+"label": "K",
+"input_fnv": "3082ec7ddd6bb89e",
+"pred": "K",
+"prob": 0.998838
+},
+{
+"file": "K_10bba885ccc5ac28.png",
+"label": "K",
+"input_fnv": "45cb20f276264661",
+"pred": "K",
+"prob": 0.999418
+},
+{
+"file": "K_3ec3836a78d4a416.png",
+"label": "K",
+"input_fnv": "e0e1f2b6ecc0d320",
+"pred": "K",
+"prob": 0.999538
+},
+{
+"file": "K_0cd2422a71d1eb38.png",
+"label": "K",
+"input_fnv": "c29c10d13eb4e8f8",
+"pred": "K",
+"prob": 0.996306
+},
+{
+"file": "K_ba4bc0e8e8d37c82.png",
+"label": "K",
+"input_fnv": "21d96f7ea6a9cb39",
+"pred": "K",
+"prob": 0.994039
+},
+{
+"file": "K_5adbddaedf02b4db.png",
+"label": "K",
+"input_fnv": "c764174a9e64639a",
+"pred": "K",
+"prob": 0.9969
+},
+{
+"file": "K_6b87cc7dce418ae4.png",
+"label": "K",
+"input_fnv": "deee9104ef397cbb",
+"pred": "K",
+"prob": 0.99777
+},
+{
+"file": "K_2db94b0b0e35b6d4.png",
+"label": "K",
+"input_fnv": "aadbc6c4188202ed",
+"pred": "K",
+"prob": 0.99923
+},
+{
+"file": "K_bc27b1fac50d5e9a.png",
+"label": "K",
+"input_fnv": "ca1007c5a9e98f73",
+"pred": "K",
+"prob": 0.99402
+},
+{
+"file": "K_ea80b587763c707a.png",
+"label": "K",
+"input_fnv": "ec364d9b8735c83e",
+"pred": "K",
+"prob": 0.998658
+},
+{
+"file": "K_ac56f720922a2286.png",
+"label": "K",
+"input_fnv": "7f450ab1657f6085",
+"pred": "K",
+"prob": 0.990411
+},
+{
+"file": "K_fb1b695c2f08ce40.png",
+"label": "K",
+"input_fnv": "5c1c3fc550c7f197",
+"pred": "K",
+"prob": 0.99929
+},
+{
+"file": "K_424d19d208cde3ea.png",
+"label": "K",
+"input_fnv": "d59780791723acdf",
+"pred": "K",
+"prob": 0.996875
+},
+{
+"file": "W_0e1300be9d1a0956.png",
+"label": "W",
+"input_fnv": "11023d17446593b9",
+"pred": "W",
+"prob": 0.999995
+},
+{
+"file": "W_9408911cae1957a4.png",
+"label": "W",
+"input_fnv": "60277925c4ac5be5",
+"pred": "W",
+"prob": 0.999997
+},
+{
+"file": "W_a0383296d2a4941a.png",
+"label": "W",
+"input_fnv": "e4c88863658d36cb",
+"pred": "W",
+"prob": 0.999972
+},
+{
+"file": "W_2c1e11702f5252c6.png",
+"label": "W",
+"input_fnv": "96a30e83acede2d7",
+"pred": "W",
+"prob": 0.999992
+},
+{
+"file": "W_bee73d9c5211e851.png",
+"label": "W",
+"input_fnv": "04ef4d4d5b087965",
+"pred": "W",
+"prob": 0.999991
+},
+{
+"file": "W_9b4cf81ece4c1f6f.png",
+"label": "W",
+"input_fnv": "b5efcbb4ab9040dd",
+"pred": "W",
+"prob": 0.999956
+},
+{
+"file": "W_14ec0c75462d1358.png",
+"label": "W",
+"input_fnv": "4a9235599b7e5cc0",
+"pred": "W",
+"prob": 0.999996
+},
+{
+"file": "W_b109c5893b276440.png",
+"label": "W",
+"input_fnv": "f0226f83d50cee8d",
+"pred": "W",
+"prob": 0.999954
+},
+{
+"file": "W_905c9905704ba95b.png",
+"label": "W",
+"input_fnv": "37526ddf4bfc4d1c",
+"pred": "W",
+"prob": 0.999969
+},
+{
+"file": "W_67511e773e2777be.png",
+"label": "W",
+"input_fnv": "10cc28d3e9b62afd",
+"pred": "W",
+"prob": 0.999994
+},
+{
+"file": "W_27bc939cd5b5ce4a.png",
+"label": "W",
+"input_fnv": "f040a4e4bf084827",
+"pred": "W",
+"prob": 0.999924
+},
+{
+"file": "W_4b3286080dfca4c6.png",
+"label": "W",
+"input_fnv": "6bb3891583ea0d63",
+"pred": "W",
+"prob": 0.999967
+},
+{
+"file": "W_d54fdd9563e41dfa.png",
+"label": "W",
+"input_fnv": "0a53576eff5a3fc3",
+"pred": "W",
+"prob": 0.999995
+},
+{
+"file": "W_8906023c4d64fe44.png",
+"label": "W",
+"input_fnv": "36f3e654f085022f",
+"pred": "W",
+"prob": 0.999996
+},
+{
+"file": "W_cf8f7d8d388c6b1d.png",
+"label": "W",
+"input_fnv": "8c807c0488fe9937",
+"pred": "W",
+"prob": 0.999992
+},
+{
+"file": "W_0259f759070b9b17.png",
+"label": "W",
+"input_fnv": "d5b802bf7978c79a",
+"pred": "W",
+"prob": 0.999997
+},
+{
+"file": "W_1f7be503c9b709df.png",
+"label": "W",
+"input_fnv": "7e763b97997d4a0a",
+"pred": "W",
+"prob": 0.999939
+},
+{
+"file": "W_44890f55618bbbe5.png",
+"label": "W",
+"input_fnv": "cc5ac4e6b4429e4a",
+"pred": "W",
+"prob": 0.999972
+},
+{
+"file": "W_eac828e2b7c9e9fb.png",
+"label": "W",
+"input_fnv": "dfc3bd63cf539291",
+"pred": "W",
+"prob": 0.999995
+},
+{
+"file": "W_a40c2935f4ab0868.png",
+"label": "W",
+"input_fnv": "83e594e71fa8dec9",
+"pred": "W",
+"prob": 0.999946
+},
+{
+"file": "W_6098785a3ddacba8.png",
+"label": "W",
+"input_fnv": "5bfb5f583922e5b6",
+"pred": "W",
+"prob": 0.999977
+},
+{
+"file": "W_aa8080d954cb91a0.png",
+"label": "W",
+"input_fnv": "fd155514df665e39",
+"pred": "W",
+"prob": 0.999992
+},
+{
+"file": "Z_5229fe89105b27bd.png",
+"label": "Z",
+"input_fnv": "e3faf30a61a05b87",
+"pred": "Z",
+"prob": 0.989507
+},
+{
+"file": "Z_c0087912f5d1b42a.png",
+"label": "Z",
+"input_fnv": "c18d75379a99cb6c",
+"pred": "Z",
+"prob": 0.993421
+},
+{
+"file": "Z_f7226de78d151b73.png",
+"label": "Z",
+"input_fnv": "cd7e4f882d4efd84",
+"pred": "Z",
+"prob": 0.991779
+},
+{
+"file": "Z_4405fbb2f9249164.png",
+"label": "Z",
+"input_fnv": "2a508ddf6dea4dbc",
+"pred": "Z",
+"prob": 0.990906
+},
+{
+"file": "Z_7d161f7ba0bf7f9d.png",
+"label": "Z",
+"input_fnv": "4db1a71debbedadd",
+"pred": "Z",
+"prob": 0.987221
+},
+{
+"file": "Z_8ed97ab789b36e1f.png",
+"label": "Z",
+"input_fnv": "477d3db1f9fcf7d1",
+"pred": "Z",
+"prob": 0.964769
+},
+{
+"file": "Z_9e9cbca2d6d28f70.png",
+"label": "Z",
+"input_fnv": "2205df6aabc8ee0c",
+"pred": "Z",
+"prob": 0.984577
+},
+{
+"file": "Z_e59f6cae07133947.png",
+"label": "Z",
+"input_fnv": "5b4714aaf82f11e8",
+"pred": "Z",
+"prob": 0.994795
+},
+{
+"file": "Z_e14b3b257473b3da.png",
+"label": "Z",
+"input_fnv": "861091730c44f381",
+"pred": "Z",
+"prob": 0.991871
+},
+{
+"file": "Z_e5e10ad2c56effe8.png",
+"label": "Z",
+"input_fnv": "8a712f2b17813deb",
+"pred": "Z",
+"prob": 0.992043
+},
+{
+"file": "Z_70067b2b4f8ec0cf.png",
+"label": "Z",
+"input_fnv": "b7ba0e3b2e5185a0",
+"pred": "Z",
+"prob": 0.995759
+},
+{
+"file": "Z_88f52307a2f98980.png",
+"label": "Z",
+"input_fnv": "30076b48486e11f2",
+"pred": "Z",
+"prob": 0.997491
+},
+{
+"file": "Z_d7acd17648229394.png",
+"label": "Z",
+"input_fnv": "0b8e002a26d61530",
+"pred": "Z",
+"prob": 0.99773
+},
+{
+"file": "Z_e43c8a0d8e123a4f.png",
+"label": "Z",
+"input_fnv": "e791779f3118367b",
+"pred": "Z",
+"prob": 0.989795
+},
+{
+"file": "Z_ee55017c65bbfef2.png",
+"label": "Z",
+"input_fnv": "c30c9d0d9e6f8637",
+"pred": "Z",
+"prob": 0.987731
+},
+{
+"file": "Z_b7d7578ec3bd3bd5.png",
+"label": "Z",
+"input_fnv": "63db65c08f5081fb",
+"pred": "Z",
+"prob": 0.994869
+},
+{
+"file": "Z_f8c3e0d2fc390ffb.png",
+"label": "Z",
+"input_fnv": "2882519e7823da20",
+"pred": "Z",
+"prob": 0.997152
+},
+{
+"file": "Z_1009db842c7fb2a9.png",
+"label": "Z",
+"input_fnv": "5d4aa468953dcded",
+"pred": "Z",
+"prob": 0.995718
+},
+{
+"file": "Z_d71c0f403722972c.png",
+"label": "Z",
+"input_fnv": "39c215897d5b4970",
+"pred": "Z",
+"prob": 0.997448
+},
+{
+"file": "Z_9eaa0dff4fc5d6e5.png",
+"label": "Z",
+"input_fnv": "3ff4f6a551708dd9",
+"pred": "Z",
+"prob": 0.986842
+},
+{
+"file": "Z_0931a5d401e77112.png",
+"label": "Z",
+"input_fnv": "c6402de4288aaa9c",
+"pred": "Z",
+"prob": 0.989795
+},
+{
+"file": "Z_6db7860453053fae.png",
+"label": "Z",
+"input_fnv": "79da7a0621824916",
+"pred": "Z",
+"prob": 0.997025
+},
+{
+"file": "Q_ab6bb2c5614afc9e.png",
+"label": "Q",
+"input_fnv": "20db9ca5cf171d7e",
+"pred": "Q",
+"prob": 0.998659
+},
+{
+"file": "Q_67d62e33a84a9b7e.png",
+"label": "Q",
+"input_fnv": "0425487788cf453c",
+"pred": "Q",
+"prob": 0.993397
+},
+{
+"file": "Q_f04191514e3eea98.png",
+"label": "Q",
+"input_fnv": "63da596831f043f1",
+"pred": "Q",
+"prob": 0.988329
+},
+{
+"file": "Q_26ad487b766f2ddd.png",
+"label": "Q",
+"input_fnv": "cabf60d0c1811697",
+"pred": "Q",
+"prob": 0.988455
+},
+{
+"file": "Q_50295982c0ebfb68.png",
+"label": "Q",
+"input_fnv": "5b1c2bfbb07454d6",
+"pred": "Q",
+"prob": 0.998182
+},
+{
+"file": "Q_b5369e16b43972c2.png",
+"label": "Q",
+"input_fnv": "6d1eae1037466957",
+"pred": "Q",
+"prob": 0.989963
+},
+{
+"file": "Q_b496adb6aadcc83f.png",
+"label": "Q",
+"input_fnv": "b079cbe0a80790f9",
+"pred": "Q",
+"prob": 0.995067
+},
+{
+"file": "Q_1431c5066b25ac14.png",
+"label": "Q",
+"input_fnv": "49c64ae4c7ad22cc",
+"pred": "Q",
+"prob": 0.985448
+},
+{
+"file": "Q_83ca844d714f3deb.png",
+"label": "Q",
+"input_fnv": "0cdd3b091dbd038c",
+"pred": "Q",
+"prob": 0.999307
+},
+{
+"file": "Q_bb5ffb12749039d9.png",
+"label": "Q",
+"input_fnv": "f26ad37dc0e7e934",
+"pred": "Q",
+"prob": 0.988252
+},
+{
+"file": "Q_0efb265cde45d2a5.png",
+"label": "Q",
+"input_fnv": "1b3611cd4bf9f932",
+"pred": "Q",
+"prob": 0.983435
+},
+{
+"file": "Q_800ae72a744869c1.png",
+"label": "Q",
+"input_fnv": "ac219d03ec9fe4a6",
+"pred": "Q",
+"prob": 0.981455
+},
+{
+"file": "Q_714df9a00a9054a5.png",
+"label": "Q",
+"input_fnv": "9e3502811c425513",
+"pred": "Q",
+"prob": 0.998084
+},
+{
+"file": "Q_f1062c5fd04c6541.png",
+"label": "Q",
+"input_fnv": "33745955d2a1652c",
+"pred": "Q",
+"prob": 0.987458
+},
+{
+"file": "Q_b3496420fdbfbe77.png",
+"label": "Q",
+"input_fnv": "19061c3de604b63a",
+"pred": "Q",
+"prob": 0.99508
+},
+{
+"file": "Q_d80bd2039550746d.png",
+"label": "Q",
+"input_fnv": "a4d4b43dbbb49324",
+"pred": "Q",
+"prob": 0.985414
+},
+{
+"file": "Q_96202b37f36774ce.png",
+"label": "Q",
+"input_fnv": "b8fe6d0122c83930",
+"pred": "Q",
+"prob": 0.998588
+},
+{
+"file": "Q_64c95d2bb84c016a.png",
+"label": "Q",
+"input_fnv": "778f85deefc02092",
+"pred": "Q",
+"prob": 0.988913
+},
+{
+"file": "Q_fa73b2eaee5fd822.png",
+"label": "Q",
+"input_fnv": "29a90ca1264bd8fd",
+"pred": "Q",
+"prob": 0.994971
+},
+{
+"file": "Q_53dd145f7eb711c4.png",
+"label": "Q",
+"input_fnv": "e04a7aa9fba4ed5f",
+"pred": "Q",
+"prob": 0.979357
+},
+{
+"file": "Q_89632ca5695c263b.png",
+"label": "Q",
+"input_fnv": "0f976871e8b9507d",
+"pred": "Q",
+"prob": 0.998882
+},
+{
+"file": "Y_b76c62bbb1008ccf.png",
+"label": "Y",
+"input_fnv": "685bf8a45ba444c3",
+"pred": "Y",
+"prob": 0.935928
+},
+{
+"file": "Y_ef17c29276db0771.png",
+"label": "Y",
+"input_fnv": "5ff2addaa8c4afc4",
+"pred": "Y",
+"prob": 0.982052
+},
+{
+"file": "Y_01fa56528dc22774.png",
+"label": "Y",
+"input_fnv": "1e5841ae3c1a462d",
+"pred": "Y",
+"prob": 0.997788
+},
+{
+"file": "Y_60a0fffb1e9e72e0.png",
+"label": "Y",
+"input_fnv": "562872ea7f9fba9f",
+"pred": "Y",
+"prob": 0.98767
+},
+{
+"file": "Y_e474059dfa4d86bc.png",
+"label": "Y",
+"input_fnv": "df4175075dbaed40",
+"pred": "Y",
+"prob": 0.959825
+},
+{
+"file": "Y_24eccb8cc12396a7.png",
+"label": "Y",
+"input_fnv": "20973e936c099951",
+"pred": "Y",
+"prob": 0.988995
+},
+{
+"file": "Y_c2ea3ad171f0bb9b.png",
+"label": "Y",
+"input_fnv": "a1245e6c439792f0",
+"pred": "Y",
+"prob": 0.99846
+},
+{
+"file": "Y_3aeb17823b61f063.png",
+"label": "Y",
+"input_fnv": "c8faba62df60ac88",
+"pred": "Y",
+"prob": 0.981841
+},
+{
+"file": "Y_f6f472d0d25b0787.png",
+"label": "Y",
+"input_fnv": "8ca2130e1a480a25",
+"pred": "Y",
+"prob": 0.946572
+},
+{
+"file": "Y_4dd6a09398b92f09.png",
+"label": "Y",
+"input_fnv": "4d723d30ac226d6d",
+"pred": "Y",
+"prob": 0.972481
+},
+{
+"file": "Y_02431acfec8a131e.png",
+"label": "Y",
+"input_fnv": "a78fee002ce55355",
+"pred": "Y",
+"prob": 0.997947
+},
+{
+"file": "Y_3c405536b8d126fc.png",
+"label": "Y",
+"input_fnv": "a6b34e98f7ee58ef",
+"pred": "Y",
+"prob": 0.985479
+},
+{
+"file": "Y_c5485781928305de.png",
+"label": "Y",
+"input_fnv": "e2dea7c5198a94c5",
+"pred": "Y",
+"prob": 0.944491
+},
+{
+"file": "Y_f036e335d8cb579a.png",
+"label": "Y",
+"input_fnv": "df368bc33cb50083",
+"pred": "Y",
+"prob": 0.981451
+},
+{
+"file": "Y_af726285c708d355.png",
+"label": "Y",
+"input_fnv": "5467ca64083cf84c",
+"pred": "Y",
+"prob": 0.998521
+},
+{
+"file": "Y_4f7483c55821dbd4.png",
+"label": "Y",
+"input_fnv": "345c944b97988bad",
+"pred": "Y",
+"prob": 0.987235
+},
+{
+"file": "Y_9d146b62de7b557d.png",
+"label": "Y",
+"input_fnv": "ec948d3705c7a994",
+"pred": "Y",
+"prob": 0.96003
+},
+{
+"file": "Y_7f74a32358ed5c1b.png",
+"label": "Y",
+"input_fnv": "40877f852a73dc7f",
+"pred": "Y",
+"prob": 0.987699
+},
+{
+"file": "Y_18d42c6626e35d2d.png",
+"label": "Y",
+"input_fnv": "5af4b5b795166b35",
+"pred": "Y",
+"prob": 0.997662
+},
+{
+"file": "Y_d5070e8cb3b5c245.png",
+"label": "Y",
+"input_fnv": "6b083e84760ec9d4",
+"pred": "Y",
+"prob": 0.988898
+},
+{
+"file": "Y_652b63e3d44f2f13.png",
+"label": "Y",
+"input_fnv": "922db592efb95a4f",
+"pred": "Y",
+"prob": 0.962349
+},
+{
+"file": "J_8143caad1b66d25b.png",
+"label": "J",
+"input_fnv": "c7e60975014d4899",
+"pred": "J",
+"prob": 0.991925
+},
+{
+"file": "J_d7acc4b49c7570af.png",
+"label": "J",
+"input_fnv": "b082849cfd619966",
+"pred": "J",
+"prob": 0.997226
+},
+{
+"file": "J_4617eae9f2ce719f.png",
+"label": "J",
+"input_fnv": "e8f275ade1e6c9a6",
+"pred": "J",
+"prob": 0.99189
+},
+{
+"file": "J_ec0154ad474d003b.png",
+"label": "J",
+"input_fnv": "8d2c0552ed467162",
+"pred": "J",
+"prob": 0.981964
+},
+{
+"file": "J_dfaa49ed7f89eb1c.png",
+"label": "J",
+"input_fnv": "e163e59862dfb556",
+"pred": "J",
+"prob": 0.996622
+},
+{
+"file": "J_403fdf05c57d12d9.png",
+"label": "J",
+"input_fnv": "17f0ebec5c970a6d",
+"pred": "J",
+"prob": 0.998349
+},
+{
+"file": "J_49657f7647383aa9.png",
+"label": "J",
+"input_fnv": "a0f543e8e1ab5ec1",
+"pred": "J",
+"prob": 0.998515
+},
+{
+"file": "J_42583cd146e1f159.png",
+"label": "J",
+"input_fnv": "c1ce1af50282d1e3",
+"pred": "J",
+"prob": 0.992411
+},
+{
+"file": "J_a597e573c2e05bdd.png",
+"label": "J",
+"input_fnv": "7a0be0be0c9e6312",
+"pred": "J",
+"prob": 0.978033
+},
+{
+"file": "J_f3a78d2726a93035.png",
+"label": "J",
+"input_fnv": "0dc5b6fa43a7a675",
+"pred": "J",
+"prob": 0.994359
+},
+{
+"file": "J_f2e2185c3f2190ec.png",
+"label": "J",
+"input_fnv": "d81c2e7ff0af797c",
+"pred": "J",
+"prob": 0.990896
+},
+{
+"file": "J_dd111a5ef8703c10.png",
+"label": "J",
+"input_fnv": "1532b807fc1ed6ce",
+"pred": "J",
+"prob": 0.997905
+},
+{
+"file": "J_53761bfc9457ce50.png",
+"label": "J",
+"input_fnv": "8dcc600c229f4827",
+"pred": "J",
+"prob": 0.992795
+},
+{
+"file": "J_efd2e62b1280978d.png",
+"label": "J",
+"input_fnv": "fbb07e381a514b54",
+"pred": "J",
+"prob": 0.960585
+},
+{
+"file": "J_6d6c259a037d01c8.png",
+"label": "J",
+"input_fnv": "211d670a74f3d0c3",
+"pred": "J",
+"prob": 0.995612
+},
+{
+"file": "J_40ccce758db31633.png",
+"label": "J",
+"input_fnv": "5437b8aad7a834f0",
+"pred": "J",
+"prob": 0.998345
+},
+{
+"file": "J_5b92daf9cf71808a.png",
+"label": "J",
+"input_fnv": "50c3604c836ef7f6",
+"pred": "J",
+"prob": 0.998532
+},
+{
+"file": "J_8c89738696e56282.png",
+"label": "J",
+"input_fnv": "37a1c808867387cc",
+"pred": "J",
+"prob": 0.992075
+},
+{
+"file": "J_9980f64ff1238e4e.png",
+"label": "J",
+"input_fnv": "5e727e4eecd4cc80",
+"pred": "J",
+"prob": 0.971408
+},
+{
+"file": "J_c3ac2c07c25ba2c5.png",
+"label": "J",
+"input_fnv": "82f3dbc4d50ce432",
+"pred": "J",
+"prob": 0.99686
+},
+{
+"file": "X_13a8e5af0ec69bec.png",
+"label": "X",
+"input_fnv": "c3cfd025191d5d1d",
+"pred": "X",
+"prob": 0.999982
+},
+{
+"file": "X_51d41d18a27277fc.png",
+"label": "X",
+"input_fnv": "b8bf23dd27b02107",
+"pred": "X",
+"prob": 0.999672
+},
+{
+"file": "X_81a9100bb180f505.png",
+"label": "X",
+"input_fnv": "5f69c0acaf480260",
+"pred": "X",
+"prob": 0.999605
+},
+{
+"file": "X_47185934786b56e6.png",
+"label": "X",
+"input_fnv": "5900152976247ffc",
+"pred": "X",
+"prob": 0.999702
+},
+{
+"file": "X_1590bd649f8daa2d.png",
+"label": "X",
+"input_fnv": "b7ee0a65570cf370",
+"pred": "X",
+"prob": 0.999965
+},
+{
+"file": "X_a90a832c701a065c.png",
+"label": "X",
+"input_fnv": "c787b45b4d0318ca",
+"pred": "X",
+"prob": 0.999987
+},
+{
+"file": "X_c6bcb42f6ca6335e.png",
+"label": "X",
+"input_fnv": "7b7efce70ae198c4",
+"pred": "X",
+"prob": 0.999803
+},
+{
+"file": "X_8f22ef7b861f9e09.png",
+"label": "X",
+"input_fnv": "ac9cc1a5059b4e23",
+"pred": "X",
+"prob": 0.999886
+},
+{
+"file": "X_f9c550bf9155ce11.png",
+"label": "X",
+"input_fnv": "8a5d5440a61374a4",
+"pred": "X",
+"prob": 0.999698
+},
+{
+"file": "X_4d91abde22d6c8c9.png",
+"label": "X",
+"input_fnv": "214cbfaa73a2f37a",
+"pred": "X",
+"prob": 0.99995
+},
+{
+"file": "X_6d09164b22148ae3.png",
+"label": "X",
+"input_fnv": "1156ed1cdcc34142",
+"pred": "X",
+"prob": 0.999997
+},
+{
+"file": "X_1e1e544d158fc935.png",
+"label": "X",
+"input_fnv": "3b9f9317582e3f0f",
+"pred": "X",
+"prob": 0.99985
+},
+{
+"file": "X_eae8083a39ec972b.png",
+"label": "X",
+"input_fnv": "6a43e54b64d8bcde",
+"pred": "X",
+"prob": 0.999701
+},
+{
+"file": "X_782b2e0d06863849.png",
+"label": "X",
+"input_fnv": "3b4dbaa085d5f097",
+"pred": "X",
+"prob": 0.999261
+},
+{
+"file": "X_4cb0cb3a4b810b92.png",
+"label": "X",
+"input_fnv": "2455f264d86123aa",
+"pred": "X",
+"prob": 0.999959
+},
+{
+"file": "X_a8dfa5ad445d88b0.png",
+"label": "X",
+"input_fnv": "cc8f034ac45d9f0f",
+"pred": "X",
+"prob": 0.999993
+},
+{
+"file": "X_5c86fbc447c9bc12.png",
+"label": "X",
+"input_fnv": "e74ab384560dfdda",
+"pred": "X",
+"prob": 0.999925
+},
+{
+"file": "X_dd19f531421806da.png",
+"label": "X",
+"input_fnv": "0dad8a5bbe61a789",
+"pred": "X",
+"prob": 0.999944
+},
+{
+"file": "X_7f55e9d2eb89db57.png",
+"label": "X",
+"input_fnv": "4c8b59598a849cbe",
+"pred": "X",
+"prob": 0.998895
+},
+{
+"file": "X_646cac1ac7d45b7d.png",
+"label": "X",
+"input_fnv": "5a18ab13c58d89cc",
+"pred": "X",
+"prob": 0.999734
+}
+]
