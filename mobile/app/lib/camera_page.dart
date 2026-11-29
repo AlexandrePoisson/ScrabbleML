@@ -30,6 +30,11 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   final List<List<Offset>?> _recent = [];
   List<Offset>? _shown;
   int _lastMs = 0;
+  bool _lastTracked = false;
+  FrameDetector? _detector;
+
+  /// Last corners in frame pixels (sensor orientation), to follow the grid.
+  List<(double, double)>? _previous;
 
   @override
   void initState() {
@@ -41,6 +46,8 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   @override
   void dispose() {
     SystemChrome.setPreferredOrientations([]);
+    _detector?.dispose();
+    _detector = null;
     final c = _controller;
     _controller = null;
     if (c != null) {
@@ -52,6 +59,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
 
   Future<void> _start() async {
     try {
+      _detector = await FrameDetector.start();
       final cams = await availableCameras();
       final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
       final c = CameraController(
@@ -74,7 +82,8 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   }
 
   void _onFrame(CameraImage img) {
-    if (_detecting || _capturing || img.planes.length < 3) return;
+    final detector = _detector;
+    if (detector == null || _detecting || _capturing || img.planes.length < 3) return;
     _detecting = true;
     final sensor = _controller?.description.sensorOrientation ?? 90;
     final frame = YuvFrame(
@@ -87,12 +96,15 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
       img.planes[1].bytesPerRow,
       img.planes[1].bytesPerPixel ?? 1,
     );
-    detectGridInFrame(frame)
+    detector
+        .detect(frame, previous: _previous)
         .then((d) {
           if (!mounted) return;
           final corners = d == null ? null : [for (final c in d.corners) _toDisplay(c, img.width, img.height, sensor)];
+          _previous = d?.corners;
           setState(() {
             _lastMs = d == null ? 0 : d.micros ~/ 1000;
+            _lastTracked = d?.tracked ?? false;
             _shown = corners;
             _recent.add(corners);
             if (_recent.length > 3) _recent.removeAt(0);
@@ -154,8 +166,8 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
         : shown == null
         ? 'Cadre le plateau entier'
         : _autoCapture
-        ? 'Plateau trouvé ($_lastMs ms) : ne bouge plus'
-        : 'Plateau trouvé ($_lastMs ms)';
+        ? 'Plateau ${_lastTracked ? 'suivi' : 'trouvé'} ($_lastMs ms) : ne bouge plus'
+        : 'Plateau ${_lastTracked ? 'suivi' : 'trouvé'} ($_lastMs ms)';
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(

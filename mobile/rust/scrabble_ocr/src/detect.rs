@@ -1158,3 +1158,70 @@ pub fn grid_score(img: &Img, corners: &[[f64; 2]; 4], work_side: usize) -> f64 {
         &std::array::from_fn(|i| [corners[i][0] * s, corners[i][1] * s]),
     )
 }
+
+/// Follow a grid from one camera frame to the next: start from `previous`
+/// (corners in `img` pixels, e.g. the last frame's result) and only refine
+/// it, which is several times faster than [`detect_grid`]. Returns `None`
+/// when the grid is lost (weak lines, or premium squares out of place), so
+/// that the caller searches the whole frame again.
+pub fn track_grid(img: &Img, previous: &[[f64; 2]; 4], work_side: usize) -> Option<GridDetection> {
+    let (small, s) = reduce(img, work_side);
+    let rd = ridge(&cv::rgb_to_gray(&small));
+    let small_work = rd.w.max(rd.h) < 700;
+    let soft = soften(&rd, if small_work { 1 } else { 2 });
+    let mut start: [[f64; 2]; 4] =
+        std::array::from_fn(|i| [previous[i][0] * s, previous[i][1] * s]);
+    // The camera moved: try the previous grid shifted by up to half a cell
+    // in each direction (a refinement alone would lock onto the
+    // neighbouring lines once the move nears half a cell); larger moves
+    // land a whole cell off, which the premium squares then settle.
+    let side = |a: [f64; 2], b: [f64; 2]| ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt();
+    let cell = (0..4)
+        .map(|i| side(start[i], start[(i + 1) % 4]))
+        .sum::<f64>()
+        / 60.0;
+    // Small rotations too (about the grid's centre), up to 2 degrees.
+    let centre = [
+        start.iter().map(|p| p[0]).sum::<f64>() / 4.0,
+        start.iter().map(|p| p[1]).sum::<f64>() / 4.0,
+    ];
+    let mut best = (score(&soft, &start), start);
+    for deg in [-2.0f64, -1.0, 0.0, 1.0, 2.0] {
+        let (sa, ca) = deg.to_radians().sin_cos();
+        let turned = start.map(|p| {
+            let (x, y) = (p[0] - centre[0], p[1] - centre[1]);
+            [centre[0] + ca * x - sa * y, centre[1] + sa * x + ca * y]
+        });
+        for i in -2..=2 {
+            for j in -2..=2 {
+                let (dx, dy) = (i as f64 * cell / 4.0, j as f64 * cell / 4.0);
+                let q = turned.map(|p| [p[0] + dx, p[1] + dy]);
+                let sc = score(&soft, &q);
+                if sc > best.0 {
+                    best = (sc, q);
+                }
+            }
+        }
+    }
+    start = best.1;
+    let (c, _) = refine_corners(&soft, start, &[2.0, 1.0]);
+    let (c, sc) = refine_corners(&rd, c, &[1.0, 0.5]);
+    let (c, sc) = fix_shift(&rd, &small, c, sc);
+    let good = if small_work {
+        0.75 * GOOD_WORK_SCORE
+    } else {
+        GOOD_WORK_SCORE
+    };
+    if std::env::var_os("DETECT_DEBUG").is_some() {
+        eprintln!(
+            "track: score {sc:.1} (good {good:.1}), plain on premium {:.2}",
+            plain_on_premium(&small, &c)
+        );
+    }
+    // Lost: lines much weaker than a found board, or a grid off by cells.
+    if sc < 0.6 * good || (small.channels >= 3 && plain_on_premium(&small, &c) > 0.3) {
+        return None;
+    }
+    let corners = clockwise_from_top_left(std::array::from_fn(|i| [c[i][0] / s, c[i][1] / s]));
+    Some(GridDetection { corners, score: sc })
+}

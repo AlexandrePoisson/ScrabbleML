@@ -88,6 +88,22 @@ C ABI for Flutter (`src/ffi.rs`, same conventions as `scrabble_core`):
 `scrabble_ocr_string_free`. Results are JSON:
 `{"ok":true,"micros":…,"rows":[15 strings],"probs":[225 numbers]}`.
 
+## Grid detection
+
+`src/detect.rs` finds the grid without help: board outline from its
+blue-green colour, a comb of 16 lines fitted inside it, refinement on the
+line response, premium squares to settle one-cell shifts, Hough lines as a
+fallback (see the module doc). On the 7 photos of `pictures/`: within 1 %
+of the corners checked by eye, about 0.3 s per photo with the fine pass.
+
+C ABI: `scrabble_ocr_detect_pixels` (RGB/RGBA photo) and
+`scrabble_ocr_detect_yuv420` (camera preview frame, reduced to 640 px).
+The latter takes the previous frame's corners to follow the grid instead
+of searching it again: on simulated hand-held sequences, 45-70 ms per
+frame instead of about 150 ms on a desktop core, within 6 % of the grid
+(a full search: 2.5 %). The board reading turns the grid upright by
+itself (`"turns"` in the JSON).
+
 ## Android
 
 * `cargo ndk -t arm64-v8a build --release` builds `libscrabble_ocr.so`

@@ -123,86 +123,203 @@ fn reads_the_iphone_photos_upright() {
     }
 }
 
-/// Live preview path: each photo reduced to a 720x1280 camera frame,
-/// converted to YUV 4:2:0 (semi-planar, as Android usually streams it),
-/// then found by `scrabble_ocr_detect_yuv420` at 640 px without the fine
-/// pass. Corners within 2.5 % of the grid.
+/// A photo turned into a `w` x `h` camera frame in YUV 4:2:0
+/// (semi-planar, interleaved U/V, as Android usually streams it), after an
+/// optional move `m` (3x3, frame pixels). BT.601 video range, chroma
+/// averaged over 2x2.
+#[cfg(feature = "onnx")]
+fn yuv_frame(
+    photo: &scrabble_ocr::Img,
+    w: usize,
+    h: usize,
+    m: Option<&[f64; 9]>,
+) -> (Vec<u8>, Vec<u8>) {
+    let mut small = scrabble_ocr::cv::resize(photo, w, h, scrabble_ocr::cv::Inter::Area);
+    if let Some(m) = m {
+        small = scrabble_ocr::cv::warp_perspective(&small, m, w, h).unwrap();
+    }
+    let mut yp = vec![0u8; w * h];
+    let mut uv = vec![0u8; w * h / 2];
+    for y in 0..h {
+        for x in 0..w {
+            let p = &small.data[(y * w + x) * 3..][..3];
+            let (r, g, b) = (p[0] as f32, p[1] as f32, p[2] as f32);
+            yp[y * w + x] = (16.0 + 0.257 * r + 0.504 * g + 0.098 * b).round() as u8;
+        }
+    }
+    for y in 0..h / 2 {
+        for x in 0..w / 2 {
+            let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
+            for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                let p = &small.data[((2 * y + dy) * w + 2 * x + dx) * 3..][..3];
+                r += p[0] as f32 / 4.0;
+                g += p[1] as f32 / 4.0;
+                b += p[2] as f32 / 4.0;
+            }
+            uv[y * w + 2 * x] = (128.0 - 0.148 * r - 0.291 * g + 0.439 * b).round() as u8;
+            uv[y * w + 2 * x + 1] = (128.0 + 0.439 * r - 0.368 * g - 0.071 * b).round() as u8;
+        }
+    }
+    (yp, uv)
+}
+
+/// `scrabble_ocr_detect_yuv420` on a 720x1280 frame, as parsed JSON.
+#[cfg(feature = "onnx")]
+fn detect_frame(yp: &[u8], uv: &[u8], previous: Option<&[f64]>) -> serde_json::Value {
+    use std::ffi::CStr;
+    let (w, h) = (720u32, 1280u32);
+    let prev = previous.map_or(std::ptr::null(), |p| p.as_ptr());
+    let out = unsafe {
+        scrabble_ocr::ffi::scrabble_ocr_detect_yuv420(
+            yp.as_ptr(),
+            uv.as_ptr(),
+            uv.as_ptr().add(1),
+            w,
+            h,
+            w,
+            w,
+            2,
+            640,
+            prev,
+        )
+    };
+    let json = unsafe { CStr::from_ptr(out) }.to_str().unwrap().to_owned();
+    unsafe { scrabble_ocr::ffi::scrabble_ocr_string_free(out) };
+    serde_json::from_str(&json).unwrap()
+}
+
+fn corners_of(v: &serde_json::Value) -> Vec<f64> {
+    v["corners"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_f64().unwrap())
+        .collect()
+}
+
+/// Max corner distance (same order), as a fraction of the top side.
+fn corner_error(found: &[f64], expected: &[f64]) -> f64 {
+    let size = ((expected[2] - expected[0]).powi(2) + (expected[3] - expected[1]).powi(2)).sqrt();
+    (0..4)
+        .map(|i| {
+            ((found[2 * i] - expected[2 * i]).powi(2)
+                + (found[2 * i + 1] - expected[2 * i + 1]).powi(2))
+            .sqrt()
+        })
+        .fold(0.0, f64::max)
+        / size
+}
+
+/// Live preview path: each photo as a 720x1280 frame, found at 640 px
+/// without the fine pass. Corners within 2.5 % of the grid.
 #[cfg(feature = "onnx")]
 #[test]
 fn finds_the_grid_in_yuv_preview_frames() {
-    use std::ffi::CStr;
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../pictures");
     let mut failures = Vec::new();
-    let mut worst_ms = 0.0f64;
     for (name, e) in PHOTOS {
         let photo = scrabble_ocr::decode_image(&std::fs::read(dir.join(name)).unwrap()).unwrap();
-        let (w, h) = (720usize, 1280usize);
-        let small = scrabble_ocr::cv::resize(&photo, w, h, scrabble_ocr::cv::Inter::Area);
-        let (sx, sy) = (
-            w as f64 / photo.width as f64,
-            h as f64 / photo.height as f64,
-        );
-        // BT.601 video range, chroma averaged over 2x2, interleaved U/V.
-        let mut yp = vec![0u8; w * h];
-        let mut uv = vec![0u8; w * h / 2];
-        for y in 0..h {
-            for x in 0..w {
-                let p = &small.data[(y * w + x) * 3..][..3];
-                let (r, g, b) = (p[0] as f32, p[1] as f32, p[2] as f32);
-                yp[y * w + x] = (16.0 + 0.257 * r + 0.504 * g + 0.098 * b).round() as u8;
-            }
-        }
-        for y in 0..h / 2 {
-            for x in 0..w / 2 {
-                let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
-                for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
-                    let p = &small.data[((2 * y + dy) * w + 2 * x + dx) * 3..][..3];
-                    r += p[0] as f32 / 4.0;
-                    g += p[1] as f32 / 4.0;
-                    b += p[2] as f32 / 4.0;
-                }
-                uv[y * w + 2 * x] = (128.0 - 0.148 * r - 0.291 * g + 0.439 * b).round() as u8;
-                uv[y * w + 2 * x + 1] = (128.0 + 0.439 * r - 0.368 * g - 0.071 * b).round() as u8;
-            }
-        }
-        let out = unsafe {
-            scrabble_ocr::ffi::scrabble_ocr_detect_yuv420(
-                yp.as_ptr(),
-                uv.as_ptr(),
-                uv.as_ptr().add(1),
-                w as u32,
-                h as u32,
-                w as u32,
-                w as u32,
-                2,
-                640,
-            )
-        };
-        let json = unsafe { CStr::from_ptr(out) }.to_str().unwrap().to_owned();
-        unsafe { scrabble_ocr::ffi::scrabble_ocr_string_free(out) };
-        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let (sx, sy) = (720.0 / photo.width as f64, 1280.0 / photo.height as f64);
+        let expected: Vec<f64> = e
+            .iter()
+            .enumerate()
+            .map(|(i, v)| v * if i % 2 == 0 { sx } else { sy })
+            .collect();
+        let (yp, uv) = yuv_frame(&photo, 720, 1280, None);
+        let v = detect_frame(&yp, &uv, None);
         if v["ok"] != true {
-            failures.push(format!("{name}: {json}"));
+            failures.push(format!("{name}: {v}"));
             continue;
         }
-        worst_ms = worst_ms.max(v["micros"].as_f64().unwrap() / 1000.0);
-        let c: Vec<f64> = v["corners"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|x| x.as_f64().unwrap())
-            .collect();
-        let size = ((e[2] - e[0]).powi(2) + (e[3] - e[1]).powi(2)).sqrt();
-        let err = (0..4)
-            .map(|i| {
-                ((c[2 * i] / sx - e[2 * i]).powi(2) + (c[2 * i + 1] / sy - e[2 * i + 1]).powi(2))
-                    .sqrt()
-            })
-            .fold(0.0, f64::max);
-        if err > 0.025 * size {
-            failures.push(format!("{name}: {c:?} off by {err:.1} px"));
+        let err = corner_error(&corners_of(&v), &expected);
+        if err > 0.025 {
+            failures.push(format!("{name}: off by {:.1} %", err * 100.0));
         }
     }
-    eprintln!("slowest preview frame: {worst_ms:.0} ms");
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+/// Tracking: a hand-held camera wobbles (up to 15 px and 1.5 degrees
+/// between frames, 8 frames). The first frame is searched, the next ones followed from the
+/// previous corners: they must be tracked (not searched again) and stay
+/// within 6 % of the moved grid (a full search gets within 2.5 %; the
+/// overlay only needs to follow the board, and the photo taken is searched
+/// again at full resolution).
+#[cfg(feature = "onnx")]
+#[test]
+fn follows_the_grid_from_frame_to_frame() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../pictures");
+    let mut failures = Vec::new();
+    let (mut t_search, mut n_search, mut t_track, mut n_track) = (0.0, 0, 0.0, 0);
+    for (name, e) in PHOTOS {
+        let photo = scrabble_ocr::decode_image(&std::fs::read(dir.join(name)).unwrap()).unwrap();
+        let (sx, sy) = (720.0 / photo.width as f64, 1280.0 / photo.height as f64);
+        let base: Vec<f64> = e
+            .iter()
+            .enumerate()
+            .map(|(i, v)| v * if i % 2 == 0 { sx } else { sy })
+            .collect();
+        let mut previous: Option<Vec<f64>> = None;
+        for k in 0..8 {
+            let kf = k as f64;
+            let (a, tx, ty) = (
+                (1.5 * (0.9 * kf).sin()).to_radians(),
+                12.0 * (1.1 * kf).sin(),
+                10.0 * (0.8 * kf).cos() - 10.0,
+            );
+            let (cx, cy) = (360.0, 640.0);
+            // Rotate by a about the centre, then shift.
+            let (ca, sa) = (a.cos(), a.sin());
+            let m = [
+                ca,
+                -sa,
+                cx - ca * cx + sa * cy + tx,
+                sa,
+                ca,
+                cy - sa * cx - ca * cy + ty,
+                0.0,
+                0.0,
+                1.0,
+            ];
+            let expected: Vec<f64> = (0..4)
+                .flat_map(|i| {
+                    let (x, y) = (base[2 * i], base[2 * i + 1]);
+                    [m[0] * x + m[1] * y + m[2], m[3] * x + m[4] * y + m[5]]
+                })
+                .collect();
+            let (yp, uv) = yuv_frame(&photo, 720, 1280, Some(&m));
+            let v = detect_frame(&yp, &uv, previous.as_deref());
+            if v["ok"] != true {
+                failures.push(format!("{name} frame {k}: lost"));
+                previous = None;
+                continue;
+            }
+            let ms = v["micros"].as_f64().unwrap() / 1000.0;
+            if v["tracked"] == true {
+                t_track += ms;
+                n_track += 1;
+            } else {
+                t_search += ms;
+                n_search += 1;
+                if k > 0 {
+                    failures.push(format!("{name} frame {k}: searched again"));
+                }
+            }
+            let c = corners_of(&v);
+            let err = corner_error(&c, &expected);
+            if err > 0.06 {
+                failures.push(format!("{name} frame {k}: off by {:.1} %", err * 100.0));
+                if std::env::var_os("DETECT_DEBUG").is_some() {
+                    eprintln!("{name} {k}: found {c:.0?} expected {expected:.0?}");
+                }
+            }
+            previous = Some(c);
+        }
+    }
+    eprintln!(
+        "full search {:.0} ms/frame ({n_search}), tracking {:.0} ms/frame ({n_track})",
+        t_search / n_search.max(1) as f64,
+        t_track / n_track.max(1) as f64
+    );
     assert!(failures.is_empty(), "{failures:#?}");
 }

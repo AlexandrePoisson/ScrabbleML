@@ -4,6 +4,7 @@
 // platform (Flutter's codec, libjpeg-turbo on Android), passed as RGBA
 // pixels, and the Rust side warps, cuts and classifies with ONNX Runtime.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
@@ -50,6 +51,7 @@ typedef _DetectYuvC = Pointer<Utf8> Function(
   Uint32,
   Uint32,
   Uint32,
+  Pointer<Double>,
 );
 typedef _DetectYuvD = Pointer<Utf8> Function(
   Pointer<Uint8>,
@@ -61,6 +63,7 @@ typedef _DetectYuvD = Pointer<Utf8> Function(
   int,
   int,
   int,
+  Pointer<Double>,
 );
 typedef _StrFreeC = Void Function(Pointer<Utf8>);
 typedef _StrFreeD = void Function(Pointer<Utf8>);
@@ -264,40 +267,116 @@ class YuvFrame {
   final int width, height, yRowStride, uvRowStride, uvPixelStride;
 }
 
-/// Find the grid in a preview frame (reduced to [workSide], no fine pass).
-/// Corners are in frame pixels, sensor orientation. Runs in a background
-/// isolate; null when no board is found.
-Future<GridDetection?> detectGridInFrame(YuvFrame f, {int workSide = 640}) {
-  final planes = [
-    for (final p in [f.y, f.u, f.v]) TransferableTypedData.fromList([p]),
-  ];
-  final (w, h, ys, uvs, uvp) = (f.width, f.height, f.yRowStride, f.uvRowStride, f.uvPixelStride);
-  return Isolate.run(() {
-    final bytes = [for (final p in planes) p.materialize().asUint8List()];
+/// Grid found in a preview frame; [tracked] when it was followed from the
+/// previous frame rather than searched for.
+class FrameDetection extends GridDetection {
+  FrameDetection(super.corners, super.score, super.micros, this.tracked);
+  final bool tracked;
+}
+
+/// Finds the grid in preview frames in one long-lived background isolate
+/// (the library is opened once). Pass the previous frame's corners to
+/// follow the grid, which is several times faster than a full search.
+class FrameDetector {
+  FrameDetector._(this._isolate, this._requests, this._replies);
+
+  final Isolate _isolate;
+  final SendPort _requests;
+  final ReceivePort _replies;
+  final _queue = <Completer<FrameDetection?>>[];
+
+  static Future<FrameDetector> start() async {
+    final replies = ReceivePort();
+    final isolate = await Isolate.spawn(_worker, replies.sendPort);
+    final events = replies.asBroadcastStream();
+    final requests = await events.first as SendPort;
+    final d = FrameDetector._(isolate, requests, replies);
+    events.listen((msg) {
+      if (d._queue.isEmpty) return;
+      final c = d._queue.removeAt(0);
+      if (msg is String) {
+        c.completeError(OcrException(msg));
+      } else {
+        c.complete(msg as FrameDetection?);
+      }
+    });
+    return d;
+  }
+
+  /// Corners in frame pixels, sensor orientation; null when no board.
+  Future<FrameDetection?> detect(YuvFrame f, {List<(double, double)>? previous, int workSide = 640}) {
+    final c = Completer<FrameDetection?>();
+    _queue.add(c);
+    _requests.send([
+      TransferableTypedData.fromList([f.y]),
+      TransferableTypedData.fromList([f.u]),
+      TransferableTypedData.fromList([f.v]),
+      [f.width, f.height, f.yRowStride, f.uvRowStride, f.uvPixelStride, workSide],
+      previous == null
+          ? null
+          : [
+              for (final p in previous) ...[p.$1, p.$2],
+            ],
+    ]);
+    return c.future;
+  }
+
+  void dispose() {
+    _isolate.kill(priority: Isolate.immediate);
+    _replies.close();
+    for (final c in _queue) {
+      if (!c.isCompleted) c.complete(null);
+    }
+    _queue.clear();
+  }
+
+  static void _worker(SendPort replies) {
+    final requests = ReceivePort();
+    replies.send(requests.sendPort);
     final lib = openScrabbleOcr();
     final detect = lib.lookupFunction<_DetectYuvC, _DetectYuvD>('scrabble_ocr_detect_yuv420');
     final strFree = lib.lookupFunction<_StrFreeC, _StrFreeD>('scrabble_ocr_string_free');
-    final ptrs = [for (final b in bytes) malloc<Uint8>(b.length)];
-    Pointer<Utf8> out = nullptr;
-    try {
-      for (var i = 0; i < 3; i++) {
-        ptrs[i].asTypedList(bytes[i].length).setAll(0, bytes[i]);
+    requests.listen((msg) {
+      final m = msg as List;
+      final bytes = [for (var i = 0; i < 3; i++) (m[i] as TransferableTypedData).materialize().asUint8List()];
+      final dims = (m[3] as List).cast<int>();
+      final prev = (m[4] as List?)?.cast<double>();
+      final ptrs = [for (final b in bytes) malloc<Uint8>(b.length)];
+      final prevPtr = prev == null ? nullptr : malloc<Double>(8);
+      Pointer<Utf8> out = nullptr;
+      try {
+        for (var i = 0; i < 3; i++) {
+          ptrs[i].asTypedList(bytes[i].length).setAll(0, bytes[i]);
+        }
+        if (prev != null) prevPtr.asTypedList(8).setAll(0, prev);
+        out = detect(ptrs[0], ptrs[1], ptrs[2], dims[0], dims[1], dims[2], dims[3], dims[4], dims[5], prevPtr);
+        if (out == nullptr) {
+          replies.send('erreur interne OCR');
+          return;
+        }
+        final j = jsonDecode(out.toDartString()) as Map<String, dynamic>;
+        if (j['ok'] != true) {
+          replies.send(null);
+          return;
+        }
+        final c = [for (final v in j['corners'] as List) (v as num).toDouble()];
+        replies.send(
+          FrameDetection(
+            [for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1])],
+            (j['score'] as num).toDouble(),
+            j['micros'] as int,
+            j['tracked'] == true,
+          ),
+        );
+      } catch (e) {
+        replies.send('$e');
+      } finally {
+        if (out != nullptr) strFree(out);
+        for (final p in ptrs) {
+          malloc.free(p);
+        }
+        if (prevPtr != nullptr) malloc.free(prevPtr);
       }
-      out = detect(ptrs[0], ptrs[1], ptrs[2], w, h, ys, uvs, uvp, workSide);
-      if (out == nullptr) throw OcrException('erreur interne OCR');
-      final j = jsonDecode(out.toDartString()) as Map<String, dynamic>;
-      if (j['ok'] != true) return null;
-      final c = [for (final v in j['corners'] as List) (v as num).toDouble()];
-      return GridDetection(
-        [for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1])],
-        (j['score'] as num).toDouble(),
-        j['micros'] as int,
-      );
-    } finally {
-      if (out != nullptr) strFree(out);
-      for (final p in ptrs) {
-        malloc.free(p);
-      }
-    }
-  });
+    });
+  }
 }

@@ -373,12 +373,16 @@ pub unsafe extern "C" fn scrabble_ocr_detect_pixels(
 /// `ImageFormat.YUV_420_888`, as the Flutter camera plugin streams it).
 /// The frame is converted to RGB (BT.601, video range) while being reduced
 /// by an integer factor to at most about `work_side` (0 = 640), which is
-/// all the detector needs. Result as `scrabble_ocr_detect_pixels`, corners
-/// in full-frame pixels (sensor orientation, not rotated for display).
+/// all the detector needs. `previous` is null, or 8 doubles: the corners
+/// found in the last frame, followed from there first (much faster; the
+/// whole frame is searched again if the grid is lost). Result as
+/// `scrabble_ocr_detect_pixels` plus `"tracked":true|false`, corners in
+/// full-frame pixels (sensor orientation, not rotated for display).
 ///
 /// # Safety
 /// `y` must hold `y_row_stride * height` bytes; `u` and `v` the chroma
-/// planes of `(height / 2)` rows of `uv_row_stride` bytes.
+/// planes of `(height / 2)` rows of `uv_row_stride` bytes; `previous` null
+/// or 8 doubles.
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn scrabble_ocr_detect_yuv420(
@@ -391,6 +395,7 @@ pub unsafe extern "C" fn scrabble_ocr_detect_yuv420(
     uv_row_stride: u32,
     uv_pixel_stride: u32,
     work_side: u32,
+    previous: *const f64,
 ) -> *mut c_char {
     let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
         let (w, h) = (width as usize, height as usize);
@@ -439,19 +444,30 @@ pub unsafe extern "C" fn scrabble_ocr_detect_yuv420(
             }
         }
         let img = Img::from_raw(ow, oh, 3, rgb);
-        let opts = crate::detect::DetectOptions {
-            work_side: ow.max(oh),
-            fine_side: None,
-        };
-        let d = crate::detect::detect_grid(&img, &opts).ok_or("no board")?;
         let k = f as f64;
+        let mut tracked = false;
+        let mut found = None;
+        if !previous.is_null() {
+            let p = std::slice::from_raw_parts(previous, 8);
+            let prev: [[f64; 2]; 4] = std::array::from_fn(|i| [p[2 * i] / k, p[2 * i + 1] / k]);
+            found = crate::detect::track_grid(&img, &prev, ow.max(oh));
+            tracked = found.is_some();
+        }
+        if found.is_none() {
+            let opts = crate::detect::DetectOptions {
+                work_side: ow.max(oh),
+                fine_side: None,
+            };
+            found = crate::detect::detect_grid(&img, &opts);
+        }
+        let d = found.ok_or("no board")?;
         let cs: Vec<String> = d
             .corners
             .iter()
             .flat_map(|c| [format!("{:.2}", c[0] * k), format!("{:.2}", c[1] * k)])
             .collect();
         Ok(format!(
-            "{{\"ok\":true,\"micros\":{},\"corners\":[{}],\"score\":{:.2}}}",
+            "{{\"ok\":true,\"micros\":{},\"tracked\":{tracked},\"corners\":[{}],\"score\":{:.2}}}",
             t0.elapsed().as_micros(),
             cs.join(","),
             d.score
