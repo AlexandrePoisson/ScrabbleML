@@ -171,6 +171,19 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  Future<void> _openDictionary() async {
+    try {
+      final engine = await _engineFor(_dict);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => DictionaryPage(engine: engine, dictName: _dict.label)),
+      );
+    } catch (e) {
+      setState(() => _error = e.toString());
+    }
+  }
+
   Future<void> _editCell(int r, int c) async {
     final ctrl = TextEditingController(text: _board[r][c]);
     final value = await showDialog<String>(
@@ -234,19 +247,6 @@ class _HomePageState extends State<HomePage> {
       });
     } on FormatException catch (e) {
       setState(() => _error = e.message);
-    }
-  }
-
-  Future<void> _openDictionary() async {
-    try {
-      final engine = await _engineFor(_dict);
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => DictionaryPage(engine: engine, dictName: _dict.label)),
-      );
-    } catch (e) {
-      setState(() => _error = e.toString());
     }
   }
 
