@@ -8,4 +8,4 @@ Scrabble/.github
 src/scrabble_ai.egg-info
 src/scrabble/__pycache__
 uv.lock
-tests/__pycache__
+tests/__pycache__webdata/cnn_images_photos/
