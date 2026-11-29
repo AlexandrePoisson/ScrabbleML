@@ -29,6 +29,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Only the ABIs the Rust libraries are built for (the ONNX Runtime
+        // AAR also ships x86 and x86_64).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -50,20 +55,24 @@ flutter {
     source = "../.."
 }
 
-// --- Rust move engine (mobile/rust/scrabble_core) -------------------------
-// Builds libscrabble_core.so for the phone's CPU with cargo-ndk before every
+dependencies {
+    // ONNX Runtime for the board OCR (libscrabble_ocr.so opens it at run time).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+}
+
+// --- Rust move engine (mobile/rust/scrabble_core) and OCR (scrabble_ocr) ---
+// Builds libscrabble_core.so and libscrabble_ocr.so for the phone's CPU with cargo-ndk before every
 // Android build, into src/main/jniLibs (packaged automatically in the APK).
 // Needs: Rust, `rustup target add aarch64-linux-android armv7-linux-androideabi`,
 // `cargo install cargo-ndk`, and the NDK version above (SDK Manager).
 // Skip it with `-PskipRust=true` if you built the library by hand.
-val rustDir = file("../../../rust/scrabble_core")
 val jniLibsDir = file("src/main/jniLibs")
 
-val buildRustLib by tasks.registering(Exec::class) {
+fun registerCargoNdk(name: String, crate: String) = tasks.register(name, Exec::class) {
     group = "build"
-    description = "Build the Rust engine for Android with cargo-ndk"
+    description = "Build $crate for Android with cargo-ndk"
     onlyIf { !project.hasProperty("skipRust") }
-    workingDir = rustDir
+    workingDir = file("../../../rust/$crate")
     val home = System.getProperty("user.home")
     val cargo = listOf("$home/.cargo/bin/cargo", "$home/.cargo/bin/cargo.exe")
         .map { file(it) }
@@ -81,6 +90,9 @@ val buildRustLib by tasks.registering(Exec::class) {
         environment("ANDROID_NDK_HOME", findNdk().absolutePath)
     }
 }
+
+val buildRustLib = registerCargoNdk("buildRustLib", "scrabble_core")
+val buildOcrLib = registerCargoNdk("buildOcrLib", "scrabble_ocr")
 
 /** NDK used by cargo-ndk: $ANDROID_NDK_HOME, else <sdk>/ndk/<ndkVersion>. */
 fun findNdk(): File {
@@ -102,4 +114,4 @@ fun findNdk(): File {
     return ndk
 }
 
-tasks.named("preBuild") { dependsOn(buildRustLib) }
+tasks.named("preBuild") { dependsOn(buildRustLib, buildOcrLib) }
