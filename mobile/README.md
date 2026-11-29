@@ -7,8 +7,8 @@ Galaxy A40 (Exynos 7904, 4 GB RAM, Android 11) as the minimum target.
 
 | Layer | Technology | Source of truth |
 | --- | --- | --- |
-| UI (camera, corner adjustment, board, rack) | Flutter | to write |
-| Bridge | flutter_rust_bridge | to write |
+| UI (camera, corner adjustment, board, rack) | Flutter (`app/`) | test app: board, rack, best moves, timings |
+| Bridge | `dart:ffi` over a small C ABI (`scrabble_core/src/ffi.rs`, JSON results) | done (test app) |
 | Move engine | Rust crate, Appel-Jacobson on a DAWG | port of `src/scrabble/{board,scoring,move_generator}.py` |
 | Board image processing (warp, 15×15 crops) | Rust (`image` / `imageproc`) | port of `src/scrabble/ocr.py` |
 | Tile classifier | ONNX Runtime (`ort` crate) | `models/cnn_checkpoint/cnn_ocr.pt` exported to ONNX |
@@ -20,7 +20,7 @@ Labelling and training stay on the desktop (`/label`, `python -m scrabble.cnn_oc
 1. **Python exports** (this folder): dictionary DAWG, ONNX model, reference fixtures.
 2. **Rust engine**: scoring + move generation, `cargo test` against `fixtures/`, benchmark.
 3. **On-device OCR**: perspective warp + crops in Rust, CNN through ONNX Runtime.
-4. **Flutter app** wired through flutter_rust_bridge, then a test APK for the A40.
+4. **Flutter app**: a test app comes first (`app/`, see its README to run it on the phone), then camera + OCR.
 
 ## Rust engine (`rust/scrabble_core`)
 
