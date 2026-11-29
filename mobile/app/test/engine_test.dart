@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:scrabbleml/dictionary_page.dart';
 import 'package:scrabbleml/engine.dart';
 
 void main() {
@@ -45,4 +47,39 @@ void main() {
     }
     fr.dispose();
   }, skip: skip);
+
+  test('dictionary mode: check, pattern, anagrams', () {
+    final fr = ScrabbleEngine.load(File('assets/fr_ods8.dawg').readAsBytesSync(), 'FR');
+    expect(fr.isValid('ZOUKS'), isTrue);
+    expect(fr.isValid('zouks'), isTrue);
+    expect(fr.isValid('FANEZAMU'), isFalse);
+    expect(() => fr.isValid('Z0UK'), throwsA(isA<EngineException>()));
+    expect(fr.search(SearchMode.pattern, 'Z?UK').words, ['ZOUK']);
+    final ana = fr.search(SearchMode.anagrams, 'AEINRST');
+    expect(ana.words, containsAll(['RATINES', 'SATINER', 'TRAINES']));
+    expect(fr.search(SearchMode.anagrams, 'ZOU?').words, contains('ZOUk'));
+    expect(fr.search(SearchMode.subAnagrams, 'ZOUK').words.first, 'ZOUK');
+    expect(() => fr.search(SearchMode.pattern, 'A1'), throwsA(isA<EngineException>()));
+    fr.dispose();
+  }, skip: skip);
+
+  testWidgets('dictionary page shows validity and anagrams', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final fr = ScrabbleEngine.load(File('assets/fr_ods8.dawg').readAsBytesSync(), 'FR');
+    await tester.pumpWidget(MaterialApp(home: DictionaryPage(engine: fr, dictName: 'ODS8')));
+    await tester.enterText(find.byType(TextField), 'zouks');
+    await tester.pump();
+    expect(find.text('ZOUKS'), findsOneWidget);
+    expect(find.text('Valide dans ODS8'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'zoukx');
+    await tester.pump();
+    expect(find.text('Absent de ODS8'), findsOneWidget);
+    await tester.tap(find.text('Anagrammes'));
+    await tester.enterText(find.byType(TextField), 'aeinrst');
+    await tester.pump();
+    expect(find.textContaining('mot(s)'), findsOneWidget);
+    fr.dispose();
+  }, skip: skip != null);
 }

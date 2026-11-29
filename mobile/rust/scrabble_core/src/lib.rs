@@ -6,6 +6,7 @@
 pub mod board;
 pub mod dawg;
 pub mod ffi;
+pub mod lookup;
 pub mod movegen;
 pub mod scoring;
 

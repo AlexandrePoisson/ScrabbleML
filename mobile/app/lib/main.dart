@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dictionary_page.dart';
 import 'engine.dart';
 import 'scan_page.dart';
 
@@ -169,6 +170,19 @@ class _HomePageState extends State<HomePage> {
       _result = null;
       _selected = null;
     });
+  }
+
+  Future<void> _openDictionary() async {
+    try {
+      final engine = await _engineFor(_dict);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => DictionaryPage(engine: engine, dictName: _dict.label)),
+      );
+    } catch (e) {
+      setState(() => _error = e.toString());
+    }
   }
 
   Future<void> _editCell(int r, int c) async {
@@ -463,6 +477,12 @@ class _HomePageState extends State<HomePage> {
                 ),
             ],
             const Divider(),
+            FilledButton.tonalIcon(
+              onPressed: _busy ? null : _openDictionary,
+              icon: const Icon(Icons.menu_book),
+              label: const Text('Dictionnaire : vérifier un mot, anagrammes'),
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _benchmark,
               icon: const Icon(Icons.speed),

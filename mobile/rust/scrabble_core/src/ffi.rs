@@ -14,6 +14,7 @@ use std::ffi::{c_char, CStr, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::time::Instant;
 
+use crate::lookup::{anagrams, pattern_matches};
 use crate::{generate, Board, Dir, Engine, Lang, Rules};
 
 fn to_c(s: String) -> *mut c_char {
@@ -154,6 +155,67 @@ pub unsafe extern "C" fn scrabble_best_moves_json(
     to_c(result.unwrap_or_else(|_| error_json("internal error")))
 }
 
+/// 1 if `word` is in the dictionary, 0 if not, -1 on invalid input.
+///
+/// # Safety
+/// `engine` must come from `scrabble_engine_new`; `word` must be a C string.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_word_valid(engine: *const Engine, word: *const c_char) -> i32 {
+    let (Some(engine), Ok(word)) = (engine.as_ref(), read_str(word)) else {
+        return -1;
+    };
+    let word = word.trim();
+    if word.is_empty() || !word.bytes().all(|b| b.is_ascii_alphabetic()) {
+        return -1;
+    }
+    engine.dawg.contains(word) as i32
+}
+
+/// Dictionary search as JSON: `{"ok":true,"micros":12,"total":3,"words":["..."]}`.
+/// `mode`: 0 = pattern ('?' one letter, '*' any letters), 1 = anagrams using
+/// all letters ('?' = joker), 2 = every word made from some of the letters.
+///
+/// # Safety
+/// `engine` must come from `scrabble_engine_new`; `query` must be a C string.
+/// Free the result with `scrabble_string_free`.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_search_json(
+    engine: *const Engine,
+    mode: i32,
+    query: *const c_char,
+    limit: u32,
+) -> *mut c_char {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let Some(engine) = engine.as_ref() else {
+            return error_json("engine not loaded");
+        };
+        let query = match read_str(query) {
+            Ok(q) => q,
+            Err(e) => return error_json(&e),
+        };
+        let t0 = Instant::now();
+        let limit = limit.max(1) as usize;
+        let res = match mode {
+            0 => pattern_matches(&engine.dawg, query, limit),
+            1 => anagrams(&engine.dawg, query, true, limit),
+            2 => anagrams(&engine.dawg, query, false, limit),
+            _ => Err(format!("unknown mode {mode}")),
+        };
+        let micros = t0.elapsed().as_micros();
+        match res {
+            Ok((words, total)) => {
+                let list: Vec<String> = words.iter().map(|w| json_str(w)).collect();
+                format!(
+                    "{{\"ok\":true,\"micros\":{micros},\"total\":{total},\"words\":[{}]}}",
+                    list.join(",")
+                )
+            }
+            Err(e) => error_json(&e),
+        }
+    }));
+    to_c(result.unwrap_or_else(|_| error_json("internal error")))
+}
+
 /// # Safety
 /// `s` must come from this module and not be used afterwards.
 #[no_mangle]
@@ -196,6 +258,28 @@ mod tests {
         }
         unsafe {
             assert!(scrabble_engine_new(b"junk".as_ptr(), 4, lang.as_ptr()).is_null());
+        }
+        unsafe {
+            let e = scrabble_engine_new(bytes.as_ptr(), bytes.len(), lang.as_ptr());
+            let w = CString::new("cat").unwrap();
+            assert_eq!(scrabble_word_valid(e, w.as_ptr()), 1);
+            let w = CString::new("CATZ").unwrap();
+            assert_eq!(scrabble_word_valid(e, w.as_ptr()), 0);
+            let w = CString::new("C4T").unwrap();
+            assert_eq!(scrabble_word_valid(e, w.as_ptr()), -1);
+            let q = CString::new("CA?").unwrap();
+            let out = scrabble_search_json(e, 0, q.as_ptr(), 10);
+            let s = CStr::from_ptr(out).to_str().unwrap().to_string();
+            scrabble_string_free(out);
+            assert!(
+                s.starts_with("{\"ok\":true") && s.contains("\"CAT\""),
+                "{s}"
+            );
+            let out = scrabble_search_json(e, 9, q.as_ptr(), 10);
+            let s = CStr::from_ptr(out).to_str().unwrap().to_string();
+            scrabble_string_free(out);
+            assert!(s.starts_with("{\"ok\":false"), "{s}");
+            scrabble_engine_free(e);
         }
     }
 }
