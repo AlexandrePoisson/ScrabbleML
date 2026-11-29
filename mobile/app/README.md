@@ -1,0 +1,68 @@
+# ScrabbleML : appli de test du moteur (Flutter + Rust)
+
+Cette appli de test permet de saisir un plateau et un chevalet. Elle affiche les 10 meilleurs coups trouvés par le moteur Rust
+(`../rust/scrabble_core`) et le temps de calcul. Le bouton « Mesurer la vitesse » lance les
+34 positions de référence (`../fixtures/best_moves.json`) et affiche le temps moyen et le temps maximum mesurés sur le
+téléphone. Tout fonctionne hors ligne : le dictionnaire ODS8 (449 Ko) est inclus dans l'appli.
+
+## Prérequis (une seule fois)
+
+1. **Flutter 3.50 ou plus récent** : vérifiez avec `flutter doctor`, qui doit afficher Android toolchain OK.
+2. **Android NDK 28.2.13676358** : dans Android Studio, ouvrez *Settings > Languages & Frameworks > Android SDK >
+   SDK Tools*, cochez *Show Package Details*, puis sous *NDK (Side by side)* cochez `28.2.13676358` et cliquez sur *Apply*.
+3. **Rust** (https://rustup.rs), avec ensuite :
+   ```bash
+   rustup target add aarch64-linux-android armv7-linux-androideabi
+   cargo install cargo-ndk
+   ```
+
+## Lancer sur le téléphone (USB)
+
+```bash
+git clone -b claude/project-thread-nnmyrs https://github.com/AlexandrePoisson/ScrabbleML.git
+cd ScrabbleML/mobile/app
+flutter devices          # l'A40 doit apparaître (SM-A405...)
+flutter run              # mode debug : logs + hot reload (r / R), q pour quitter
+```
+
+Au premier build, Gradle compile d'abord le moteur Rust pour arm64 et armv7 avec cargo-ndk, ce qui prend
+1 à 2 minutes. La bibliothèque est placée dans `android/app/src/main/jniLibs/`, puis Gradle construit l'APK.
+
+Le moteur Rust est toujours compilé en mode release, donc les temps affichés sont valables même avec `flutter run`.
+Pour que l'interface soit fluide comme dans la version finale : `flutter run --release` (dans ce mode, le hot reload n'est pas disponible).
+
+## Fabriquer un APK à installer
+
+```bash
+flutter build apk --release --split-per-abi
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+## Problèmes fréquents
+
+* **`Android NDK 28.2.13676358 not found`** : installez cette version (étape 2 des prérequis), ou faites pointer
+  `ANDROID_NDK_HOME` vers un NDK déjà installé.
+* **`cargo` introuvable** : Gradle cherche `~/.cargo/bin/cargo` puis `cargo` dans le PATH. Relancez le terminal
+  ou Android Studio après avoir installé Rust.
+* **`Failed to load dynamic library 'libscrabble_core.so'`** : la bibliothèque n'a pas été copiée dans l'APK.
+  Vérifiez que `android/app/src/main/jniLibs/arm64-v8a/libscrabble_core.so` existe. Pour la reconstruire à la main :
+  ```bash
+  cd ../rust/scrabble_core
+  cargo ndk -t arm64-v8a -t armeabi-v7a -P 24 -o ../../app/android/app/src/main/jniLibs build --release
+  ```
+
+## Tests (sur ordinateur)
+
+```bash
+(cd ../rust/scrabble_core && cargo build --release)
+SCRABBLE_CORE_LIB=$PWD/../rust/scrabble_core/target/release/libscrabble_core.so flutter test
+```
+
+Sous macOS, la bibliothèque s'appelle `libscrabble_core.dylib`. Sous Windows, elle s'appelle `scrabble_core.dll`.
+
+## Fichiers
+
+* `lib/engine.dart` : liaison `dart:ffi` vers l'interface C du moteur (`../rust/scrabble_core/src/ffi.rs`).
+* `lib/main.dart` : interface (plateau, chevalet, résultats, mesure de vitesse).
+* `assets/` : copies de `../assets/dict/*.dawg` et de `../fixtures/best_moves.json`. Il faut les recopier si on les régénère.
+* iOS : le projet est créé, mais la liaison avec la bibliothèque statique Rust n'est pas encore faite (prévu à l'étape 4).
