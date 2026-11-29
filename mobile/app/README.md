@@ -19,7 +19,7 @@ téléphone. Tout fonctionne hors ligne : le dictionnaire ODS8 (449 Ko) est incl
 ## Lancer sur le téléphone (USB)
 
 ```bash
-git clone -b claude/project-thread-nnmyrs https://github.com/AlexandrePoisson/ScrabbleML.git
+git clone https://github.com/AlexandrePoisson/ScrabbleML.git
 cd ScrabbleML/mobile/app
 flutter devices          # l'A40 doit apparaître (SM-A405...)
 flutter run              # mode debug : logs + hot reload (r / R), q pour quitter
