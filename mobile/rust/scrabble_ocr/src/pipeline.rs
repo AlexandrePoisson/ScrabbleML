@@ -120,3 +120,124 @@ pub fn board_inputs(board: &Img, inner_margin: f64, size: usize) -> Vec<Img> {
         .map(|c| classifier_input(&prep_cell(c), size))
         .collect()
 }
+
+// ---------------------------------------------------------------------------
+// Rack
+// ---------------------------------------------------------------------------
+
+/// Warp the quadrilateral around the rack tiles to a straight strip
+/// (`maxWidth x maxHeight`, no square stretch).
+pub fn warp_rack(img: &Img, corners: &[[f32; 2]; 4]) -> Option<Img> {
+    let rect = order_points(corners);
+    let [tl, tr, br, bl] = rect;
+    let max_w = norm32(br, bl).max(norm32(tr, tl)) as i64;
+    let max_h = norm32(tr, br).max(norm32(tl, bl)) as i64;
+    if max_w < 8 || max_h < 4 {
+        return None;
+    }
+    let (wf, hf) = ((max_w - 1) as f32, (max_h - 1) as f32);
+    let dst = [[0.0, 0.0], [wf, 0.0], [wf, hf], [0.0, hf]];
+    let m = cv::get_perspective_transform(&rect, &dst)?;
+    cv::warp_perspective(img, &m, max_w as usize, max_h as usize)
+}
+
+#[allow(clippy::needless_range_loop)]
+/// Otsu threshold of a histogram of `n` values in 0..=255.
+fn otsu(values: &[u8]) -> u8 {
+    let mut hist = [0f64; 256];
+    for &v in values {
+        hist[v as usize] += 1.0;
+    }
+    let total = values.len() as f64;
+    let sum_all: f64 = hist.iter().enumerate().map(|(i, h)| i as f64 * h).sum();
+    let (mut w0, mut sum0, mut best, mut best_t) = (0.0, 0.0, -1.0, 0u8);
+    for t in 0..256 {
+        w0 += hist[t];
+        if w0 == 0.0 {
+            continue;
+        }
+        let w1 = total - w0;
+        if w1 == 0.0 {
+            break;
+        }
+        sum0 += t as f64 * hist[t];
+        let m0 = sum0 / w0;
+        let m1 = (sum_all - sum0) / w1;
+        let between = w0 * w1 * (m0 - m1) * (m0 - m1);
+        if between > best {
+            best = between;
+            best_t = t as u8;
+        }
+    }
+    best_t
+}
+
+/// Horizontal extents `[x0, x1)` of the tiles in a straightened rack strip.
+///
+/// Tiles are much lighter than the rack, so the columns are split into
+/// light and dark with Otsu on the column means, and runs of light columns
+/// at least `0.45 * height` wide are tiles (a run about twice as wide as
+/// the others is split, for touching tiles). If that finds nothing
+/// sensible, the strip is cut into `slots` equal parts.
+pub fn rack_tile_spans(strip: &Img, slots: usize) -> Vec<(usize, usize)> {
+    let gray = cv::rgb_to_gray(strip);
+    let (w, h) = (gray.width, gray.height);
+    // Ignore the top and bottom 15 %, where the rack lips show.
+    let (y0, y1) = (h * 15 / 100, h - h * 15 / 100);
+    let cols: Vec<u8> = (0..w)
+        .map(|x| {
+            let s: u32 = (y0..y1).map(|y| gray.data[y * w + x] as u32).sum();
+            (s / (y1 - y0).max(1) as u32) as u8
+        })
+        .collect();
+    let t = otsu(&cols);
+    let mut runs = Vec::new();
+    let mut start = None;
+    for (x, &v) in cols.iter().enumerate().chain(std::iter::once((w, &0u8))) {
+        match (v > t, start) {
+            (true, None) => start = Some(x),
+            (false, Some(s)) => {
+                runs.push((s, x));
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    let min_w = (h as f64 * 0.45) as usize;
+    let mut runs: Vec<(usize, usize)> = runs.into_iter().filter(|(a, b)| b - a >= min_w).collect();
+    if !runs.is_empty() {
+        // Split runs that hold several touching tiles.
+        let mut widths: Vec<usize> = runs.iter().map(|(a, b)| b - a).collect();
+        widths.sort_unstable();
+        let typical = widths[0].max(h * 7 / 10);
+        let mut split = Vec::new();
+        for (a, b) in runs.drain(..) {
+            let n = (((b - a) as f64 / typical as f64) + 0.35).floor().max(1.0) as usize;
+            for k in 0..n {
+                split.push((a + (b - a) * k / n, a + (b - a) * (k + 1) / n));
+            }
+        }
+        runs = split;
+    }
+    if runs.is_empty() || runs.len() > slots {
+        return (0..slots)
+            .map(|i| (w * i / slots, w * (i + 1) / slots))
+            .collect();
+    }
+    runs
+}
+
+/// 32x32 classifier inputs for the tiles of a straightened rack strip,
+/// preprocessed like board cells.
+pub fn rack_inputs(strip: &Img, slots: usize, inner_margin: f64, size: usize) -> Vec<Img> {
+    rack_tile_spans(strip, slots)
+        .into_iter()
+        .map(|(x0, x1)| {
+            let cell = strip.crop(x0, 0, x1, strip.height);
+            let mh = (cell.height as f64 * inner_margin) as usize;
+            let mw = (cell.width as f64 * inner_margin) as usize;
+            let c = cell.crop(mw, mh, mw.max(cell.width - mw), mh.max(cell.height - mh));
+            classifier_input(&prep_cell(&c), size)
+        })
+        .collect()
+}

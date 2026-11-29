@@ -207,4 +207,20 @@ impl BoardOcr {
         }
         Ok(BoardReading { cells })
     }
+
+    /// Read the rack: `corners` enclose its tiles in `photo` pixels (any
+    /// order). Returns the tiles left to right; empty slots are dropped.
+    pub fn recognize_rack(
+        &mut self,
+        photo: &Img,
+        corners: &[[f64; 2]; 4],
+        opts: &OcrOptions,
+    ) -> Result<Vec<Cell>, OcrError> {
+        let inputs = crate::rack_inputs(photo, corners, opts, 7, self.info.image_size)?;
+        Ok(self
+            .classify(&inputs)?
+            .into_iter()
+            .filter(|c| c.label != '.' && c.prob >= opts.min_confidence)
+            .collect())
+    }
 }

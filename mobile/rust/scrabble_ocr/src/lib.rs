@@ -22,6 +22,7 @@
 //! ```
 
 pub mod cv;
+pub mod detect;
 pub mod image;
 pub mod pil;
 pub mod pipeline;
@@ -130,6 +131,30 @@ pub fn decode_image(bytes: &[u8]) -> Result<Img, OcrError> {
     let rgb = img.to_rgb8();
     let (w, h) = rgb.dimensions();
     Ok(Img::from_raw(w as usize, h as usize, 3, rgb.into_raw()))
+}
+
+/// Photo -> classifier inputs for the rack tiles. `corners` enclose the
+/// tiles of the rack (any order), `slots` is the rack size (7).
+pub fn rack_inputs(
+    photo: &Img,
+    corners: &[[f64; 2]; 4],
+    opts: &OcrOptions,
+    slots: usize,
+    size: usize,
+) -> Result<Vec<Img>, OcrError> {
+    let (img, s) = match opts.max_side {
+        Some(m) => pipeline::limit_size(photo, m),
+        None => (photo.clone(), 1.0),
+    };
+    let c: [[f32; 2]; 4] =
+        std::array::from_fn(|i| [(corners[i][0] * s) as f32, (corners[i][1] * s) as f32]);
+    let strip = pipeline::warp_rack(&img, &c).ok_or(OcrError::BadCorners)?;
+    Ok(pipeline::rack_inputs(
+        &strip,
+        slots,
+        opts.inner_margin,
+        size,
+    ))
 }
 
 /// Photo -> 225 classifier inputs (32x32 gray, row-major), without the

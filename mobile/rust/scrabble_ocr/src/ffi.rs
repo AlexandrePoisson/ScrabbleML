@@ -118,11 +118,18 @@ pub unsafe extern "C" fn scrabble_ocr_string_free(s: *mut c_char) {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Target {
+    Board,
+    Rack,
+}
+
 unsafe fn run(
     ocr: *mut BoardOcr,
     corners: *const f64,
     max_side: u32,
     min_confidence: f32,
+    target: Target,
     photo: impl FnOnce() -> Result<Img, OcrError>,
 ) -> *mut c_char {
     let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, OcrError> {
@@ -145,8 +152,23 @@ unsafe fn run(
             min_confidence,
             ..OcrOptions::default()
         };
-        let reading = ocr.recognize(&img, &corners, &opts)?;
-        Ok(reading_json(&reading, t0.elapsed().as_micros()))
+        Ok(match target {
+            Target::Board => {
+                let reading = ocr.recognize(&img, &corners, &opts)?;
+                reading_json(&reading, t0.elapsed().as_micros())
+            }
+            Target::Rack => {
+                let tiles = ocr.recognize_rack(&img, &corners, &opts)?;
+                let letters: String = tiles.iter().map(|c| c.label).collect();
+                let probs: Vec<String> = tiles.iter().map(|c| format!("{:.4}", c.prob)).collect();
+                format!(
+                    "{{\"ok\":true,\"micros\":{},\"letters\":{},\"probs\":[{}]}}",
+                    t0.elapsed().as_micros(),
+                    json_str(&letters),
+                    probs.join(",")
+                )
+            }
+        })
     }));
     to_c(match r {
         Ok(Ok(s)) => s,
@@ -175,7 +197,67 @@ pub unsafe extern "C" fn scrabble_ocr_read_pixels(
     max_side: u32,
     min_confidence: f32,
 ) -> *mut c_char {
-    run(ocr, corners, max_side, min_confidence, || {
+    read_pixels(
+        ocr,
+        pixels,
+        width,
+        height,
+        stride,
+        channels,
+        corners,
+        max_side,
+        min_confidence,
+        Target::Board,
+    )
+}
+
+/// Read the rack tiles from decoded pixels. Same arguments as
+/// `scrabble_ocr_read_pixels`, with `corners` around the tiles of the rack.
+/// Result: `{"ok":true,"micros":…,"letters":"EIRSB?","probs":[…]}`, tiles
+/// left to right, empty slots dropped, `?` for a blank.
+///
+/// # Safety
+/// Same as `scrabble_ocr_read_pixels`.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_read_rack_pixels(
+    ocr: *mut BoardOcr,
+    pixels: *const u8,
+    width: u32,
+    height: u32,
+    stride: u32,
+    channels: u32,
+    corners: *const f64,
+    max_side: u32,
+    min_confidence: f32,
+) -> *mut c_char {
+    read_pixels(
+        ocr,
+        pixels,
+        width,
+        height,
+        stride,
+        channels,
+        corners,
+        max_side,
+        min_confidence,
+        Target::Rack,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+unsafe fn read_pixels(
+    ocr: *mut BoardOcr,
+    pixels: *const u8,
+    width: u32,
+    height: u32,
+    stride: u32,
+    channels: u32,
+    corners: *const f64,
+    max_side: u32,
+    min_confidence: f32,
+    target: Target,
+) -> *mut c_char {
+    run(ocr, corners, max_side, min_confidence, target, || {
         let (w, h, s, cn) = (
             width as usize,
             height as usize,
@@ -206,10 +288,82 @@ pub unsafe extern "C" fn scrabble_ocr_read_encoded(
     max_side: u32,
     min_confidence: f32,
 ) -> *mut c_char {
-    run(ocr, corners, max_side, min_confidence, || {
-        if data.is_null() {
-            return Err(OcrError::Image("null image".into()));
+    run(
+        ocr,
+        corners,
+        max_side,
+        min_confidence,
+        Target::Board,
+        || {
+            if data.is_null() {
+                return Err(OcrError::Image("null image".into()));
+            }
+            crate::decode_image(std::slice::from_raw_parts(data, len))
+        },
+    )
+}
+
+/// Find the 15x15 grid in decoded pixels (same buffer conventions as
+/// `scrabble_ocr_read_pixels`; no model needed). `work_side` is the size of
+/// the reduced image searched (0 = 800), `fine_side` the size of a second,
+/// precise pass (0 = none, e.g. for camera preview frames; 1600 for a
+/// photo). Result:
+/// `{"ok":true,"micros":…,"corners":[x0,y0,…,x3,y3],"score":…}` (corners in
+/// pixels: top-left, top-right, bottom-right, bottom-left of the grid as
+/// seen) or `{"ok":false,"error":"no board"}`.
+///
+/// # Safety
+/// `pixels` must point to `stride * height` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_detect_pixels(
+    pixels: *const u8,
+    width: u32,
+    height: u32,
+    stride: u32,
+    channels: u32,
+    work_side: u32,
+    fine_side: u32,
+) -> *mut c_char {
+    let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
+        let (w, h, s, cn) = (
+            width as usize,
+            height as usize,
+            stride as usize,
+            channels as usize,
+        );
+        if pixels.is_null() || !(cn == 3 || cn == 4) || w == 0 || h == 0 || s < w * cn {
+            return Err("bad pixel buffer".into());
         }
-        crate::decode_image(std::slice::from_raw_parts(data, len))
+        let t0 = Instant::now();
+        let img = Img::from_interleaved(std::slice::from_raw_parts(pixels, s * h), w, h, s, cn);
+        let opts = crate::detect::DetectOptions {
+            work_side: if work_side == 0 {
+                800
+            } else {
+                work_side as usize
+            },
+            fine_side: if fine_side == 0 {
+                None
+            } else {
+                Some(fine_side as usize)
+            },
+        };
+        let d = crate::detect::detect_grid(&img, &opts).ok_or("no board")?;
+        let cs: Vec<String> = d
+            .corners
+            .iter()
+            .flat_map(|c| [format!("{:.2}", c[0]), format!("{:.2}", c[1])])
+            .collect();
+        Ok(format!(
+            "{{\"ok\":true,\"micros\":{},\"corners\":[{}],\"score\":{:.2}}}",
+            t0.elapsed().as_micros(),
+            cs.join(","),
+            d.score
+        ))
+    }));
+    to_c(match r {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) => error_json(&e),
+        Err(_) => error_json("internal error"),
     })
 }
