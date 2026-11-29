@@ -22,6 +22,27 @@ Labelling and training stay on the desktop (`/label`, `python -m scrabble.cnn_oc
 3. **On-device OCR**: perspective warp + crops in Rust, CNN through ONNX Runtime.
 4. **Flutter app** wired through flutter_rust_bridge, then a test APK for the A40.
 
+## Rust engine (`rust/scrabble_core`)
+
+Appel-Jacobson move generation on the DAWG, with cross-check masks per cell.
+Compared with the Python engine it also finds parallel plays and hooks, and
+adds the 50-point bonus for playing 7 tiles (`Rules::bingo_bonus`).
+
+```bash
+cd mobile/rust/scrabble_core
+cargo test --release                      # parity with fixtures/
+cargo run --release --example bench       # timings on the 34 reference positions
+```
+
+* Scores match the Python scorer on all 1,160 placements of `scoring.json`.
+* Every placement Python considers legal is generated, with the same score.
+* On the 34 reference positions the best move is never worse than Python's,
+  and is better on 10 of them (hooks and parallel plays). Each Rust best move
+  was re-checked with the Python scorer and dictionary.
+* Speed on the ODS8 positions (x86 desktop core): 0.6 ms on average, 3.2 ms at
+  worst (two blanks), against about 3.5 s for the Python engine. The library
+  compiles for `aarch64-linux-android`.
+
 ## Assets
 
 Regenerate everything from the repository root (needs `uv pip install -e ".[mobile]"`):
