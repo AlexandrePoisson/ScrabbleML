@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -83,14 +85,17 @@ val buildRustLib by tasks.registering(Exec::class) {
 /** NDK used by cargo-ndk: $ANDROID_NDK_HOME, else <sdk>/ndk/<ndkVersion>. */
 fun findNdk(): File {
     System.getenv("ANDROID_NDK_HOME")?.let { if (file(it).exists()) return file(it) }
-    val props = java.util.Properties()
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
+    val props = Properties()
+    val localProps = rootProject.file("local.properties")
+    if (localProps.exists()) {
+        localProps.inputStream().use { stream -> props.load(stream) }
+    }
     val sdk = props.getProperty("sdk.dir") ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
         ?: throw GradleException("Android SDK not found: set sdk.dir in android/local.properties or ANDROID_HOME")
-    val ndk = file("$sdk/ndk/${android.ndkVersion}")
+    val ndk = file("$sdk/ndk/${flutter.ndkVersion}")
     if (!ndk.exists()) {
         throw GradleException(
-            "Android NDK ${android.ndkVersion} not found in ${ndk.path}. Install it from " +
+            "Android NDK ${flutter.ndkVersion} not found in ${ndk.path}. Install it from " +
                 "Android Studio > SDK Manager > SDK Tools > NDK (Side by side), or set ANDROID_NDK_HOME."
         )
     }
