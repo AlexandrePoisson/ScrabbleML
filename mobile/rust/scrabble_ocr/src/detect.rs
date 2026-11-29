@@ -1066,7 +1066,9 @@ pub fn detect_grid(img: &Img, opts: &DetectOptions) -> Option<GridDetection> {
         eprintln!("outline {outline:.0?}");
     }
     let mask = outline.as_ref().map(|o| allowed_mask(o, rd.w, rd.h, 1.03));
-    let soft = soften(&rd, 2);
+    // Blur about a tenth of a cell (cells are ~20 px on an 800 px image).
+    let small_work = rd.w.max(rd.h) < 700;
+    let soft = soften(&rd, if small_work { 1 } else { 2 });
     // `structural`: also try moving whole sides by one cell (the Hough
     // start can be off by a line; the outline start is not).
     let try_start = |q: [[f64; 2]; 4], allowed: Option<Vec<bool>>, structural: bool| {
@@ -1089,7 +1091,13 @@ pub fn detect_grid(img: &Img, opts: &DetectOptions) -> Option<GridDetection> {
         .map(|q| try_start(q, mask, false));
     lap("outline grid");
     // Hough lines when the board's colour did not give a clear grid.
-    if best.is_none_or(|b| b.1 < GOOD_WORK_SCORE) {
+    // Thin lines respond less on a smaller image.
+    let good = if small_work {
+        0.75 * GOOD_WORK_SCORE
+    } else {
+        GOOD_WORK_SCORE
+    };
+    if best.is_none_or(|b| b.1 < good) {
         if let Some(r) = initial_quad(&rd).map(|q| try_start(q, None, true)) {
             if best.is_none_or(|b| r.1 > b.1) {
                 best = Some(r);

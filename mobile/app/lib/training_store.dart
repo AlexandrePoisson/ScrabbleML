@@ -1,7 +1,7 @@
 // Debug mode: keep board photos with their corrected reading, to retrain
 // the tile CNN later. Each sample is a folder in the app's documents:
 //
-//   training/<time>/photo.jpg   the photo as read (after the picker's resize)
+//   training/<time>/photo.png   the photo as read (reduced, upright)
 //   training/<time>/label.json  corners, the CNN's reading, the corrected
 //                                board (upright), probabilities, turns
 //
@@ -52,9 +52,9 @@ class TrainingStore {
     final name = '${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}${two(now.second)}';
     final sample = Directory('${d.path}/$name');
     await sample.create(recursive: true);
-    await File('${sample.path}/photo.jpg').writeAsBytes(photo);
+    await File('${sample.path}/photo.png').writeAsBytes(photo);
     final label = {
-      'photo': 'photo.jpg',
+      'photo': 'photo.png',
       'width': width,
       'height': height,
       'corners': [

@@ -17,10 +17,51 @@ typedef _NewD = Pointer<Void> Function(Pointer<Uint8>, int, Pointer<Utf8>, Point
 typedef _FreeC = Void Function(Pointer<Void>);
 typedef _FreeD = void Function(Pointer<Void>);
 typedef _ReadC = Pointer<Utf8> Function(
-    Pointer<Void>, Pointer<Uint8>, Uint32, Uint32, Uint32, Uint32, Pointer<Double>, Uint32, Float);
-typedef _ReadD = Pointer<Utf8> Function(Pointer<Void>, Pointer<Uint8>, int, int, int, int, Pointer<Double>, int, double);
+  Pointer<Void>,
+  Pointer<Uint8>,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+  Pointer<Double>,
+  Uint32,
+  Float,
+);
+typedef _ReadD = Pointer<Utf8> Function(
+  Pointer<Void>,
+  Pointer<Uint8>,
+  int,
+  int,
+  int,
+  int,
+  Pointer<Double>,
+  int,
+  double,
+);
 typedef _DetectC = Pointer<Utf8> Function(Pointer<Uint8>, Uint32, Uint32, Uint32, Uint32, Uint32, Uint32);
 typedef _DetectD = Pointer<Utf8> Function(Pointer<Uint8>, int, int, int, int, int, int);
+typedef _DetectYuvC = Pointer<Utf8> Function(
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+);
+typedef _DetectYuvD = Pointer<Utf8> Function(
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  int,
+  int,
+  int,
+  int,
+  int,
+  int,
+);
 typedef _StrFreeC = Void Function(Pointer<Utf8>);
 typedef _StrFreeD = void Function(Pointer<Utf8>);
 
@@ -111,14 +152,29 @@ Future<Object> readPhoto(OcrModel model, RgbaPhoto photo, List<(double, double)>
   final pixels = TransferableTypedData.fromList([photo.rgba]);
   final json = model.json;
   final (w, h) = (photo.width, photo.height);
-  final flat = [for (final c in corners) ...[c.$1, c.$2]];
+  final flat = [
+    for (final c in corners) ...[c.$1, c.$2],
+  ];
   return Isolate.run(() {
-    final out = _readSync(onnx.materialize().asUint8List(), json, pixels.materialize().asUint8List(), w, h, flat, target);
+    final out = _readSync(
+      onnx.materialize().asUint8List(),
+      json,
+      pixels.materialize().asUint8List(),
+      w,
+      h,
+      flat,
+      target,
+    );
     final j = jsonDecode(out) as Map<String, dynamic>;
     if (j['ok'] != true) throw OcrException(j['error'] as String? ?? 'erreur OCR');
     final probs = [for (final p in j['probs'] as List) (p as num).toDouble()];
     if (target == OcrTarget.board) {
-      return BoardReading([for (final r in j['rows'] as List) r as String], probs, j['micros'] as int, j['turns'] as int? ?? 0);
+      return BoardReading(
+        [for (final r in j['rows'] as List) r as String],
+        probs,
+        j['micros'] as int,
+        j['turns'] as int? ?? 0,
+      );
     }
     return RackReading(j['letters'] as String, probs, j['micros'] as int);
   });
@@ -130,7 +186,8 @@ String _readSync(Uint8List onnx, String json, Uint8List rgba, int w, int h, List
   final free = lib.lookupFunction<_FreeC, _FreeD>('scrabble_ocr_free');
   final strFree = lib.lookupFunction<_StrFreeC, _StrFreeD>('scrabble_ocr_string_free');
   final read = lib.lookupFunction<_ReadC, _ReadD>(
-      target == OcrTarget.board ? 'scrabble_ocr_read_pixels' : 'scrabble_ocr_read_rack_pixels');
+    target == OcrTarget.board ? 'scrabble_ocr_read_pixels' : 'scrabble_ocr_read_rack_pixels',
+  );
 
   final model = malloc<Uint8>(onnx.length);
   final info = json.toNativeUtf8();
@@ -187,10 +244,60 @@ Future<GridDetection?> detectGrid(RgbaPhoto photo, {int workSide = 800, int fine
       final j = jsonDecode(out.toDartString()) as Map<String, dynamic>;
       if (j['ok'] != true) return null;
       final c = [for (final v in j['corners'] as List) (v as num).toDouble()];
-      return GridDetection([for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1])], (j['score'] as num).toDouble(), j['micros'] as int);
+      return GridDetection(
+        [for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1])],
+        (j['score'] as num).toDouble(),
+        j['micros'] as int,
+      );
     } finally {
       if (out != nullptr) strFree(out);
       malloc.free(pix);
+    }
+  });
+}
+
+/// A camera frame in YUV 4:2:0 (three planes, as the camera plugin gives
+/// them on Android).
+class YuvFrame {
+  YuvFrame(this.y, this.u, this.v, this.width, this.height, this.yRowStride, this.uvRowStride, this.uvPixelStride);
+  final Uint8List y, u, v;
+  final int width, height, yRowStride, uvRowStride, uvPixelStride;
+}
+
+/// Find the grid in a preview frame (reduced to [workSide], no fine pass).
+/// Corners are in frame pixels, sensor orientation. Runs in a background
+/// isolate; null when no board is found.
+Future<GridDetection?> detectGridInFrame(YuvFrame f, {int workSide = 640}) {
+  final planes = [
+    for (final p in [f.y, f.u, f.v]) TransferableTypedData.fromList([p]),
+  ];
+  final (w, h, ys, uvs, uvp) = (f.width, f.height, f.yRowStride, f.uvRowStride, f.uvPixelStride);
+  return Isolate.run(() {
+    final bytes = [for (final p in planes) p.materialize().asUint8List()];
+    final lib = openScrabbleOcr();
+    final detect = lib.lookupFunction<_DetectYuvC, _DetectYuvD>('scrabble_ocr_detect_yuv420');
+    final strFree = lib.lookupFunction<_StrFreeC, _StrFreeD>('scrabble_ocr_string_free');
+    final ptrs = [for (final b in bytes) malloc<Uint8>(b.length)];
+    Pointer<Utf8> out = nullptr;
+    try {
+      for (var i = 0; i < 3; i++) {
+        ptrs[i].asTypedList(bytes[i].length).setAll(0, bytes[i]);
+      }
+      out = detect(ptrs[0], ptrs[1], ptrs[2], w, h, ys, uvs, uvp, workSide);
+      if (out == nullptr) throw OcrException('erreur interne OCR');
+      final j = jsonDecode(out.toDartString()) as Map<String, dynamic>;
+      if (j['ok'] != true) return null;
+      final c = [for (final v in j['corners'] as List) (v as num).toDouble()];
+      return GridDetection(
+        [for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1])],
+        (j['score'] as num).toDouble(),
+        j['micros'] as int,
+      );
+    } finally {
+      if (out != nullptr) strFree(out);
+      for (final p in ptrs) {
+        malloc.free(p);
+      }
     }
   });
 }

@@ -3,12 +3,12 @@
 // squares with the CNN. Returns the 15 rows ('.' empty, 'A'-'Z') to the
 // caller.
 
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'camera_page.dart';
 import 'ocr.dart';
 import 'training_store.dart';
 
@@ -23,7 +23,6 @@ class _ScanPageState extends State<ScanPage> {
   OcrModel? _model;
   ui.Image? _image;
   RgbaPhoto? _photo;
-  Uint8List? _photoBytes; // the file as picked, kept for debug samples
   List<Offset> _corners = [];
   int? _dragged;
   bool _busy = false;
@@ -39,9 +38,20 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Future<void> _pick(ImageSource source) async {
-    // About the resolution of the photos the CNN was trained on.
-    final file = await ImagePicker().pickImage(source: source, maxWidth: 2016, maxHeight: 2016, imageQuality: 95);
-    if (file == null) return;
+    final XFile? file;
+    if (source == ImageSource.camera) {
+      // Live camera with the grid found on the preview.
+      file = await Navigator.push<XFile>(context, MaterialPageRoute(builder: (_) => const LiveCameraPage()));
+    } else {
+      file = await ImagePicker().pickImage(source: source);
+    }
+    if (file != null) await _load(file);
+  }
+
+  /// About the resolution of the photos the CNN was trained on.
+  static const _maxSide = 2016;
+
+  Future<void> _load(XFile file) async {
     setState(() {
       _busy = true;
       _status = 'Décodage…';
@@ -50,8 +60,17 @@ class _ScanPageState extends State<ScanPage> {
     });
     try {
       final bytes = await file.readAsBytes();
-      _photoBytes = bytes;
-      final codec = await ui.instantiateImageCodec(bytes);
+      // Decode (EXIF orientation applied by the platform codec), reduced
+      // so that the longest side is at most _maxSide.
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      final codec = await ui.instantiateImageCodecWithSize(
+        buffer,
+        getTargetSize: (w, h) {
+          final m = w > h ? w : h;
+          if (m <= _maxSide) return ui.TargetImageSize(width: w, height: h);
+          return ui.TargetImageSize(width: (w * _maxSide / m).round(), height: (h * _maxSide / m).round());
+        },
+      );
       final frame = await codec.getNextFrame();
       final image = frame.image;
       final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -180,9 +199,11 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Future<void> _saveSample() async {
-    final reading = _reading, photo = _photo, bytes = _photoBytes, rows = _rows;
-    if (reading == null || photo == null || bytes == null || rows == null) return;
+    final reading = _reading, photo = _photo, image = _image, rows = _rows;
+    if (reading == null || photo == null || image == null || rows == null) return;
     try {
+      // The image as it was read (reduced, upright): the corners refer to it.
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
       final name = await TrainingStore.save(
         photo: bytes,
         width: photo.width,

@@ -122,3 +122,87 @@ fn reads_the_iphone_photos_upright() {
         assert!(right >= 215, "{file}: {right}/225 right\n{text}");
     }
 }
+
+/// Live preview path: each photo reduced to a 720x1280 camera frame,
+/// converted to YUV 4:2:0 (semi-planar, as Android usually streams it),
+/// then found by `scrabble_ocr_detect_yuv420` at 640 px without the fine
+/// pass. Corners within 2.5 % of the grid.
+#[cfg(feature = "onnx")]
+#[test]
+fn finds_the_grid_in_yuv_preview_frames() {
+    use std::ffi::CStr;
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../pictures");
+    let mut failures = Vec::new();
+    let mut worst_ms = 0.0f64;
+    for (name, e) in PHOTOS {
+        let photo = scrabble_ocr::decode_image(&std::fs::read(dir.join(name)).unwrap()).unwrap();
+        let (w, h) = (720usize, 1280usize);
+        let small = scrabble_ocr::cv::resize(&photo, w, h, scrabble_ocr::cv::Inter::Area);
+        let (sx, sy) = (
+            w as f64 / photo.width as f64,
+            h as f64 / photo.height as f64,
+        );
+        // BT.601 video range, chroma averaged over 2x2, interleaved U/V.
+        let mut yp = vec![0u8; w * h];
+        let mut uv = vec![0u8; w * h / 2];
+        for y in 0..h {
+            for x in 0..w {
+                let p = &small.data[(y * w + x) * 3..][..3];
+                let (r, g, b) = (p[0] as f32, p[1] as f32, p[2] as f32);
+                yp[y * w + x] = (16.0 + 0.257 * r + 0.504 * g + 0.098 * b).round() as u8;
+            }
+        }
+        for y in 0..h / 2 {
+            for x in 0..w / 2 {
+                let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
+                for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                    let p = &small.data[((2 * y + dy) * w + 2 * x + dx) * 3..][..3];
+                    r += p[0] as f32 / 4.0;
+                    g += p[1] as f32 / 4.0;
+                    b += p[2] as f32 / 4.0;
+                }
+                uv[y * w + 2 * x] = (128.0 - 0.148 * r - 0.291 * g + 0.439 * b).round() as u8;
+                uv[y * w + 2 * x + 1] = (128.0 + 0.439 * r - 0.368 * g - 0.071 * b).round() as u8;
+            }
+        }
+        let out = unsafe {
+            scrabble_ocr::ffi::scrabble_ocr_detect_yuv420(
+                yp.as_ptr(),
+                uv.as_ptr(),
+                uv.as_ptr().add(1),
+                w as u32,
+                h as u32,
+                w as u32,
+                w as u32,
+                2,
+                640,
+            )
+        };
+        let json = unsafe { CStr::from_ptr(out) }.to_str().unwrap().to_owned();
+        unsafe { scrabble_ocr::ffi::scrabble_ocr_string_free(out) };
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        if v["ok"] != true {
+            failures.push(format!("{name}: {json}"));
+            continue;
+        }
+        worst_ms = worst_ms.max(v["micros"].as_f64().unwrap() / 1000.0);
+        let c: Vec<f64> = v["corners"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_f64().unwrap())
+            .collect();
+        let size = ((e[2] - e[0]).powi(2) + (e[3] - e[1]).powi(2)).sqrt();
+        let err = (0..4)
+            .map(|i| {
+                ((c[2 * i] / sx - e[2 * i]).powi(2) + (c[2 * i + 1] / sy - e[2 * i + 1]).powi(2))
+                    .sqrt()
+            })
+            .fold(0.0, f64::max);
+        if err > 0.025 * size {
+            failures.push(format!("{name}: {c:?} off by {err:.1} px"));
+        }
+    }
+    eprintln!("slowest preview frame: {worst_ms:.0} ms");
+    assert!(failures.is_empty(), "{failures:#?}");
+}

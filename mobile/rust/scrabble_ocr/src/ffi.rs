@@ -368,3 +368,98 @@ pub unsafe extern "C" fn scrabble_ocr_detect_pixels(
         Err(_) => error_json("internal error"),
     })
 }
+
+/// Find the grid in a camera frame in YUV 4:2:0 (Android's
+/// `ImageFormat.YUV_420_888`, as the Flutter camera plugin streams it).
+/// The frame is converted to RGB (BT.601, video range) while being reduced
+/// by an integer factor to at most about `work_side` (0 = 640), which is
+/// all the detector needs. Result as `scrabble_ocr_detect_pixels`, corners
+/// in full-frame pixels (sensor orientation, not rotated for display).
+///
+/// # Safety
+/// `y` must hold `y_row_stride * height` bytes; `u` and `v` the chroma
+/// planes of `(height / 2)` rows of `uv_row_stride` bytes.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn scrabble_ocr_detect_yuv420(
+    y: *const u8,
+    u: *const u8,
+    v: *const u8,
+    width: u32,
+    height: u32,
+    y_row_stride: u32,
+    uv_row_stride: u32,
+    uv_pixel_stride: u32,
+    work_side: u32,
+) -> *mut c_char {
+    let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
+        let (w, h) = (width as usize, height as usize);
+        let (ys, uvs, uvp) = (
+            y_row_stride as usize,
+            uv_row_stride as usize,
+            uv_pixel_stride as usize,
+        );
+        if y.is_null() || u.is_null() || v.is_null() || w < 2 || h < 2 || ys < w || uvp == 0 {
+            return Err("bad YUV frame".into());
+        }
+        let t0 = Instant::now();
+        let side = if work_side == 0 {
+            640
+        } else {
+            work_side as usize
+        };
+        let f = w.max(h).div_ceil(side).max(1);
+        let (ow, oh) = (w / f, h / f);
+        let yb = std::slice::from_raw_parts(y, ys * (h - 1) + w);
+        let uv_len = uvs * (h / 2 - 1) + uvp * (w / 2 - 1) + 1;
+        let (ub, vb) = (
+            std::slice::from_raw_parts(u, uv_len),
+            std::slice::from_raw_parts(v, uv_len),
+        );
+        let mut rgb = vec![0u8; ow * oh * 3];
+        for oy in 0..oh {
+            for ox in 0..ow {
+                let (x0, y0) = (ox * f, oy * f);
+                let mut sum = 0u32;
+                for yy in y0..y0 + f {
+                    for xx in x0..x0 + f {
+                        sum += yb[yy * ys + xx] as u32;
+                    }
+                }
+                let luma = sum as f32 / (f * f) as f32;
+                let (cx, cy) = ((x0 + f / 2) / 2, (y0 + f / 2) / 2);
+                let ci = cy.min(h / 2 - 1) * uvs + cx.min(w / 2 - 1) * uvp;
+                let (cb, cr) = (ub[ci] as f32 - 128.0, vb[ci] as f32 - 128.0);
+                let l = 1.164 * (luma - 16.0);
+                let px = [l + 1.596 * cr, l - 0.392 * cb - 0.813 * cr, l + 2.017 * cb];
+                let o = (oy * ow + ox) * 3;
+                for k in 0..3 {
+                    rgb[o + k] = px[k].round().clamp(0.0, 255.0) as u8;
+                }
+            }
+        }
+        let img = Img::from_raw(ow, oh, 3, rgb);
+        let opts = crate::detect::DetectOptions {
+            work_side: ow.max(oh),
+            fine_side: None,
+        };
+        let d = crate::detect::detect_grid(&img, &opts).ok_or("no board")?;
+        let k = f as f64;
+        let cs: Vec<String> = d
+            .corners
+            .iter()
+            .flat_map(|c| [format!("{:.2}", c[0] * k), format!("{:.2}", c[1] * k)])
+            .collect();
+        Ok(format!(
+            "{{\"ok\":true,\"micros\":{},\"corners\":[{}],\"score\":{:.2}}}",
+            t0.elapsed().as_micros(),
+            cs.join(","),
+            d.score
+        ))
+    }));
+    to_c(match r {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) => error_json(&e),
+        Err(_) => error_json("internal error"),
+    })
+}
