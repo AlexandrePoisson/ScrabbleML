@@ -40,8 +40,10 @@ cargo run --release --example bench       # timings on the 34 reference position
   and is better on 10 of them (hooks and parallel plays). Each Rust best move
   was re-checked with the Python scorer and dictionary.
 * Speed on the ODS8 positions (x86 desktop core): 0.6 ms on average, 3.2 ms at
-  worst (two blanks), against about 3.5 s for the Python engine. The library
-  compiles for `aarch64-linux-android`.
+  worst (two blanks), against about 3.5 s for the Python engine.
+* Measured on the Galaxy A40 (test app, "Mesurer la vitesse", 2026-11-29):
+  34/34 positions at least as good as Python; ODS8 mean 1.88 ms, median
+  1.6 ms, max 8.68 ms per move (including the FFI call).
 
 ## Assets
 
