@@ -1,287 +1,235 @@
 # Scrabble ML
 
-A webapp and CLI interface to showcasing how AI can help in finding the best move during a Scrabble play.
+An offline mobile app that reads a Scrabble board from a photo and finds the best move,
+built with Flutter and Rust. The Python code that trains the tile-recognition network
+and exports the app's assets lives in this repository too.
 
+The original desktop web app and CLI are still here, but they are no longer the main way
+to use the project. See [Desktop web app and CLI (legacy)](#desktop-web-app-and-cli-legacy)
+and the `V01-Desktop` tag.
 
-A first perspective is to use OCR to create a Scrabble board numerical representation
-A second perspective is to to find the best move.
+## Mobile app
 
+The app runs fully offline: the dictionary, the tile model and both Rust libraries ship in
+the APK. It has been tested on a Samsung Galaxy A40 (Android 11, arm64).
 
-## Demo
+- **Board from a photo.** Use the live camera or a picked photo. The grid is found
+  automatically, and you can drag the corners to adjust it. All 225 squares are read by
+  a small CNN through ONNX Runtime, then cleaned up in two steps: tile colour decides
+  whether a square is empty or occupied, and the dictionary corrects letters so that the
+  words on the board are valid. Touch any square to fix it.
+- **Best move.** Type the rack (`?` = blank) to get the 10 best moves with their scores
+  and positions, preview a move on the board, and play it. The engine finds parallel plays
+  and hooks, and adds the 50-point bonus for playing all 7 tiles. Dictionaries: French
+  ODS8 (402,325 words) and a small English test list.
+- **Dictionary mode.** Check whether a word is valid, search a pattern (`?` = one letter,
+  `*` = any letters, e.g. `Z?UK`, `*ZOUKS`), list the anagrams of a rack using every
+  letter, or list the shorter words it can make. Blanks are shown in red.
+- **Speed test.** "Mesurer la vitesse" runs 34 reference positions. On the Galaxy A40 the
+  engine takes 1.9 ms per move on average and 8.7 ms at worst with ODS8, and its move is
+  never worse than the Python engine's.
+- **Debug mode** (bug icon on the reading screen). It keeps board photos with their
+  corrected reading and exports them as a zip, so the CNN can be retrained on real phone
+  photos (see [Retrain the tile CNN](#retrain-the-tile-cnn)).
 
-See the video of OCR detection, using a CNN and then best move :
+The UI is in French.
+
+### Repository layout
+
+| Path | What |
+| --- | --- |
+| `mobile/app/` | Flutter app (Android; the iOS project exists but is not wired to the Rust libraries yet) |
+| `mobile/rust/scrabble_core/` | Move engine: DAWG dictionary, scoring, Appel-Jacobson move generation, dictionary search, C ABI |
+| `mobile/rust/scrabble_ocr/` | Board reading: grid detection, perspective warp, cell preparation (bit-identical to the Python/OpenCV path), CNN via ONNX Runtime, dictionary correction |
+| `mobile/assets/` | Generated assets: `dict/*.dawg`, `models/cnn_ocr.onnx` + `.json` |
+| `mobile/fixtures/` | Reference cases exported from the Python engine for the Rust tests |
+| `src/scrabble/` | Python package: reference engine, OCR, CNN training, asset exports, legacy web app |
+| `dictionaries/` | Word lists (`fr_ods8.txt`, small FR/EN test lists) |
+| `models/cnn_checkpoint/` | Trained tile CNN (PyTorch) |
+| `pictures/` | Board photos with their true boards (`labels.json`), used for training and tests |
+| `webdata/` | Labelled cell crops (`cnn_images_flat`) and web app sessions |
+
+More detail is in [`mobile/README.md`](mobile/README.md),
+[`mobile/app/README.md`](mobile/app/README.md) (in French) and
+[`mobile/rust/scrabble_ocr/README.md`](mobile/rust/scrabble_ocr/README.md).
+
+### Build and install on Android (from Ubuntu)
+
+Prerequisites, once:
+
+1. **Flutter 3.50 or newer** (the snap works). `flutter doctor` must show the Android toolchain as OK.
+2. **Android Studio** with the Android SDK, plus **NDK 28.2.13676358**: open *Settings >
+   Languages & Frameworks > Android SDK > SDK Tools*, tick *Show Package Details*, and pick
+   that version under *NDK (Side by side)*.
+3. **Rust** from https://rustup.rs, then:
+   ```bash
+   rustup target add aarch64-linux-android armv7-linux-androideabi
+   cargo install cargo-ndk
+   ```
+
+ONNX Runtime does not need a separate install: Gradle pulls it in as
+`com.microsoft.onnxruntime:onnxruntime-android`.
+
+Run on a phone with USB debugging enabled:
+
+```bash
+git clone https://github.com/AlexandrePoisson/ScrabbleML.git
+cd ScrabbleML/mobile/app
+flutter devices            # the phone must be listed
+flutter run                # debug: logs, hot reload (r / R), q to quit
+flutter run --release      # smooth UI, no hot reload
+```
+
+Before every Android build, Gradle runs `cargo ndk` to build `libscrabble_core.so` and
+`libscrabble_ocr.so` for arm64-v8a and armeabi-v7a into
+`android/app/src/main/jniLibs/`. The first build takes a few minutes. The Rust code is
+always built in release mode, so timings are meaningful even with `flutter run`.
+
+To build an APK and install it:
+
+```bash
+flutter build apk --release --split-per-abi
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+Common errors (NDK not found, `cargo` not found, `libscrabble_core.so` missing) are covered
+in [`mobile/app/README.md`](mobile/app/README.md#problèmes-fréquents).
+
+## Tests
+
+Python (Python 3.10+):
+
+```bash
+uv venv
+uv pip install -e ".[mobile]"       # torch, onnx and onnxruntime for the export tests
+uv run pytest -q tests/move tests/mobile
+uv run pytest -q tests/ocr          # legacy OCR tests (Tesseract or CNN)
+```
+
+Rust:
+
+```bash
+cd mobile/rust/scrabble_core
+cargo test --release                    # parity with mobile/fixtures, dictionary search, C ABI
+cargo run --release --example bench     # timings on the 34 reference positions
+
+cd ../scrabble_ocr
+# ONNX Runtime is loaded at run time; without this variable the ONNX checks are skipped
+export ORT_DYLIB_PATH=$(python -c "import onnxruntime,os;print(os.path.dirname(onnxruntime.__file__))")/capi/libonnxruntime.so.<version>
+cargo test --release
+```
+
+Flutter, using the real Rust engine on the desktop:
+
+```bash
+(cd mobile/rust/scrabble_core && cargo build --release)
+cd mobile/app
+flutter analyze
+SCRABBLE_CORE_LIB=$PWD/../rust/scrabble_core/target/release/libscrabble_core.so flutter test
+```
+
+## Python tooling
+
+### Retrain the tile CNN
+
+The network (`SmallCNN` in `src/scrabble/cnn_ocr.py`, 32×32 grayscale input) classifies
+each square as empty (`.`), a letter (`A`-`Z`) or a blank (`?`). It is trained on the
+labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos in
+`pictures/`.
+
+1. **Collect phone photos (optional).** In the app, turn on debug mode on the reading
+   screen, fix any misread squares, tap "Garder pour l'entraînement", then "Exporter" to
+   share the zip. On the PC, unzip it next to `pictures/`.
+2. **Cut the photo cells.** This warps each photo, turns it upright and writes 225 cells
+   per photo with a manifest:
+   ```bash
+   python -m scrabble.photo_dataset                         # photos listed in pictures/labels.json
+   python -m scrabble.photo_dataset --samples path/to/export # plus the app's debug samples
+   ```
+3. **Train** on both sets in a single manifest:
+   ```bash
+   python - <<'EOF'
+   import json
+   from pathlib import Path
+   with open("webdata/train_manifest.jsonl", "w") as f:
+       for line in open("webdata/cnn_manifest_flat.jsonl"):
+           r = json.loads(line); r["path"] = "cnn_images_flat/" + Path(r["path"]).name; f.write(json.dumps(r) + "\n")
+       for line in open("webdata/cnn_images_photos/manifest.jsonl"):
+           r = json.loads(line); r["path"] = "cnn_images_photos/" + r["path"]; f.write(json.dumps(r) + "\n")
+   EOF
+   python -m scrabble.cnn_ocr train --manifest webdata/train_manifest.jsonl \
+       --out models/cnn_checkpoint --epochs 30 --aug-multiplier 3 --aug-degrade 0.5 --seed 7
+   ```
+   `--aug-degrade` adds phone-camera damage (blur, noise, low contrast, moiré) to the
+   training cells, which helps a lot on real phone photos.
+4. **Export to ONNX and update the app:**
+   ```bash
+   python -m scrabble.export_onnx --verify-manifest webdata/cnn_manifest_flat.jsonl
+   cp mobile/assets/models/cnn_ocr.onnx mobile/assets/models/cnn_ocr.json mobile/app/assets/
+   ```
+   `--verify-manifest` checks that ONNX Runtime and PyTorch give the same predictions.
+
+The labelling and training UI of the web app (`/label`) still works for crops that come
+from web app sessions.
+
+### Regenerate the other mobile assets
+
+```bash
+python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
+python -m scrabble.dawg check mobile/assets/dict/fr_ods8.dawg dictionaries/fr_ods8.txt
+python -m scrabble.export_fixtures      # mobile/fixtures/*.json for the Rust tests
+cp mobile/assets/dict/*.dawg mobile/fixtures/best_moves.json mobile/app/assets/
+```
+
+The DAWG is a minimal word automaton stored as a flat array of little-endian `u32`. The
+format is documented in `src/scrabble/dawg.py`.
+
+## Board format
+
+Boards everywhere (CLI, fixtures, the app's text input) use 15 lines of 15 characters:
+`.` for an empty square, `A`-`Z` for a tile, `a`-`z` for a blank tile. Racks use `?` for a
+blank. Scoring supports French (`FR`) and English (`EN`) letter values.
+
+## Desktop web app and CLI (legacy)
+
+These are the first version of the project: a Flask web app and a CLI built on the
+Python engine (`src/scrabble/move_generator.py`) and the OpenCV/Tesseract/CNN OCR
+(`src/scrabble/ocr.py`). The `V01-Desktop` tag marks the repository as it was before the
+mobile port. The Python engine is still the reference for the Rust tests. It is much
+slower (about 3.5 s per move with ODS8), and it misses parallel plays, hooks and the
+7-tile bonus.
+
+Demo of the original OCR and best move:
 
 [![Demo of OCR and Best Move](https://img.youtube.com/vi/uEeuumiCYeQ/hqdefault.jpg)](https://youtu.be/uEeuumiCYeQ)
 
+Install and run the web app:
 
-## Pipeline:
-
-- Input: a Scrabble board photo or a board string.
-- OCR: OpenCV grid extraction + OCR using a custom CNN - trained with tiles.
-- Board: build a 15×15 internal representation with premium squares.
-- Move: generate candidate plays using a dictionary, validate cross-words, and score all words formed.
-
-
-## Language Support
-
-- Scoring supports English (`EN`) and French (`FR`). Provide a matching dictionary and pass `--lang`.
-- Board format: 15 lines × 15 chars; `.` empty, `A-Z` = letter, `a-z` = blank tile.
-
-
-## Requirements
-- Python 3.10+
-
-Optional, for OCR using tesseract-ocr
-- System Tesseract (for  OCR using tesseract-ocr):
-  - Ubuntu/Debian: `sudo apt-get update && sudo apt-get install -y tesseract-ocr`
-
-## Installation
-
-Create Virtual Env
 ```bash
 uv venv
+uv pip install -e .                 # add ".[cnn]" for the CNN OCR, ".[easyocr]" for EasyOCR
+uv run python -m scrabble.webapp    # http://127.0.0.1:8765
 ```
 
-Install
-```bash
-uv pip install -e .
-```
+Routes: `/play` (best move, load a board from a picture), `/build` (corner, warp and debug
+tool) and `/label` (labelling and CNN training). Sessions and files are stored under
+`webdata/`. Tesseract OCR needs the system package (`sudo apt-get install tesseract-ocr`).
 
-Optional EasyOCR:
-```bash
-uv pip install "scrabble-ai[easyocr]"
-```
+CLI examples:
 
-Optional CNN OCR (PyTorch CPU by default):
-```bash
-uv pip install "scrabble-ai[cnn]"
-```
-
-## Using the Web Application
-Run:
-```bash
-uv run python -m scrabble.webapp
-```
-
-Then open [webapp](http://127.0.0.1:8765)
-
-Routes:
-- `/play`: best-move UI (default landing page).
-- `/build`: corner/warp/debug tool.
-- `/label`: labeling + training UI for the CNN tile OCR.
-
-Notes:
-- Sessions/files are stored under `webdata/`.
-
-### Load From Picture (Play)
-On `/play`:
-- Select an image.
-- Adjust the four corners.
-- Extract the board and load it into the play UI.
-
-## CNN OCR (optional)
-Label cell crops and train a lightweight classifier.
-
-### Label + Train (Web UI)
-Open http://127.0.0.1:8765/label.
-
-Labeling:
-- Pick a session (must have `extract_debug` with `cell_XX_YY.png`).
-- Click labels (`.`, `?`, `A-Z`).
-- Crops are copied into `webdata/label_store/images/<session>/`.
-- Labels are appended to the single manifest: `webdata/label_store/label_manifest.jsonl`.
-
-Training:
-- Use the Train section and set `valFraction` (the trainer creates an internal validation split).
-- Training progress (loss/accuracy) and logs are shown live.
-
-Reload model:
-- Click “Reload model” to reload `models/cnn_checkpoint/cnn_ocr.pt` into the running server (no restart needed).
-
-Manifest cleanup:
-- “Regenerate manifest” migrates older formats and archives stale manifests into `webdata/label_store/_archive_<timestamp>/`.
-
-
-## Using the Command Line Interface
-Dictionary file: plain text, one UPPERCASE word per line. See `dictionaries/en_small.txt` for format.
-
-
-### Best move
-1) Find best move on an empty board:
 ```bash
 uv run scrabble --rack READING --dict dictionaries/en_small.txt
-```
-
-2) Find best move on a board string (15 lines × 15 chars; `.` empty, `A-Z` tile, `a-z` blank tile):
-```bash
-uv run scrabble --rack TEAR --dict dictionaries/en_small.txt --board-string """
-...............
-...............
-...............
-...............
-...............
-...............
-.......CAT.....
-.........H.....
-.........E.....
-...............
-...............
-...............
-...............
-...............
-...............
-"""
-```
-
-3) OCR from an image (assumes a roughly top-down board):
-```bash
-uv run scrabble --image path/to/board.jpg --rack READING --dict dictionaries/en_small.txt --ocr-engine tesseract --lang EN
-```
-
-4) French scoring and dictionary:
-```bash
 uv run scrabble --rack TAQUIN --dict dictionaries/fr_small.txt --lang FR
-```
-
-### Training a CNN
-Train from the single label-store manifest:
-```bash
-python -m scrabble.cnn_ocr train \
-  --manifest webdata/label_store/label_manifest.jsonl \
-  --out models/cnn_checkpoint \
-  --epochs 20 --batch-size 64 --val-fraction 0.2
-```
-
-Validate a checkpoint:
-```bash
-python -m scrabble.cnn_ocr validate \
-  --manifest webdata/label_store/label_manifest.jsonl \
-  --checkpoint models/cnn_checkpoint/cnn_ocr.pt \
-  --batch-size 64
-```
-
-Optional sanity check over a directory of crops:
-```bash
-python -m scrabble.cnn_ocr infer \
-  --checkpoint models/cnn_checkpoint/cnn_ocr.pt \
-  --dir webdata/<session>/extract_debug \
-  --min-conf 0.5
-```
-
-If you know a full board string for a session, you can also build a manifest directly from a session’s `extract_debug/` crops:
-```bash
-python -m scrabble.cnn_ocr build-manifest \
-  --board-string path/to/board.txt \
-  --session-dir webdata/<session>/extract_debug \
-  --out data/cnn_manifest.jsonl
-```
-
-Use the CNN in the CLI instead of Tesseract:
-```bash
+uv run scrabble --rack TEAR --dict dictionaries/en_small.txt --board-string "$(cat board.txt)"
 uv run scrabble --image path/to/board.jpg --rack READING --dict dictionaries/en_small.txt \
   --ocr-engine cnn --ocr-cnn-checkpoint models/cnn_checkpoint/cnn_ocr.pt --ocr-cnn-min-conf 0.5
 ```
 
-
-## Execute Tests
-
-All tests
-
-```bash
-uv run pytest -q
-```
-
-OCR tests only
-```bash
-uv run pytest ./tests/ocr -q
-```
-
-Best move test only
-
-OCR tests
-```bash
-uv run pytest ./tests/move -q
-```
-
+`python -m scrabble.cnn_ocr` also provides `validate`, `infer` and `build-manifest`
+subcommands (see `--help`).
 
 ## Roadmap
-- Board detection & perspective correction.
-- Move generation optimizations (anchors, cross-checks, trie/DAWG).
-- MCTS and RL pluggable strategies.
 
-## Examples (Regression Cases)
-
-### Adjacent word validation
-When using the ODS8 dictionary, with initial board:
-
-```
-...............
-...............
-...............
-...............
-...............
-...D...........
-...A...........
-...GRILL.......
-...U...........
-...o...........
-...N...........
-...S...........
-...............
-...............
-...............
-```
-
-and rack: `DIR?AKN`
-
-The engine must reject placements that create invalid adjacent cross-words (e.g. `DN`, `NR`, …).
-
-### Cross-word scoring
-Board:
-
-```
-.......MODELENT
-.......A.....O.
-.......L.....D.
-..TAVELLE....A.
-....I..E.....L.
-....N........E.
-....M..........
-.AUREOLA.......
-....S..........
-...............
-...............
-...............
-...............
-...............
-...............
-```
-
-Rack: `EIRRLSB`
-
-Example expected best move: `RIBLERAS` at `(1,1)`; the computed score must include both the main word and any adjacent cross-words formed (e.g. `OS`).
-
-### Main word extension validation
-With ODS8, board:
-
-```
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-.......FANEZ...
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-```
-
-and rack: `A?MELNR`
-
-The engine must validate the fully-extended main word (e.g. reject a play that would extend into `FANEZAMU` if it’s not in the dictionary).
+- Wire the Rust libraries into the iOS project.
+- Read the rack from a photo in the app (the Rust OCR and its Dart binding exist, there is no screen yet).
+- Strategy beyond the highest score (rack leave, endgame).
