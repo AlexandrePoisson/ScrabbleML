@@ -120,6 +120,21 @@
     244.2,
     1536.9
    ]
+  },
+  {
+   "file": "A40_20261129_175220.jpeg",
+   "game": "game_a",
+   "device": "Galaxy A40 (debug export; photo of the iPhone photo shown on a screen)",
+   "corners": [
+    177.61,
+    416.75,
+    916.4,
+    494.49,
+    926.68,
+    1232.62,
+    120.9,
+    1235.49
+   ]
   }
  ]
 }

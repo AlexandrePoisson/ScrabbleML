@@ -9,7 +9,7 @@ cnn_ocr.py can train on.
     python -m scrabble.photo_dataset --out webdata/cnn_images_photos
 
 Samples saved by the app's debug mode (exported zip, unzipped) are added
-with --samples DIR: every DIR/*/label.json with its photo.jpg.
+with --samples DIR: every DIR/*/label.json with its photo (photo.png).
 """
 
 from __future__ import annotations

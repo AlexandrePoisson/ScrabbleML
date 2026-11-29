@@ -212,6 +212,45 @@ def export_label_splits(
     }
 
 
+class Degrade:
+    """Phone-camera damage on a prepared cell (after CLAHE): blur, lower
+    contrast, sensor noise and a periodic texture (moire, e.g. a photo of a
+    screen, or a fine board pattern), each applied at random. Mid-range
+    phones such as the Galaxy A40 give much softer, noisier cells than the
+    iPhone photos the model was first trained on."""
+
+    def __init__(self, p: float = 0.8) -> None:
+        self.p = p
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() > self.p:
+            return img
+        a = np.asarray(img, dtype=np.float32)
+        h, w = a.shape
+        if random.random() < 0.6:
+            sigma = random.uniform(0.4, 1.4)
+            a = cv2.GaussianBlur(a, (0, 0), sigma)
+        if random.random() < 0.3:
+            # Reduce then enlarge: lost detail like a far, small board.
+            f = random.uniform(0.45, 0.8)
+            small = cv2.resize(a, (max(4, int(w * f)), max(4, int(h * f))), interpolation=cv2.INTER_AREA)
+            a = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+        if random.random() < 0.5:
+            c = random.uniform(0.45, 1.0)
+            m = a.mean()
+            a = m + (a - m) * c
+        if random.random() < 0.4:
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            ang = random.uniform(0, np.pi)
+            period = random.uniform(1.8, 5.0) * w / 32
+            phase = random.uniform(0, 2 * np.pi)
+            wave = np.sin((xx * np.cos(ang) + yy * np.sin(ang)) * 2 * np.pi / period + phase)
+            a = a + wave * random.uniform(4, 22)
+        if random.random() < 0.6:
+            a = a + np.random.normal(0, random.uniform(2, 14), a.shape).astype(np.float32)
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 class CellDataset(Dataset):
     def __init__(
         self,
@@ -222,6 +261,7 @@ class CellDataset(Dataset):
         aug_translate: Tuple[float, float] = (0.05, 0.05),
         aug_scale: Tuple[float, float] = (0.9, 1.1),
         aug_multiplier: int = 1,
+        aug_degrade: float = 0.0,
     ) -> None:
         _require_torch()
         self.samples = list(samples) * aug_multiplier  # Repeat samples for augmentation
@@ -229,6 +269,7 @@ class CellDataset(Dataset):
         aug: List[Any] = []
         if augment:
             aug = [
+                *([Degrade(aug_degrade)] if aug_degrade > 0 else []),
                 transforms.RandomRotation(aug_rotation),
                 transforms.RandomAffine(degrees=0, translate=aug_translate, scale=aug_scale),
             ]
@@ -331,6 +372,7 @@ def train_from_manifest(
     aug_translate: Tuple[float, float] = (0.05, 0.05),
     aug_scale: Tuple[float, float] = (0.9, 1.1),
     aug_multiplier: int = 1,
+    aug_degrade: float = 0.0,
 ) -> Dict[str, Any]:
     _require_torch()
     random.seed(seed)
@@ -349,6 +391,7 @@ def train_from_manifest(
         aug_translate=aug_translate,
         aug_scale=aug_scale,
         aug_multiplier=aug_multiplier,
+        aug_degrade=aug_degrade,
     )
     val_ds = CellDataset(val_samples, image_size=image_size, augment=False)
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=num_workers)
@@ -508,6 +551,7 @@ def _cmd_train(args: argparse.Namespace) -> None:
         aug_translate=(args.aug_translate_x, args.aug_translate_y),
         aug_scale=(args.aug_scale_min, args.aug_scale_max),
         aug_multiplier=args.aug_multiplier,
+        aug_degrade=args.aug_degrade,
     )
     print(json.dumps(res, indent=2))
 
@@ -576,6 +620,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p_train.add_argument("--aug-scale-min", type=float, default=0.9, help="Min scale factor for augmentation (default: 0.9)")
     p_train.add_argument("--aug-scale-max", type=float, default=1.1, help="Max scale factor for augmentation (default: 1.1)")
     p_train.add_argument("--aug-multiplier", type=int, default=1, help="Number of augmented copies per sample (default: 1)")
+    p_train.add_argument("--aug-degrade", type=float, default=0.0, help="Probability of phone-camera damage (blur, noise, moire, low contrast) per sample (default: 0, off)")
     p_train.set_defaults(func=_cmd_train)
 
     p_val = sub.add_parser("validate", help="Validate a checkpoint against a manifest")

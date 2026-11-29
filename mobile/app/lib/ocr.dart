@@ -65,6 +65,8 @@ typedef _DetectYuvD = Pointer<Utf8> Function(
   int,
   Pointer<Double>,
 );
+typedef _SetDictC = Bool Function(Pointer<Void>, Pointer<Uint8>, IntPtr);
+typedef _SetDictD = bool Function(Pointer<Void>, Pointer<Uint8>, int);
 typedef _StrFreeC = Void Function(Pointer<Utf8>);
 typedef _StrFreeD = void Function(Pointer<Utf8>);
 
@@ -97,10 +99,23 @@ class OcrException implements Exception {
 
 /// What the OCR read on the board.
 class BoardReading {
-  BoardReading(this.rows, this.probs, this.micros, this.turns);
+  BoardReading(this.rows, this.probs, this.micros, this.turns, this.read, this.alts, this.fixed, this.doubtful);
 
-  /// 15 strings of 15 chars: '.' empty, 'A'-'Z', '?' blank tile.
+  /// 15 strings of 15 chars: '.' empty, 'A'-'Z', '?' blank tile, after
+  /// the dictionary correction.
   final List<String> rows;
+
+  /// What the network read, before the dictionary correction.
+  final List<String> read;
+
+  /// The network's 3 best labels per square (225 strings), best first.
+  final List<String> alts;
+
+  /// Squares changed by the dictionary correction (row-major indices).
+  final Set<int> fixed;
+
+  /// Squares of words still not in the dictionary.
+  final Set<int> doubtful;
 
   /// 225 probabilities, row-major.
   final List<double> probs;
@@ -134,14 +149,23 @@ class RgbaPhoto {
 
 /// The model files shipped as assets (mobile/assets/models).
 class OcrModel {
-  OcrModel(this.onnx, this.json);
+  OcrModel(this.onnx, this.json, [this.dictionary]);
   final Uint8List onnx;
   final String json;
 
-  static Future<OcrModel> load() async {
+  /// A `.dawg` dictionary: the reading is corrected so that its words are
+  /// in it. null: no correction.
+  final Uint8List? dictionary;
+
+  static Future<OcrModel> load({String? dictionary = 'assets/fr_ods8.dawg'}) async {
     final onnx = await rootBundle.load('assets/cnn_ocr.onnx');
     final json = await rootBundle.loadString('assets/cnn_ocr.json');
-    return OcrModel(onnx.buffer.asUint8List(onnx.offsetInBytes, onnx.lengthInBytes), json);
+    Uint8List? dawg;
+    if (dictionary != null) {
+      final d = await rootBundle.load(dictionary);
+      dawg = d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
+    }
+    return OcrModel(onnx.buffer.asUint8List(onnx.offsetInBytes, onnx.lengthInBytes), json, dawg);
   }
 }
 
@@ -152,6 +176,7 @@ enum OcrTarget { board, rack }
 /// tiles. Runs in a background isolate.
 Future<Object> readPhoto(OcrModel model, RgbaPhoto photo, List<(double, double)> corners, OcrTarget target) {
   final onnx = TransferableTypedData.fromList([model.onnx]);
+  final dict = model.dictionary == null ? null : TransferableTypedData.fromList([model.dictionary!]);
   final pixels = TransferableTypedData.fromList([photo.rgba]);
   final json = model.json;
   final (w, h) = (photo.width, photo.height);
@@ -162,6 +187,7 @@ Future<Object> readPhoto(OcrModel model, RgbaPhoto photo, List<(double, double)>
     final out = _readSync(
       onnx.materialize().asUint8List(),
       json,
+      dict?.materialize().asUint8List(),
       pixels.materialize().asUint8List(),
       w,
       h,
@@ -172,18 +198,34 @@ Future<Object> readPhoto(OcrModel model, RgbaPhoto photo, List<(double, double)>
     if (j['ok'] != true) throw OcrException(j['error'] as String? ?? 'erreur OCR');
     final probs = [for (final p in j['probs'] as List) (p as num).toDouble()];
     if (target == OcrTarget.board) {
+      final rows = [for (final r in j['rows'] as List) r as String];
+      List<String>? strings(String key) => (j[key] as List?)?.map((e) => e as String).toList();
+      Set<int> ints(String key) => {for (final v in (j[key] as List?) ?? const []) v as int};
       return BoardReading(
-        [for (final r in j['rows'] as List) r as String],
+        rows,
         probs,
         j['micros'] as int,
         j['turns'] as int? ?? 0,
+        strings('read') ?? rows,
+        strings('alts') ?? [for (var i = 0; i < 225; i++) rows[i ~/ 15][i % 15]],
+        ints('fixed'),
+        ints('doubtful'),
       );
     }
     return RackReading(j['letters'] as String, probs, j['micros'] as int);
   });
 }
 
-String _readSync(Uint8List onnx, String json, Uint8List rgba, int w, int h, List<double> corners, OcrTarget target) {
+String _readSync(
+  Uint8List onnx,
+  String json,
+  Uint8List? dictionary,
+  Uint8List rgba,
+  int w,
+  int h,
+  List<double> corners,
+  OcrTarget target,
+) {
   final lib = openScrabbleOcr();
   final create = lib.lookupFunction<_NewC, _NewD>('scrabble_ocr_new');
   final free = lib.lookupFunction<_FreeC, _FreeD>('scrabble_ocr_free');
@@ -202,6 +244,16 @@ String _readSync(Uint8List onnx, String json, Uint8List rgba, int w, int h, List
     model.asTypedList(onnx.length).setAll(0, onnx);
     ocr = create(model, onnx.length, info, nullptr);
     if (ocr == nullptr) throw OcrException('impossible de charger le modèle OCR (ONNX Runtime absent ?)');
+    if (dictionary != null && target == OcrTarget.board) {
+      final setDict = lib.lookupFunction<_SetDictC, _SetDictD>('scrabble_ocr_set_dictionary');
+      final d = malloc<Uint8>(dictionary.length);
+      try {
+        d.asTypedList(dictionary.length).setAll(0, dictionary);
+        setDict(ocr, d, dictionary.length);
+      } finally {
+        malloc.free(d);
+      }
+    }
     pix.asTypedList(rgba.length).setAll(0, rgba);
     cs.asTypedList(8).setAll(0, corners);
     // max_side 0: full resolution, as the web app (the CNN was trained so).

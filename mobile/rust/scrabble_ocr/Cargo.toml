@@ -17,6 +17,7 @@ default = ["onnx"]
 onnx = ["dep:ort"]
 
 [dependencies]
+scrabble_core = { path = "../scrabble_core" }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"], optional = true }
 

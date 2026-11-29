@@ -121,6 +121,36 @@ pub fn board_inputs(board: &Img, inner_margin: f64, size: usize) -> Vec<Img> {
         .collect()
 }
 
+/// Share of the pixels of an RGB cell crop that look like a tile: light
+/// (HSV value > 140) and nearly grey (saturation < 100), as in
+/// `photo_dataset.occupied`. The board's squares are coloured, the tiles
+/// beige: on the 7 photos of `pictures/` tiles score 0.60 or more, empty
+/// squares (premium ones included) 0.27 or less.
+pub fn tile_fraction(cell: &Img) -> f32 {
+    let n = cell.width * cell.height;
+    if n == 0 || cell.channels < 3 {
+        return 0.0;
+    }
+    let light = cell
+        .data
+        .chunks_exact(cell.channels)
+        .filter(|p| {
+            let max = p[0].max(p[1]).max(p[2]) as u32;
+            let min = p[0].min(p[1]).min(p[2]) as u32;
+            max > 140 && (max - min) * 255 < 100 * max
+        })
+        .count();
+    light as f32 / n as f32
+}
+
+/// [`tile_fraction`] of the 225 cells of a warped board.
+pub fn board_tile_fractions(board: &Img, inner_margin: f64) -> Vec<f32> {
+    slice_grid(board, inner_margin)
+        .iter()
+        .map(tile_fraction)
+        .collect()
+}
+
 // ---------------------------------------------------------------------------
 // Rack
 // ---------------------------------------------------------------------------

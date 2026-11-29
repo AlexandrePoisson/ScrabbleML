@@ -30,6 +30,9 @@ class _ScanPageState extends State<ScanPage> {
   BoardReading? _reading;
   List<String>? _rows; // the reading, possibly turned by the user
   List<double>? _probs;
+  List<String> _alts = const []; // the network's 3 best labels per square
+  Set<int> _fixed = const {}; // squares changed by the dictionary
+  Set<int> _doubtful = const {}; // squares of words not in the dictionary
 
   @override
   void dispose() {
@@ -138,8 +141,14 @@ class _ScanPageState extends State<ScanPage> {
         _rows = r.rows;
         _userTurns = 0;
         _probs = r.probs;
+        _alts = r.alts;
+        _fixed = r.fixed;
+        _doubtful = r.doubtful;
         final turned = r.turns == 0 ? '' : ' Plateau remis à l\'endroit (${r.turns} quart(s) de tour).';
-        _status = 'Lu en ${(r.micros / 1000).round()} ms.$turned $unsure case(s) incertaine(s) en orange.';
+        final fixed = r.fixed.isEmpty ? '' : ' ${r.fixed.length} lettre(s) corrigée(s) par le dictionnaire (en bleu).';
+        final doubtful = r.doubtful.isEmpty ? '' : ' Mots hors dictionnaire en rouge.';
+        _status =
+            'Lu en ${(r.micros / 1000).round()} ms.$turned$fixed$doubtful $unsure case(s) incertaine(s) en orange.';
       });
     } catch (e) {
       setState(() => _status = 'Erreur : $e');
@@ -153,17 +162,35 @@ class _ScanPageState extends State<ScanPage> {
     final rows = _rows;
     if (rows == null) return;
     final ctrl = TextEditingController(text: rows[i ~/ 15][i % 15] == '.' ? '' : rows[i ~/ 15][i % 15]);
+    // The network's other guesses for this square, as one-tap choices.
+    final guesses = i < _alts.length ? _alts[i].split('') : const <String>[];
     final v = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Case ${String.fromCharCode(65 + i ~/ 15)}${i % 15 + 1}'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          maxLength: 1,
-          textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(helperText: 'Lettre, ? pour un joker, vide pour une case libre'),
-          onSubmitted: (t) => Navigator.pop(ctx, t),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (guesses.isNotEmpty)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final g in guesses)
+                    ActionChip(
+                      label: Text(g == '.' ? 'vide' : g),
+                      onPressed: () => Navigator.pop(ctx, g == '.' ? '' : g),
+                    ),
+                ],
+              ),
+            TextField(
+              controller: ctrl,
+              autofocus: guesses.isEmpty,
+              maxLength: 1,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(helperText: 'Lettre, ? pour un joker, vide pour une case libre'),
+              onSubmitted: (t) => Navigator.pop(ctx, t),
+            ),
+          ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
@@ -181,6 +208,8 @@ class _ScanPageState extends State<ScanPage> {
       _rows = [...rows]..[r] = row.substring(0, c) + ch + row.substring(c + 1);
       // A square fixed by hand is sure.
       _probs = [..._probs!]..[i] = 1.0;
+      _fixed = {..._fixed}..remove(i);
+      _doubtful = {..._doubtful}..remove(i);
     });
   }
 
@@ -209,7 +238,7 @@ class _ScanPageState extends State<ScanPage> {
         width: photo.width,
         height: photo.height,
         corners: [for (final c in _corners) (c.dx, c.dy)],
-        readRows: _turnRows(reading.rows, _userTurns),
+        readRows: _turnRows(reading.read, _userTurns),
         rows: rows,
         probs: _probs!,
         turns: reading.turns + _userTurns,
@@ -244,6 +273,17 @@ class _ScanPageState extends State<ScanPage> {
         for (var r = 0; r < n; r++)
           for (var c = 0; c < n; c++) probs[(n - 1 - c) * n + r],
       ];
+      // Square (r, c) moves to (c, n-1-r).
+      int moved(int i) => (i % n) * n + (n - 1 - i ~/ n);
+      _fixed = {for (final i in _fixed) moved(i)};
+      _doubtful = {for (final i in _doubtful) moved(i)};
+      if (_alts.length == n * n) {
+        final alts = List.filled(n * n, '');
+        for (var i = 0; i < n * n; i++) {
+          alts[moved(i)] = _alts[i];
+        }
+        _alts = alts;
+      }
       _userTurns = (_userTurns + 1) % 4;
     });
   }
@@ -384,6 +424,10 @@ class _ScanPageState extends State<ScanPage> {
                           margin: const EdgeInsets.all(0.5),
                           color: rows[i ~/ 15][i % 15] == '.'
                               ? scheme.surfaceContainerHighest
+                              : _doubtful.contains(i)
+                              ? Colors.red.shade200
+                              : _fixed.contains(i)
+                              ? Colors.lightBlue.shade100
                               : probs[i] < 0.8
                               ? Colors.orange.shade200
                               : Colors.amber.shade50,

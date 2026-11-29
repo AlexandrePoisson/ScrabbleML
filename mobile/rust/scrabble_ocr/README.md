@@ -58,11 +58,19 @@ x86 core, warp + 225 cells + CNN take about 140 ms for a 1134x2016 photo.
 
 `cnn_ocr.onnx` is exported from `models/cnn_checkpoint/cnn_ocr.pt`
 (`python -m scrabble.export_onnx`). It is trained on the 882 labelled crops
-of `webdata/cnn_images_flat` plus the 1,350 cells of the six iPhone photos
-in `pictures/` (`pictures/labels.json`, cut by
-`python -m scrabble.photo_dataset`). Trained without one of the two games
-in those photos and tested on it, it reads 93 % of the tiles right (the
-first model: 72 %).
+of `webdata/cnn_images_flat` plus the cells of the photos in `pictures/`
+(`pictures/labels.json`, cut by `python -m scrabble.photo_dataset`): six
+iPhone photos and one Galaxy A40 photo from the app's debug mode. Training
+adds phone-camera damage to the cells (`--aug-degrade 0.5 --seed 7`: blur, loss of
+detail, low contrast, noise, moire), 30 epochs, `--aug-multiplier 3`.
+
+What the damage brings (measured with `--aug-degrade 0.7`): trained
+without the A40 photo and tested on it,
+the network reads 218 of its 225 squares right instead of 201 (tiles: 96
+of 102 instead of 78), and the whole chain (colour occupancy, dictionary)
+leaves 3 errors instead of 24. Earlier, trained without one of the two
+iPhone games and tested on it, the second model read 93 % of the tiles
+right (the first one: 72 %).
 
 ## Using it
 
@@ -86,7 +94,34 @@ C ABI for Flutter (`src/ffi.rs`, same conventions as `scrabble_core`):
 `Image.toByteData(format: rawRgba)`), `scrabble_ocr_read_encoded`
 (JPEG/PNG bytes, EXIF orientation applied), `scrabble_ocr_free`,
 `scrabble_ocr_string_free`. Results are JSON:
-`{"ok":true,"micros":…,"rows":[15 strings],"probs":[225 numbers]}`.
+`{"ok":true,"micros":…,"rows":[15 strings],"probs":[225 numbers],…}`
+(full layout in `src/ffi.rs`).
+
+## From the network's guesses to the board
+
+The network reads each square alone; two steps use what it cannot see.
+
+* **Empty or occupied, from the colour** (`OcrOptions::colour_occupancy`,
+  `pipeline::tile_fraction`): tiles are beige, the board's squares are
+  coloured. On the 7 photos of `pictures/` the share of light, grey pixels
+  is 0.60 or more on every tile and 0.27 or less on every empty square, so
+  above 0.45 the square holds a tile (the network picks the letter, "empty"
+  left out) and below 0.33 it is empty. On the Galaxy A40 photo this alone
+  fixes 12 of the 24 squares the network got wrong (tiles taken for empty
+  squares).
+* **Words from the dictionary** (`src/words.rs`, enabled by
+  `BoardOcr::set_dictionary` / `scrabble_ocr_set_dictionary`): every run
+  of 2+ tiles should be a word. Each square keeps its 5 best guesses; the
+  correction picks, among them, the most likely board whose words are in
+  the dictionary (a changed square costs the drop in log-probability, a
+  word left invalid costs 7). Words still invalid are returned
+  (`"doubtful"`) for the app to highlight. On the iPhone photos read with
+  the first model, it removes a quarter of the errors (50 squares fixed,
+  5 broken); on the A40 photo, 12 errors become 4.
+
+`cargo run --release --example correct_board -- MODEL.onnx MODEL.json
+DICT.dawg ../../../pictures` compares readings, corrected or not, to the
+true boards of `pictures/labels.json`.
 
 ## Grid detection
 

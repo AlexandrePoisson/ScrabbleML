@@ -5,19 +5,27 @@
 //! with `scrabble_ocr_string_free`. Results are JSON:
 //!
 //! ```json
-//! {"ok":true,"micros":812000,"rows":["...............", ...],
-//!  "probs":[0.99, ...]}
+//! {"ok":true,"micros":812000,"turns":0,"rows":["...............", ...],
+//!  "probs":[0.99, ...],"alts":["E.F", ...],"read":[...],
+//!  "fixed":[17, ...],"doubtful":[40, 41, ...]}
 //! {"ok":false,"error":"the 4 corners do not describe a board"}
 //! ```
 //!
 //! `rows` are 15 strings of 15 characters: `.` empty, `A`-`Z`, `?` blank.
-//! `probs` are the 225 softmax probabilities, row-major.
+//! `probs` are the 225 softmax probabilities, row-major, `alts` the
+//! network's 3 best labels per cell. With a dictionary
+//! (`scrabble_ocr_set_dictionary`), `rows` are corrected so that the words
+//! are in it: `read` is the network's own reading, `fixed` the cells
+//! changed, `doubtful` the cells of words still not in the dictionary
+//! (row-major indices). Without one, `read` equals `rows` and both lists
+//! are empty.
 
 use std::ffi::{c_char, CStr, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::time::Instant;
 
 use crate::classifier::ModelInfo;
+use crate::words::Correction;
 use crate::{BoardOcr, BoardReading, Img, OcrError, OcrOptions};
 
 fn to_c(s: String) -> *mut c_char {
@@ -45,14 +53,39 @@ fn error_json(msg: &str) -> String {
     format!("{{\"ok\":false,\"error\":{}}}", json_str(msg))
 }
 
-fn reading_json(r: &BoardReading, micros: u128) -> String {
-    let rows: Vec<String> = r.to_board_string().lines().map(json_str).collect();
+fn reading_json(
+    read: &BoardReading,
+    r: &BoardReading,
+    c: Option<&Correction>,
+    micros: u128,
+) -> String {
+    let rows = |r: &BoardReading| -> String {
+        r.to_board_string()
+            .lines()
+            .map(json_str)
+            .collect::<Vec<_>>()
+            .join(",")
+    };
     let probs: Vec<String> = r.cells.iter().map(|c| format!("{:.4}", c.prob)).collect();
+    let alts: Vec<String> = r
+        .cells
+        .iter()
+        .map(|c| json_str(&c.alts[..3].iter().map(|a| a.0).collect::<String>()))
+        .collect();
+    let list = |v: Option<&Vec<usize>>| -> String {
+        v.map_or(String::new(), |v| {
+            v.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
+        })
+    };
     format!(
-        "{{\"ok\":true,\"micros\":{micros},\"turns\":{},\"rows\":[{}],\"probs\":[{}]}}",
+        "{{\"ok\":true,\"micros\":{micros},\"turns\":{},\"rows\":[{}],\"probs\":[{}],\"alts\":[{}],\"read\":[{}],\"fixed\":[{}],\"doubtful\":[{}]}}",
         r.quarter_turns,
-        rows.join(","),
-        probs.join(",")
+        rows(r),
+        probs.join(","),
+        alts.join(","),
+        rows(read),
+        list(c.map(|c| &c.fixed)),
+        list(c.map(|c| &c.doubtful)),
     )
 }
 
@@ -98,6 +131,35 @@ pub unsafe extern "C" fn scrabble_ocr_new(
     match r {
         Ok(Ok(ocr)) => Box::into_raw(Box::new(ocr)),
         _ => std::ptr::null_mut(),
+    }
+}
+
+/// Set the dictionary used to correct board readings: the bytes of a
+/// `.dawg` file (copied), or null / 0 to remove it. Returns false if the
+/// file is not a valid DAWG (the previous dictionary is then kept).
+///
+/// # Safety
+/// `ocr` must come from `scrabble_ocr_new`; `data` must point to `len`
+/// readable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn scrabble_ocr_set_dictionary(
+    ocr: *mut BoardOcr,
+    data: *const u8,
+    len: usize,
+) -> bool {
+    let Some(ocr) = ocr.as_mut() else {
+        return false;
+    };
+    if data.is_null() || len == 0 {
+        ocr.set_dictionary(None);
+        return true;
+    }
+    match scrabble_core::Dawg::from_bytes(std::slice::from_raw_parts(data, len)) {
+        Ok(d) => {
+            ocr.set_dictionary(Some(d));
+            true
+        }
+        Err(_) => false,
     }
 }
 
@@ -155,8 +217,15 @@ unsafe fn run(
         };
         Ok(match target {
             Target::Board => {
-                let reading = ocr.recognize(&img, &corners, &opts)?;
-                reading_json(&reading, t0.elapsed().as_micros())
+                let read = ocr.recognize(&img, &corners, &opts)?;
+                let mut reading = read.clone();
+                let correction = ocr.correct(&mut reading);
+                reading_json(
+                    &read,
+                    &reading,
+                    correction.as_ref(),
+                    t0.elapsed().as_micros(),
+                )
             }
             Target::Rack => {
                 let tiles = ocr.recognize_rack(&img, &corners, &opts)?;

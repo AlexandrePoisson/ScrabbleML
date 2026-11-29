@@ -45,6 +45,19 @@ fn read_board_through_ffi() {
         let json2 = CStr::from_ptr(out).to_str().unwrap().to_owned();
         scrabble_ocr_string_free(out);
         assert!(json2.contains("\"BERLIN?..A.....\""), "{json2}");
+
+        // With the dictionary: the network's reading is kept in "read".
+        let dawg = std::fs::read(root.join("mobile/app/assets/fr_ods8.dawg")).unwrap();
+        assert!(scrabble_ocr_set_dictionary(ocr, dawg.as_ptr(), dawg.len()));
+        assert!(!scrabble_ocr_set_dictionary(ocr, b"nope".as_ptr(), 4));
+        let out =
+            scrabble_ocr_read_encoded(ocr, jpeg.as_ptr(), jpeg.len(), corners.as_ptr(), 0, 0.0);
+        let json3 = CStr::from_ptr(out).to_str().unwrap().to_owned();
+        scrabble_ocr_string_free(out);
+        let v: serde_json::Value = serde_json::from_str(&json3).unwrap();
+        assert_eq!(v["read"][8], "BERLIN?..A.....", "{json3}");
+        assert_eq!(v["alts"].as_array().unwrap().len(), 225);
+        assert!(v["fixed"].is_array() && v["doubtful"].is_array());
         scrabble_ocr_free(ocr);
     }
 }

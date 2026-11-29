@@ -26,6 +26,7 @@ pub mod detect;
 pub mod image;
 pub mod pil;
 pub mod pipeline;
+pub mod words;
 
 #[cfg(feature = "onnx")]
 pub mod classifier;
@@ -54,6 +55,11 @@ pub struct OcrOptions {
     /// was taken from another side of the board: the tiles are read in
     /// the 4 orientations and the most confident one wins.
     pub auto_orient: bool,
+    /// Decide empty / occupied from the colour of the square first (beige
+    /// tile or coloured board), and let the network choose only the letter:
+    /// a clear tile the network read as empty gets its best letter, a clear
+    /// empty square read as a letter is emptied.
+    pub colour_occupancy: bool,
 }
 
 impl Default for OcrOptions {
@@ -63,6 +69,7 @@ impl Default for OcrOptions {
             inner_margin: 0.18,
             min_confidence: 0.0,
             auto_orient: true,
+            colour_occupancy: true,
         }
     }
 }
@@ -74,7 +81,13 @@ pub struct Cell {
     pub label: char,
     /// Softmax probability of `label`.
     pub prob: f32,
+    /// The network's [`ALTS`] best labels with their probabilities, best
+    /// first (`alts[0]` is the network's own choice, before any correction).
+    pub alts: [(char, f32); ALTS],
 }
+
+/// Number of labels kept per cell in [`Cell::alts`].
+pub const ALTS: usize = 5;
 
 /// The 15x15 result, row-major (row A first, column 1 first).
 #[derive(Clone, Debug, PartialEq)]
@@ -181,4 +194,25 @@ pub fn board_inputs(
         std::array::from_fn(|i| [(corners[i][0] * s) as f32, (corners[i][1] * s) as f32]);
     let board = pipeline::warp_board(&img, &c).ok_or(OcrError::BadCorners)?;
     Ok(pipeline::board_inputs(&board, opts.inner_margin, size))
+}
+
+/// [`board_inputs`] plus the colour evidence of a tile on each cell
+/// ([`pipeline::tile_fraction`]).
+pub fn board_inputs_and_tiles(
+    photo: &Img,
+    corners: &[[f64; 2]; 4],
+    opts: &OcrOptions,
+    size: usize,
+) -> Result<(Vec<Img>, Vec<f32>), OcrError> {
+    let (img, s) = match opts.max_side {
+        Some(m) => pipeline::limit_size(photo, m),
+        None => (photo.clone(), 1.0),
+    };
+    let c: [[f32; 2]; 4] =
+        std::array::from_fn(|i| [(corners[i][0] * s) as f32, (corners[i][1] * s) as f32]);
+    let board = pipeline::warp_board(&img, &c).ok_or(OcrError::BadCorners)?;
+    Ok((
+        pipeline::board_inputs(&board, opts.inner_margin, size),
+        pipeline::board_tile_fractions(&board, opts.inner_margin),
+    ))
 }

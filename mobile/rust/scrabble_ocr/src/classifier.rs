@@ -99,6 +99,8 @@ fn environment(runtime: Option<&Path>) -> Result<Environment, OcrError> {
 pub struct BoardOcr {
     session: Session,
     info: ModelInfo,
+    /// Dictionary used by [`BoardOcr::correct`].
+    dictionary: Option<scrabble_core::Dawg>,
     _env: Environment,
 }
 
@@ -128,6 +130,7 @@ impl BoardOcr {
         Ok(BoardOcr {
             session,
             info,
+            dictionary: None,
             _env: env,
         })
     }
@@ -140,6 +143,22 @@ impl BoardOcr {
 
     pub fn info(&self) -> &ModelInfo {
         &self.info
+    }
+
+    /// Set (or clear) the dictionary used to correct readings.
+    pub fn set_dictionary(&mut self, dawg: Option<scrabble_core::Dawg>) {
+        self.dictionary = dawg;
+    }
+
+    pub fn dictionary(&self) -> Option<&scrabble_core::Dawg> {
+        self.dictionary.as_ref()
+    }
+
+    /// Correct `reading` with the dictionary (see [`crate::words`]); None
+    /// without a dictionary.
+    pub fn correct(&self, reading: &mut BoardReading) -> Option<crate::words::Correction> {
+        let dawg = self.dictionary.as_ref()?;
+        Some(crate::words::correct(&mut reading.cells, dawg))
     }
 
     /// Classify `size x size` gray images in one batch; returns
@@ -177,14 +196,19 @@ impl BoardOcr {
         Ok(logits
             .chunks_exact(n)
             .map(|row| {
-                let (best, &max) =
-                    row.iter()
-                        .enumerate()
-                        .fold((0, &row[0]), |b, (i, v)| if *v > *b.1 { (i, v) } else { b });
+                let max = row.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
                 let denom: f32 = row.iter().map(|v| (v - max).exp()).sum();
+                let mut order: Vec<usize> = (0..n).collect();
+                order.sort_by(|&a, &b| row[b].total_cmp(&row[a]));
+                let alt = |k: usize| {
+                    let i = order[k.min(n - 1)];
+                    (self.info.alphabet[i], (row[i] - max).exp() / denom)
+                };
+                let alts: [(char, f32); crate::ALTS] = std::array::from_fn(alt);
                 Cell {
-                    label: self.info.alphabet[best],
-                    prob: 1.0 / denom,
+                    label: alts[0].0,
+                    prob: alts[0].1,
+                    alts,
                 }
             })
             .collect())
@@ -198,11 +222,24 @@ impl BoardOcr {
         corners: &[[f64; 2]; 4],
         opts: &OcrOptions,
     ) -> Result<BoardReading, OcrError> {
-        let inputs = crate::board_inputs(photo, corners, opts, self.info.image_size)?;
+        let (inputs, tiles) =
+            crate::board_inputs_and_tiles(photo, corners, opts, self.info.image_size)?;
         let mut cells = self.classify(&inputs)?;
+        if opts.colour_occupancy {
+            apply_occupancy(&mut cells, &tiles);
+        }
         let mut quarter_turns = 0;
         if opts.auto_orient {
             (cells, quarter_turns) = self.orient(&inputs, cells)?;
+            if opts.colour_occupancy && quarter_turns > 0 {
+                // The tiles were read again upright: same rule, on the
+                // turned grid.
+                let mut t = tiles;
+                for _ in 0..quarter_turns {
+                    t = turn_grid(&t);
+                }
+                apply_occupancy(&mut cells, &t);
+            }
         }
         for c in cells.iter_mut() {
             if c.prob < opts.min_confidence {
@@ -218,16 +255,23 @@ impl BoardOcr {
     /// Read the tiles turned by 0 to 3 quarter turns, keep the turn with
     /// the highest mean log-probability, and turn the grid the same way.
     fn orient(&mut self, inputs: &[Img], cells: Vec<Cell>) -> Result<(Vec<Cell>, u8), OcrError> {
-        const N: usize = crate::pipeline::BOARD_SIZE;
         let tiles: Vec<usize> = (0..cells.len())
             .filter(|&i| cells[i].label != '.')
             .collect();
         if tiles.len() < 3 {
             return Ok((cells, 0));
         }
+        // How well the tiles read as letters: mean log-probability of the
+        // best letter, given that the square holds a tile (the "empty"
+        // class left out, so that tiles the network took for empty squares
+        // weigh the same in every turn).
         let fit = |cs: &[Cell]| {
             cs.iter()
-                .map(|c| (c.prob.max(1e-6) as f64).ln())
+                .map(|c| {
+                    let empty: f32 = c.alts.iter().filter(|a| a.0 == '.').map(|a| a.1).sum();
+                    let letter = c.alts.iter().find(|a| a.0 != '.').map_or(0.0, |a| a.1);
+                    ((letter / (1.0 - empty).max(1e-6)).max(1e-6) as f64).ln()
+                })
                 .sum::<f64>()
                 / cs.len() as f64
         };
@@ -241,6 +285,13 @@ impl BoardOcr {
             turned = turned.iter().map(rotate_cw).collect();
             let read = self.classify(&turned)?;
             let f = fit(&read);
+            if std::env::var_os("OCR_DEBUG").is_some() {
+                eprintln!(
+                    "orient: turn {k} fit {f:.3} (turn 0: {:.3}, {} tiles)",
+                    fit(&tiles.iter().map(|&i| cells[i]).collect::<Vec<_>>()),
+                    tiles.len()
+                );
+            }
             if f > best.0 {
                 best = (f, k, read);
             }
@@ -253,15 +304,8 @@ impl BoardOcr {
         for (&i, c) in tiles.iter().zip(read) {
             upright[i] = c;
         }
-        // Turning the board clockwise moves cell (r, c) to (c, N-1-r).
         for _ in 0..k {
-            let mut next = upright.clone();
-            for r in 0..N {
-                for c in 0..N {
-                    next[c * N + (N - 1 - r)] = upright[r * N + c];
-                }
-            }
-            upright = next;
+            upright = turn_grid(&upright);
         }
         Ok((upright, k))
     }
@@ -280,6 +324,65 @@ impl BoardOcr {
             .into_iter()
             .filter(|c| c.label != '.' && c.prob >= opts.min_confidence)
             .collect())
+    }
+}
+
+/// The 15x15 grid turned a quarter turn clockwise: cell (r, c) moves to
+/// (c, N-1-r).
+fn turn_grid<T: Copy>(grid: &[T]) -> Vec<T> {
+    const N: usize = crate::pipeline::BOARD_SIZE;
+    let mut next = grid.to_vec();
+    for r in 0..N {
+        for c in 0..N {
+            next[c * N + (N - 1 - r)] = grid[r * N + c];
+        }
+    }
+    next
+}
+
+/// Colour share above which a square surely holds a tile, below which it
+/// surely does not (see [`crate::pipeline::tile_fraction`]: tiles 0.60+,
+/// empty squares 0.27 or less on the photos of `pictures/`).
+pub const SURE_TILE: f32 = 0.45;
+pub const SURE_EMPTY: f32 = 0.33;
+
+/// Empty / occupied from the colour, the letter from the network. The
+/// alternatives follow, so that the dictionary correction cannot undo it.
+fn apply_occupancy(cells: &mut [Cell], tiles: &[f32]) {
+    for (cell, &t) in cells.iter_mut().zip(tiles) {
+        if t >= SURE_TILE {
+            // Drop "empty" from the guesses and renormalise the letters.
+            let letters: Vec<(char, f32)> =
+                cell.alts.iter().copied().filter(|a| a.0 != '.').collect();
+            let total: f32 = letters.iter().map(|a| a.1).sum();
+            if letters.is_empty() || total <= 0.0 {
+                continue;
+            }
+            let mut alts = [('.', 0.0); crate::ALTS];
+            for (k, a) in letters.iter().enumerate() {
+                alts[k] = (a.0, a.1 / total);
+            }
+            if cell.label == '.' {
+                // Keep the network's (low) confidence in that letter for
+                // the orange "unsure" mark.
+                let p = letters[0].1;
+                *cell = Cell {
+                    label: alts[0].0,
+                    prob: p,
+                    alts,
+                };
+            } else {
+                cell.alts = alts;
+            }
+        } else if t <= SURE_EMPTY && cell.label != '.' {
+            let mut alts = [('.', 0.0); crate::ALTS];
+            alts[0] = ('.', 1.0);
+            *cell = Cell {
+                label: '.',
+                prob: 1.0,
+                alts,
+            };
+        }
     }
 }
 
