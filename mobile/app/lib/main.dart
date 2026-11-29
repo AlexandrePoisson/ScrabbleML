@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'engine.dart';
+import 'scan_page.dart';
 
 void main() => runApp(const ScrabbleApp());
 
@@ -236,6 +237,21 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Reads the board from a photo (scan_page.dart). Blank tiles read as
+  /// '?' are left empty: their letter has to be typed.
+  Future<void> _scanBoard() async {
+    final rows = await Navigator.push<List<String>>(context, MaterialPageRoute(builder: (_) => const ScanPage()));
+    if (rows == null || !mounted) return;
+    final b = _parseBoard(rows.map((r) => r.replaceAll('?', '.')).join('\n'));
+    final blanks = rows.join().split('').where((c) => c == '?').length;
+    setState(() {
+      _board = b;
+      _result = null;
+      _selected = null;
+      _error = blanks > 0 ? '$blanks joker(s) lu(s) laissé(s) vide(s) : touche la case pour saisir la lettre.' : null;
+    });
+  }
+
   /// Runs the 34 reference positions (mobile/fixtures/best_moves.json).
   Future<void> _benchmark() async {
     setState(() {
@@ -360,6 +376,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('ScrabbleML (test moteur)'),
         actions: [
+          IconButton(tooltip: 'Lire le plateau sur une photo', icon: const Icon(Icons.photo_camera), onPressed: _busy ? null : _scanBoard),
           IconButton(tooltip: 'Plateau en texte', icon: const Icon(Icons.text_fields), onPressed: _busy ? null : _pasteBoard),
           IconButton(
             tooltip: 'Vider le plateau',

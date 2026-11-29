@@ -36,6 +36,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   ffi: ^2.2.0
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +64,8 @@ flutter:
     - assets/fr_small.dawg
     - assets/en_small.dawg
     - assets/best_moves.json
+    - assets/cnn_ocr.onnx
+    - assets/cnn_ocr.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
