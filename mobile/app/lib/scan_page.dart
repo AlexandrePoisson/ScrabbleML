@@ -3,12 +3,14 @@
 // squares with the CNN. Returns the 15 rows ('.' empty, 'A'-'Z') to the
 // caller.
 
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ocr.dart';
+import 'training_store.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -21,6 +23,7 @@ class _ScanPageState extends State<ScanPage> {
   OcrModel? _model;
   ui.Image? _image;
   RgbaPhoto? _photo;
+  Uint8List? _photoBytes; // the file as picked, kept for debug samples
   List<Offset> _corners = [];
   int? _dragged;
   bool _busy = false;
@@ -47,6 +50,7 @@ class _ScanPageState extends State<ScanPage> {
     });
     try {
       final bytes = await file.readAsBytes();
+      _photoBytes = bytes;
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
       final image = frame.image;
@@ -86,7 +90,8 @@ class _ScanPageState extends State<ScanPage> {
           _status = 'Plateau non trouvé : place les 4 coins à la main.';
         } else {
           _corners = [for (final c in d.corners) Offset(c.$1, c.$2)];
-          _status = 'Plateau trouvé en ${(d.micros / 1000).round()} ms (score ${d.score.toStringAsFixed(0)}). '
+          _status =
+              'Plateau trouvé en ${(d.micros / 1000).round()} ms (score ${d.score.toStringAsFixed(0)}). '
               'Ajuste les coins si besoin.';
         }
       });
@@ -106,11 +111,13 @@ class _ScanPageState extends State<ScanPage> {
     });
     try {
       final model = _model ??= await OcrModel.load();
-      final r = await readPhoto(model, photo, [for (final c in _corners) (c.dx, c.dy)], OcrTarget.board) as BoardReading;
+      final r =
+          await readPhoto(model, photo, [for (final c in _corners) (c.dx, c.dy)], OcrTarget.board) as BoardReading;
       final unsure = r.probs.where((p) => p < 0.8).length;
       setState(() {
         _reading = r;
         _rows = r.rows;
+        _userTurns = 0;
         _probs = r.probs;
         final turned = r.turns == 0 ? '' : ' Plateau remis à l\'endroit (${r.turns} quart(s) de tour).';
         _status = 'Lu en ${(r.micros / 1000).round()} ms.$turned $unsure case(s) incertaine(s) en orange.';
@@ -119,6 +126,86 @@ class _ScanPageState extends State<ScanPage> {
       setState(() => _status = 'Erreur : $e');
     } finally {
       setState(() => _busy = false);
+    }
+  }
+
+  /// Fix one square by hand: a letter, '.' (empty) or '?' (blank).
+  Future<void> _editCell(int i) async {
+    final rows = _rows;
+    if (rows == null) return;
+    final ctrl = TextEditingController(text: rows[i ~/ 15][i % 15] == '.' ? '' : rows[i ~/ 15][i % 15]);
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Case ${String.fromCharCode(65 + i ~/ 15)}${i % 15 + 1}'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 1,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(helperText: 'Lettre, ? pour un joker, vide pour une case libre'),
+          onSubmitted: (t) => Navigator.pop(ctx, t),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('OK')),
+        ],
+      ),
+    );
+    if (v == null) return;
+    final t = v.trim().toUpperCase();
+    final ch = t.isEmpty ? '.' : t[0];
+    if (!RegExp(r'^[A-Z?.]$').hasMatch(ch)) return;
+    setState(() {
+      final r = i ~/ 15, c = i % 15;
+      final row = rows[r];
+      _rows = [...rows]..[r] = row.substring(0, c) + ch + row.substring(c + 1);
+      // A square fixed by hand is sure.
+      _probs = [..._probs!]..[i] = 1.0;
+    });
+  }
+
+  /// The reading as the CNN gave it, turned like [_rows] (for the debug
+  /// sample's "read" field): same turns applied to the original rows.
+  int _userTurns = 0;
+
+  List<String> _turnRows(List<String> rows, int turns) {
+    var out = rows;
+    for (var t = 0; t < turns; t++) {
+      out = [
+        for (var r = 0; r < 15; r++) String.fromCharCodes([for (var c = 0; c < 15; c++) out[14 - c].codeUnitAt(r)]),
+      ];
+    }
+    return out;
+  }
+
+  Future<void> _saveSample() async {
+    final reading = _reading, photo = _photo, bytes = _photoBytes, rows = _rows;
+    if (reading == null || photo == null || bytes == null || rows == null) return;
+    try {
+      final name = await TrainingStore.save(
+        photo: bytes,
+        width: photo.width,
+        height: photo.height,
+        corners: [for (final c in _corners) (c.dx, c.dy)],
+        readRows: _turnRows(reading.rows, _userTurns),
+        rows: rows,
+        probs: _probs!,
+        turns: reading.turns + _userTurns,
+      );
+      final n = await TrainingStore.count();
+      setState(() => _status = 'Enregistré ($name). $n photo(s) gardée(s) pour l\'entraînement.');
+    } catch (e) {
+      setState(() => _status = 'Erreur d\'enregistrement : $e');
+    }
+  }
+
+  Future<void> _export() async {
+    try {
+      final n = await TrainingStore.export();
+      if (n == 0) setState(() => _status = 'Aucune photo enregistrée pour l\'instant.');
+    } catch (e) {
+      setState(() => _status = 'Erreur d\'export : $e');
     }
   }
 
@@ -136,6 +223,7 @@ class _ScanPageState extends State<ScanPage> {
         for (var r = 0; r < n; r++)
           for (var c = 0; c < n; c++) probs[(n - 1 - c) * n + r],
       ];
+      _userTurns = (_userTurns + 1) % 4;
     });
   }
 
@@ -146,6 +234,13 @@ class _ScanPageState extends State<ScanPage> {
       appBar: AppBar(
         title: const Text('Lire le plateau'),
         actions: [
+          IconButton(
+            tooltip: TrainingStore.debugMode ? 'Mode debug activé' : 'Mode debug',
+            icon: Icon(Icons.bug_report, color: TrainingStore.debugMode ? Colors.orange : null),
+            onPressed: () => setState(() => TrainingStore.debugMode = !TrainingStore.debugMode),
+          ),
+          if (TrainingStore.debugMode)
+            IconButton(tooltip: 'Exporter les photos gardées', icon: const Icon(Icons.ios_share), onPressed: _export),
           IconButton(
             tooltip: 'Prendre une photo',
             icon: const Icon(Icons.photo_camera),
@@ -180,8 +275,8 @@ class _ScanPageState extends State<ScanPage> {
                 ),
               )
             : _rows != null
-                ? _resultView()
-                : _cornersView(image),
+            ? _resultView()
+            : _cornersView(image),
       ),
     );
   }
@@ -190,42 +285,45 @@ class _ScanPageState extends State<ScanPage> {
     return Column(
       children: [
         Expanded(
-          child: LayoutBuilder(builder: (context, box) {
-            final scale = [box.maxWidth / image.width, box.maxHeight / image.height].reduce((a, b) => a < b ? a : b);
-            final size = Size(image.width * scale, image.height * scale);
-            return Center(
-              child: SizedBox.fromSize(
-                size: size,
-                child: GestureDetector(
-                  onPanStart: (d) {
-                    // The corner closest to the finger, within 48 px.
-                    var best = -1;
-                    var bestDist = 48.0;
-                    for (var i = 0; i < _corners.length; i++) {
-                      final dist = (_corners[i] * scale - d.localPosition).distance;
-                      if (dist < bestDist) {
-                        best = i;
-                        bestDist = dist;
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final scale = [box.maxWidth / image.width, box.maxHeight / image.height].reduce((a, b) => a < b ? a : b);
+              final size = Size(image.width * scale, image.height * scale);
+              return Center(
+                child: SizedBox.fromSize(
+                  size: size,
+                  child: GestureDetector(
+                    onPanStart: (d) {
+                      // The corner closest to the finger, within 48 px.
+                      var best = -1;
+                      var bestDist = 48.0;
+                      for (var i = 0; i < _corners.length; i++) {
+                        final dist = (_corners[i] * scale - d.localPosition).distance;
+                        if (dist < bestDist) {
+                          best = i;
+                          bestDist = dist;
+                        }
                       }
-                    }
-                    setState(() => _dragged = best < 0 ? null : best);
-                  },
-                  onPanUpdate: (d) {
-                    final i = _dragged;
-                    if (i == null) return;
-                    setState(() {
-                      final p = _corners[i] + d.delta / scale;
-                      _corners[i] = Offset(p.dx.clamp(0, image.width.toDouble()), p.dy.clamp(0, image.height.toDouble()));
-                    });
-                  },
-                  onPanEnd: (_) => setState(() => _dragged = null),
-                  child: CustomPaint(
-                    painter: _GridPainter(image, _corners, scale, _dragged),
+                      setState(() => _dragged = best < 0 ? null : best);
+                    },
+                    onPanUpdate: (d) {
+                      final i = _dragged;
+                      if (i == null) return;
+                      setState(() {
+                        final p = _corners[i] + d.delta / scale;
+                        _corners[i] = Offset(
+                          p.dx.clamp(0, image.width.toDouble()),
+                          p.dy.clamp(0, image.height.toDouble()),
+                        );
+                      });
+                    },
+                    onPanEnd: (_) => setState(() => _dragged = null),
+                    child: CustomPaint(painter: _GridPainter(image, _corners, scale, _dragged)),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
         ),
         if (_status != null) Padding(padding: const EdgeInsets.all(8), child: Text(_status!)),
         Padding(
@@ -259,17 +357,20 @@ class _ScanPageState extends State<ScanPage> {
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
                     for (var i = 0; i < 225; i++)
-                      Container(
-                        margin: const EdgeInsets.all(0.5),
-                        color: rows[i ~/ 15][i % 15] == '.'
-                            ? scheme.surfaceContainerHighest
-                            : probs[i] < 0.8
-                                ? Colors.orange.shade200
-                                : Colors.amber.shade50,
-                        alignment: Alignment.center,
-                        child: Text(
-                          rows[i ~/ 15][i % 15] == '.' ? '' : rows[i ~/ 15][i % 15],
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+                      GestureDetector(
+                        onTap: () => _editCell(i),
+                        child: Container(
+                          margin: const EdgeInsets.all(0.5),
+                          color: rows[i ~/ 15][i % 15] == '.'
+                              ? scheme.surfaceContainerHighest
+                              : probs[i] < 0.8
+                              ? Colors.orange.shade200
+                              : Colors.amber.shade50,
+                          alignment: Alignment.center,
+                          child: Text(
+                            rows[i ~/ 15][i % 15] == '.' ? '' : rows[i ~/ 15][i % 15],
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+                          ),
                         ),
                       ),
                   ],
@@ -288,6 +389,12 @@ class _ScanPageState extends State<ScanPage> {
             children: [
               OutlinedButton(onPressed: () => setState(() => _rows = null), child: const Text('Revoir les coins')),
               OutlinedButton.icon(onPressed: _turn, icon: const Icon(Icons.rotate_right), label: const Text('Tourner')),
+              if (TrainingStore.debugMode)
+                OutlinedButton.icon(
+                  onPressed: _saveSample,
+                  icon: const Icon(Icons.save_alt),
+                  label: const Text('Garder pour l\'entraînement'),
+                ),
               FilledButton(
                 onPressed: _reading == null ? null : () => Navigator.pop(context, rows),
                 child: const Text('Utiliser ce plateau'),

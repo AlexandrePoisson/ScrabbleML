@@ -7,6 +7,9 @@ ocr._prep_cell_image and write them as PNG with a JSONL manifest that
 cnn_ocr.py can train on.
 
     python -m scrabble.photo_dataset --out webdata/cnn_images_photos
+
+Samples saved by the app's debug mode (exported zip, unzipped) are added
+with --samples DIR: every DIR/*/label.json with its photo.jpg.
 """
 
 from __future__ import annotations
@@ -61,8 +64,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--labels", default=str(ROOT / "pictures/labels.json"))
     ap.add_argument("--out", default=str(ROOT / "webdata/cnn_images_photos"))
+    ap.add_argument("--samples", action="append", default=[], help="folder of samples exported by the app")
     args = ap.parse_args()
     labels = json.loads(Path(args.labels).read_text())
+    for folder in args.samples:
+        for lab in sorted(Path(folder).glob("*/label.json")):
+            d = json.loads(lab.read_text())
+            game = f"app_{lab.parent.name}"
+            labels["games"][game] = d["board"]
+            labels["photos"].append({"file": str(lab.parent / d["photo"]), "game": game, "corners": d["corners"]})
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     manifest = []
@@ -76,7 +86,7 @@ def main() -> None:
             print("  skipped: corners or labels do not match")
             continue
         cells = ocr._slice_board_grid(w, 15, inner_margin=INNER_MARGIN)
-        stem = Path(photo["file"]).stem
+        stem = Path(photo["file"]).parent.name + "_" + Path(photo["file"]).stem if "/" in photo["file"] else Path(photo["file"]).stem
         for r, row in enumerate(cells):
             for c, cell in enumerate(row):
                 label = grid[r][c]
