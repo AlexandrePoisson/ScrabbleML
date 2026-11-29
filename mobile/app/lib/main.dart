@@ -242,7 +242,13 @@ class _HomePageState extends State<HomePage> {
   Future<void> _scanBoard() async {
     final rows = await Navigator.push<List<String>>(context, MaterialPageRoute(builder: (_) => const ScanPage()));
     if (rows == null || !mounted) return;
-    final b = _parseBoard(rows.map((r) => r.replaceAll('?', '.')).join('\n'));
+    final List<List<String>> b;
+    try {
+      b = _parseBoard(rows.map((r) => r.replaceAll('?', '.')).join('\n'));
+    } on FormatException catch (e) {
+      setState(() => _error = 'Lecture inutilisable : ${e.message}');
+      return;
+    }
     final blanks = rows.join().split('').where((c) => c == '?').length;
     setState(() {
       _board = b;

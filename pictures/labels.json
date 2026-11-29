@@ -1,0 +1,125 @@
+{
+ "notes": "Photos of finished games with their true board (row 0 = the row next to the top edge when the word SCRABBLE printed on the board is at the bottom). corners: grid corners in photo pixels (any order), found by scrabble_ocr's detector and checked by eye. Used by src/scrabble/photo_dataset.py.",
+ "games": {
+  "game_a": [
+   "..FOG....BANQUE",
+   "T.A....J.Y.....",
+   "A.DEUXIEME..LA.",
+   "UNE.R......BO..",
+   "L...NUS.....T.O",
+   "A..CE....V.VEUT",
+   "?.KA...N.I.....",
+   "D..SERMONER....",
+   "ET.S...S.L....C",
+   ".U.I.....L..F.H",
+   "..MER...PI.ZI?I",
+   "....A....R.O..E",
+   "..DIT...WAGONS.",
+   "...LA..P...S...",
+   "....THEIERE...."
+  ],
+  "game_b": [
+   "..FOG....BAQUE.",
+   "T.A....J.Y...L.",
+   "A.DEUXIEME...A.",
+   "UNE.R......BON.",
+   "L...NUS.....T.O",
+   "A..CE....V.VEUT",
+   "?.KA...N.I....E",
+   "D..SERMONER....",
+   "ET.S...S.L....C",
+   ".U.I.....L..F.H",
+   "..MER...PI.ZI?I",
+   "....A....R.O..E",
+   "..DIT...WAGONS.",
+   "...LA..P...S...",
+   "....THEIRE....."
+  ]
+ },
+ "photos": [
+  {
+   "file": "IMG_5161.jpeg",
+   "game": "game_b",
+   "corners": [
+    90.1,
+    334.7,
+    1064.6,
+    315.4,
+    1120.0,
+    1291.3,
+    93.7,
+    1321.2
+   ]
+  },
+  {
+   "file": "IMG_5164.jpeg",
+   "game": "game_b",
+   "corners": [
+    83.3,
+    615.0,
+    1049.3,
+    610.6,
+    1033.5,
+    1595.1,
+    79.0,
+    1558.6
+   ]
+  },
+  {
+   "file": "IMG_5165.jpeg",
+   "game": "game_b",
+   "corners": [
+    118.9,
+    651.4,
+    1033.0,
+    659.6,
+    1027.9,
+    1561.4,
+    120.9,
+    1575.8
+   ]
+  },
+  {
+   "file": "IMG_5178.jpeg",
+   "game": "game_a",
+   "corners": [
+    165.9,
+    572.6,
+    1047.0,
+    558.6,
+    1096.8,
+    1460.1,
+    154.0,
+    1478.1
+   ]
+  },
+  {
+   "file": "IMG_5179.jpeg",
+   "game": "game_a",
+   "corners": [
+    208.3,
+    919.9,
+    938.3,
+    901.1,
+    1061.6,
+    1696.1,
+    150.8,
+    1727.2
+   ]
+  },
+  {
+   "file": "IMG_5181.jpeg",
+   "game": "game_a",
+   "corners": [
+    153.6,
+    608.4,
+    934.2,
+    613.7,
+    999.3,
+    1369.5,
+    244.2,
+    1536.9
+   ]
+  }
+ ]
+}

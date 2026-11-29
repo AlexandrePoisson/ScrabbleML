@@ -29,6 +29,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Only the ABIs the Rust libraries are built for (the ONNX Runtime
+        // AAR also ships x86 and x86_64).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {

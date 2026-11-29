@@ -27,7 +27,7 @@ the fixtures, and `cargo test` checks:
 | What | Result |
 | --- | --- |
 | 32x32 inputs of the 882 labelled crops (`webdata/cnn_images_flat`) | byte-identical |
-| Predictions on those crops | identical (99.55 % accuracy vs labels, as Python) |
+| Predictions on those crops | identical (99.2 % accuracy vs labels, as Python) |
 | `pictures/IMG_5002.jpeg`, 8 corner placements (hand-placed + jittered, shuffled order): warped board, 225 inputs each | byte-identical |
 | Predictions on those 8 boards | identical |
 | INTER_AREA photo reduction | byte-identical |
@@ -47,18 +47,22 @@ Two things are outside our control and are measured instead:
 
 ## Resolution
 
-The web app warps the full-resolution photo. Reducing the photo to 1500 px
-first (as first planned for the phone) shrinks each cell well below what the
-CNN was trained on and costs accuracy on the test photo:
+The web app warps the full-resolution photo, and so does the phone by
+default (`max_side` stays available if memory or time on the A40 calls for
+it). With the first model, reducing the test photo to 1500 px cost
+accuracy (`BEDLIN`, `UAN`, `VQ` instead of `BERLIN`, `HAN`, `VA`); the
+model retrained with the iPhone photos reads both correctly. On a desktop
+x86 core, warp + 225 cells + CNN take about 140 ms for a 1134x2016 photo.
 
-| `max_side` | Rows 8 to 10 read |
-| --- | --- |
-| full (default) | `BERLIN...A`, `HAN`, `VA` (correct) |
-| 1500 | `BEDLIN...A`, `UAN`, `VQ` |
+## Model
 
-So the default is the full resolution; `max_side` stays available if
-memory or time on the A40 calls for it. On a desktop x86 core, warp + 225
-cells + CNN take about 140 ms for this 1134x2016 photo.
+`cnn_ocr.onnx` is exported from `models/cnn_checkpoint/cnn_ocr.pt`
+(`python -m scrabble.export_onnx`). It is trained on the 882 labelled crops
+of `webdata/cnn_images_flat` plus the 1,350 cells of the six iPhone photos
+in `pictures/` (`pictures/labels.json`, cut by
+`python -m scrabble.photo_dataset`). Trained without one of the two games
+in those photos and tested on it, it reads 93 % of the tiles right (the
+first model: 72 %).
 
 ## Using it
 

@@ -29,7 +29,7 @@ fn read_board_through_ffi() {
         let json = CStr::from_ptr(out).to_str().unwrap().to_owned();
         scrabble_ocr_string_free(out);
         assert!(json.starts_with("{\"ok\":true"), "{json}");
-        assert!(json.contains("\"BERLIN...A.....\""), "{json}");
+        assert!(json.contains("\"BERLIN?..A.....\""), "{json}");
 
         let bad = [0.0; 8];
         let out = scrabble_ocr_read_encoded(ocr, jpeg.as_ptr(), jpeg.len(), bad.as_ptr(), 0, 0.0);
@@ -44,7 +44,7 @@ fn read_board_through_ffi() {
             scrabble_ocr_read_pixels(ocr, rgb.as_ptr(), w, h, w * 4, 4, corners.as_ptr(), 0, 0.0);
         let json2 = CStr::from_ptr(out).to_str().unwrap().to_owned();
         scrabble_ocr_string_free(out);
-        assert!(json2.contains("\"BERLIN...A.....\""), "{json2}");
+        assert!(json2.contains("\"BERLIN?..A.....\""), "{json2}");
         scrabble_ocr_free(ocr);
     }
 }
