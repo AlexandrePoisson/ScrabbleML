@@ -97,7 +97,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          # Same as Android Studio's bundled JBR. Android lint (lintVitalAnalyzeRelease)
+          # crashes on JDK 17 (java.util.List.removeLast is a Java 21 API).
+          java-version: "21"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
