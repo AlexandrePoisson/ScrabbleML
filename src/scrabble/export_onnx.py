@@ -16,7 +16,7 @@ Usage::
 
     python -m scrabble.export_onnx \
         --checkpoint models/cnn_checkpoint/cnn_ocr.pt \
-        --out mobile/assets/models/cnn_ocr.onnx \
+        --out mobile/app/assets/cnn_ocr.onnx \
         --verify-manifest webdata/cnn_manifest_flat.jsonl
 """
 
@@ -140,7 +140,7 @@ def verify(checkpoint: str, onnx_path: str, manifest: str, limit: Optional[int] 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Export the tile CNN to ONNX")
     p.add_argument("--checkpoint", default="models/cnn_checkpoint/cnn_ocr.pt")
-    p.add_argument("--out", default="mobile/assets/models/cnn_ocr.onnx")
+    p.add_argument("--out", default="mobile/app/assets/cnn_ocr.onnx")
     p.add_argument("--verify-manifest", default=None, help="labelled crops to compare torch vs onnx")
     p.add_argument("--verify-limit", type=int, default=None)
     args = p.parse_args(argv)

@@ -13,9 +13,9 @@ fn read_board_through_ffi() {
         return;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let model = std::fs::read(root.join("mobile/assets/models/cnn_ocr.onnx")).unwrap();
+    let model = std::fs::read(root.join("mobile/app/assets/cnn_ocr.onnx")).unwrap();
     let info = CString::new(
-        std::fs::read_to_string(root.join("mobile/assets/models/cnn_ocr.json")).unwrap(),
+        std::fs::read_to_string(root.join("mobile/app/assets/cnn_ocr.json")).unwrap(),
     )
     .unwrap();
     let jpeg = std::fs::read(root.join("pictures/IMG_5002.jpeg")).unwrap();

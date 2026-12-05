@@ -28,8 +28,8 @@ so a child index of 0 means "no outgoing edges". Each edge word packs::
 
 Usage::
 
-    python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
-    python -m scrabble.dawg check mobile/assets/dict/fr_ods8.dawg dictionaries/fr_ods8.txt
+    python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/app/assets/fr_ods8.dawg
+    python -m scrabble.dawg check mobile/app/assets/fr_ods8.dawg dictionaries/fr_ods8.txt
 """
 
 from __future__ import annotations

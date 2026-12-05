@@ -59,7 +59,7 @@ def test_bad_files_rejected():
 
 
 def test_committed_small_asset_is_up_to_date():
-    path = os.path.join(ROOT, "mobile", "assets", "dict", "fr_small.dawg")
+    path = os.path.join(ROOT, "mobile", "app", "assets", "fr_small.dawg")
     words = dawg.load_word_file(os.path.join(ROOT, "dictionaries", "fr_small.txt"))
     with open(path, "rb") as f:
         assert f.read() == dawg.encode(words)

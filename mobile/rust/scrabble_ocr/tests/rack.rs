@@ -51,7 +51,7 @@ fn reads_berlin_from_a_rack_strip() {
         eprintln!("ORT_DYLIB_PATH not set: skipping the CNN part");
         return;
     }
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/models");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/assets");
     let mut ocr = BoardOcr::from_files(dir.join("cnn_ocr.onnx"), dir.join("cnn_ocr.json")).unwrap();
     let inputs = pipeline::rack_inputs(&strip, 7, 0.18, 32);
     let letters: String = ocr

@@ -183,7 +183,7 @@ mod onnx {
             eprintln!("ORT_DYLIB_PATH not set: skipping the ONNX Runtime checks");
             return None;
         }
-        let dir = root().join("mobile/assets/models");
+        let dir = root().join("mobile/app/assets");
         Some(
             BoardOcr::from_files(dir.join("cnn_ocr.onnx"), dir.join("cnn_ocr.json"))
                 .expect("load model"),

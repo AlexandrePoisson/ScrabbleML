@@ -191,7 +191,7 @@ mod tests {
     fn ods8() -> Dawg {
         let bytes = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../assets/dict/fr_ods8.dawg"
+            "/../../app/assets/fr_ods8.dawg"
         ))
         .unwrap();
         Dawg::from_bytes(&bytes).unwrap()
