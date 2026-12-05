@@ -34,8 +34,8 @@ Pour que l'interface soit fluide comme dans la version finale : `flutter run --r
 ## Fabriquer un APK à installer
 
 ```bash
-flutter build apk --release --split-per-abi
-adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ## Problèmes fréquents

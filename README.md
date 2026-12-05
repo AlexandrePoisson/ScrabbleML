@@ -88,8 +88,8 @@ always built in release mode, so timings are meaningful even with `flutter run`.
 To build an APK and install it:
 
 ```bash
-flutter build apk --release --split-per-abi
-adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 Common errors (NDK not found, `cargo` not found, `libscrabble_core.so` missing) are covered
@@ -99,7 +99,7 @@ in [`mobile/app/README.md`](mobile/app/README.md#problèmes-fréquents).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs everything below on every push to `main`
 and every pull request: the Python tests, the Rust engine and board-OCR tests (with ONNX
-Runtime), `flutter analyze` + `flutter test`, and a release APK build. The arm64 APK is
+Runtime), `flutter analyze` + `flutter test`, and a release APK build. The APK (arm64 + armv7) is
 kept as a build artifact for 14 days, so it can be installed with `adb install -r`.
 
 Python (Python 3.10+):

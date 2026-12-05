@@ -55,7 +55,7 @@ jobs:
           cargo run --release --example bench
       - name: ONNX Runtime for the OCR tests
         run: |
-          python3 -m pip download --no-deps --only-binary=:all: -d /tmp/ort "onnxruntime==${ONNXRUNTIME_VERSION}"
+          python3 -m pip download --no-deps --only-binary=:all: --python-version 3.12 --platform manylinux_2_28_x86_64 -d /tmp/ort "onnxruntime==${ONNXRUNTIME_VERSION}"
           python3 -m zipfile -e /tmp/ort/onnxruntime-*.whl /tmp/ort/x
           echo "ORT_DYLIB_PATH=$(ls /tmp/ort/x/onnxruntime/capi/libonnxruntime.so.*)" >> "$GITHUB_ENV"
       - name: scrabble_ocr
@@ -119,14 +119,15 @@ jobs:
           cache: true
       - name: Build APK (Gradle builds the Rust libraries with cargo-ndk)
         working-directory: mobile/app
-        run: flutter build apk --release --split-per-abi
+        # No --split-per-abi: it conflicts with the ndk abiFilters in build.gradle.kts.
+        run: flutter build apk --release
       - name: Check the Rust libraries are in the APK
         working-directory: mobile/app/build/app/outputs/flutter-apk
         run: |
-          unzip -l app-arm64-v8a-release.apk | tee /tmp/apk.txt | grep -E "lib/arm64-v8a/lib(scrabble_core|scrabble_ocr|onnxruntime)\.so"
+          unzip -l app-release.apk | tee /tmp/apk.txt | grep -E "lib/arm64-v8a/lib(scrabble_core|scrabble_ocr|onnxruntime)\.so"
           test "$(grep -cE 'lib/arm64-v8a/lib(scrabble_core|scrabble_ocr|onnxruntime)\.so' /tmp/apk.txt)" -eq 3
       - uses: actions/upload-artifact@v4
         with:
-          name: scrabbleml-arm64-v8a-apk
-          path: mobile/app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          name: scrabbleml-release-apk
+          path: mobile/app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
