@@ -233,7 +233,7 @@ mod tests {
     fn round_trip_through_c_abi() {
         let bytes = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../assets/dict/en_small.dawg"
+            "/../../app/assets/en_small.dawg"
         ))
         .unwrap();
         let lang = CString::new("EN").unwrap();

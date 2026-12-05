@@ -147,7 +147,7 @@ class RgbaPhoto {
   final int height;
 }
 
-/// The model files shipped as assets (mobile/assets/models).
+/// The model files shipped as assets (mobile/app/assets).
 class OcrModel {
   OcrModel(this.onnx, this.json, [this.dictionary]);
   final Uint8List onnx;

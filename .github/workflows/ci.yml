@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Same versions as the local setup described in README.md.
+  FLUTTER_VERSION: "3.50.2"
+  NDK_VERSION: "28.2.13676358"
+  # Must match com.microsoft.onnxruntime:onnxruntime-android in android/app/build.gradle.kts.
+  ONNXRUNTIME_VERSION: "1.22.0"
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          uv venv
+          uv pip install -e . pytest
+          # CPU wheels are enough for the ONNX export test and much smaller.
+          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install onnx "onnxruntime==${ONNXRUNTIME_VERSION}"
+      - name: Test
+        run: uv run --no-sync pytest -rs tests/move tests/mobile
+
+  rust:
+    name: Rust tests (engine + board OCR)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mobile/rust/scrabble_core
+            mobile/rust/scrabble_ocr
+      - name: scrabble_core
+        working-directory: mobile/rust/scrabble_core
+        run: |
+          cargo test --release
+          cargo run --release --example bench
+      - name: ONNX Runtime for the OCR tests
+        run: |
+          python3 -m pip download --no-deps --only-binary=:all: -d /tmp/ort "onnxruntime==${ONNXRUNTIME_VERSION}"
+          python3 -m zipfile -e /tmp/ort/onnxruntime-*.whl /tmp/ort/x
+          echo "ORT_DYLIB_PATH=$(ls /tmp/ort/x/onnxruntime/capi/libonnxruntime.so.*)" >> "$GITHUB_ENV"
+      - name: scrabble_ocr
+        working-directory: mobile/rust/scrabble_ocr
+        run: |
+          test -f "$ORT_DYLIB_PATH"
+          cargo test --release
+          cargo build --release --examples
+
+  flutter:
+    name: Flutter analyze + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/rust/scrabble_core
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build the engine for the desktop VM
+        working-directory: mobile/rust/scrabble_core
+        run: cargo build --release
+      - name: Analyze and test
+        working-directory: mobile/app
+        run: |
+          flutter pub get
+          flutter analyze
+          SCRABBLE_CORE_LIB=$GITHUB_WORKSPACE/mobile/rust/scrabble_core/target/release/libscrabble_core.so flutter test
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mobile/rust/scrabble_core
+            mobile/rust/scrabble_ocr
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Install the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build APK (Gradle builds the Rust libraries with cargo-ndk)
+        working-directory: mobile/app
+        run: flutter build apk --release --split-per-abi
+      - name: Check the Rust libraries are in the APK
+        working-directory: mobile/app/build/app/outputs/flutter-apk
+        run: |
+          unzip -l app-arm64-v8a-release.apk | tee /tmp/apk.txt | grep -E "lib/arm64-v8a/lib(scrabble_core|scrabble_ocr|onnxruntime)\.so"
+          test "$(grep -cE 'lib/arm64-v8a/lib(scrabble_core|scrabble_ocr|onnxruntime)\.so' /tmp/apk.txt)" -eq 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scrabbleml-arm64-v8a-apk
+          path: mobile/app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          retention-days: 14

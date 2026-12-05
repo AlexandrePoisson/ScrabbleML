@@ -44,10 +44,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from scrabble import ocr  # noqa: E402
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
-MODEL = ROOT / "mobile/assets/models/cnn_ocr.onnx"
+MODEL = ROOT / "mobile/app/assets/cnn_ocr.onnx"
 MAX_SIDE = 1500
 INNER_MARGIN = 0.18
-ALPHABET = json.loads((ROOT / "mobile/assets/models/cnn_ocr.json").read_text())["alphabet"]
+ALPHABET = json.loads((ROOT / "mobile/app/assets/cnn_ocr.json").read_text())["alphabet"]
 
 
 def fnv1a64(data: bytes) -> str:

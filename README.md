@@ -41,8 +41,8 @@ The UI is in French.
 | `mobile/app/` | Flutter app (Android; the iOS project exists but is not wired to the Rust libraries yet) |
 | `mobile/rust/scrabble_core/` | Move engine: DAWG dictionary, scoring, Appel-Jacobson move generation, dictionary search, C ABI |
 | `mobile/rust/scrabble_ocr/` | Board reading: grid detection, perspective warp, cell preparation (bit-identical to the Python/OpenCV path), CNN via ONNX Runtime, dictionary correction |
-| `mobile/assets/` | Generated assets: `dict/*.dawg`, `models/cnn_ocr.onnx` + `.json` |
-| `mobile/fixtures/` | Reference cases exported from the Python engine for the Rust tests |
+| `mobile/app/assets/` | Generated assets, shipped in the APK and used by the Rust and Python tests: `*.dawg`, `cnn_ocr.onnx` + `.json`, `best_moves.json` |
+| `mobile/fixtures/` | `scoring.json`, reference scores exported from the Python engine for the Rust tests |
 | `src/scrabble/` | Python package: reference engine, OCR, CNN training, asset exports, legacy web app |
 | `dictionaries/` | Word lists (`fr_ods8.txt`, small FR/EN test lists) |
 | `models/cnn_checkpoint/` | Trained tile CNN (PyTorch) |
@@ -96,6 +96,11 @@ Common errors (NDK not found, `cargo` not found, `libscrabble_core.so` missing) 
 in [`mobile/app/README.md`](mobile/app/README.md#problèmes-fréquents).
 
 ## Tests
+
+GitHub Actions (`.github/workflows/ci.yml`) runs everything below on every push to `main`
+and every pull request: the Python tests, the Rust engine and board-OCR tests (with ONNX
+Runtime), `flutter analyze` + `flutter test`, and a release APK build. The arm64 APK is
+kept as a build artifact for 14 days, so it can be installed with `adb install -r`.
 
 Python (Python 3.10+):
 
@@ -165,8 +170,8 @@ labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos i
 4. **Export to ONNX and update the app:**
    ```bash
    python -m scrabble.export_onnx --verify-manifest webdata/cnn_manifest_flat.jsonl
-   cp mobile/assets/models/cnn_ocr.onnx mobile/assets/models/cnn_ocr.json mobile/app/assets/
    ```
+   This writes `cnn_ocr.onnx` and `cnn_ocr.json` straight into `mobile/app/assets/`.
    `--verify-manifest` checks that ONNX Runtime and PyTorch give the same predictions.
 
 The labelling and training UI of the web app (`/label`) still works for crops that come
@@ -175,11 +180,13 @@ from web app sessions.
 ### Regenerate the other mobile assets
 
 ```bash
-python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
-python -m scrabble.dawg check mobile/assets/dict/fr_ods8.dawg dictionaries/fr_ods8.txt
-python -m scrabble.export_fixtures      # mobile/fixtures/*.json for the Rust tests
-cp mobile/assets/dict/*.dawg mobile/fixtures/best_moves.json mobile/app/assets/
+python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/app/assets/fr_ods8.dawg
+python -m scrabble.dawg check mobile/app/assets/fr_ods8.dawg dictionaries/fr_ods8.txt
+python -m scrabble.export_fixtures      # mobile/fixtures/scoring.json + mobile/app/assets/best_moves.json
 ```
+
+Every asset has a single copy, in `mobile/app/assets/`: the app, the Rust tests and the
+Python tests all read it there, so there is nothing to copy after regenerating.
 
 The DAWG is a minimal word automaton stored as a flat array of little-endian `u32`. The
 format is documented in `src/scrabble/dawg.py`.

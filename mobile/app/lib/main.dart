@@ -272,7 +272,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  /// Runs the 34 reference positions (mobile/fixtures/best_moves.json).
+  /// Runs the 34 reference positions (mobile/app/assets/best_moves.json).
   Future<void> _benchmark() async {
     setState(() {
       _busy = true;

@@ -82,7 +82,7 @@ fn reads_the_iphone_photos_upright() {
         return;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let models = root.join("mobile/assets/models");
+    let models = root.join("mobile/app/assets");
     let mut ocr =
         BoardOcr::from_files(models.join("cnn_ocr.onnx"), models.join("cnn_ocr.json")).unwrap();
     let labels: serde_json::Value =

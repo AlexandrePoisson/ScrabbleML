@@ -2,7 +2,7 @@
 
 Cette appli de test permet de saisir un plateau et un chevalet. Elle affiche les 10 meilleurs coups trouvés par le moteur Rust
 (`../rust/scrabble_core`) et le temps de calcul. Le bouton « Mesurer la vitesse » lance les
-34 positions de référence (`../fixtures/best_moves.json`) et affiche le temps moyen et le temps maximum mesurés sur le
+34 positions de référence (`assets/best_moves.json`) et affiche le temps moyen et le temps maximum mesurés sur le
 téléphone. Tout fonctionne hors ligne : le dictionnaire ODS8 (449 Ko) est inclus dans l'appli.
 
 ## Prérequis (une seule fois)
@@ -64,5 +64,5 @@ Sous macOS, la bibliothèque s'appelle `libscrabble_core.dylib`. Sous Windows, e
 
 * `lib/engine.dart` : liaison `dart:ffi` vers l'interface C du moteur (`../rust/scrabble_core/src/ffi.rs`).
 * `lib/main.dart` : interface (plateau, chevalet, résultats, mesure de vitesse).
-* `assets/` : copies de `../assets/dict/*.dawg` et de `../fixtures/best_moves.json`. Il faut les recopier si on les régénère.
+* `assets/` : dictionnaires `*.dawg`, modèle `cnn_ocr.onnx` + `.json` et `best_moves.json`. C'est l'unique exemplaire de ces fichiers : les scripts Python les régénèrent directement ici, et les tests Rust et Python les lisent ici.
 * iOS : le projet est créé, mais la liaison avec la bibliothèque statique Rust n'est pas encore faite (prévu à l'étape 4).

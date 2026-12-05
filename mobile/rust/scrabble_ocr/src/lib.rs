@@ -3,7 +3,7 @@
 //! Port of the CNN path of `src/scrabble/ocr.py` (as driven by the web app):
 //! the user places the 4 corners of the 15x15 grid, the board is warped to a
 //! square, cut into 225 cells, each cell is preprocessed like in Python and
-//! classified by the tile CNN (`mobile/assets/models/cnn_ocr.onnx`) through
+//! classified by the tile CNN (`mobile/app/assets/cnn_ocr.onnx`) through
 //! ONNX Runtime.
 //!
 //! Image processing is pure Rust (no OpenCV): [`cv`] and [`pil`] reproduce

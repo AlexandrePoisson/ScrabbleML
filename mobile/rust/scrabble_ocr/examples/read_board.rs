@@ -30,7 +30,7 @@ fn main() {
         ..OcrOptions::default()
     };
 
-    let models = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/models");
+    let models = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/assets");
     let mut ocr = BoardOcr::from_files(models.join("cnn_ocr.onnx"), models.join("cnn_ocr.json"))
         .expect("model");
     let t0 = std::time::Instant::now();

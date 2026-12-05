@@ -47,17 +47,18 @@ cargo run --release --example bench       # timings on the 34 reference position
 
 ## Assets
 
-Regenerate everything from the repository root (needs `uv pip install -e ".[mobile]"`):
+All generated assets live once, in `app/assets/`, where the app, the Rust
+tests and the Python tests read them. Regenerate everything from the repository root (needs `uv pip install -e ".[mobile]"`):
 
 ```bash
-python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
-python -m scrabble.dawg build dictionaries/fr_small.txt mobile/assets/dict/fr_small.dawg
-python -m scrabble.dawg build dictionaries/en_small.txt mobile/assets/dict/en_small.dawg
+python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/app/assets/fr_ods8.dawg
+python -m scrabble.dawg build dictionaries/fr_small.txt mobile/app/assets/fr_small.dawg
+python -m scrabble.dawg build dictionaries/en_small.txt mobile/app/assets/en_small.dawg
 python -m scrabble.export_onnx --verify-manifest webdata/cnn_manifest_flat.jsonl
 python -m scrabble.export_fixtures
 ```
 
-### `assets/dict/*.dawg`
+### `app/assets/*.dawg`
 
 Minimal DAWG as a flat array of little-endian `u32` (ODS8: 402,325 words in
 449 KB). Readable in Rust with no parsing beyond `u32::from_le_bytes`, e.g.
@@ -72,7 +73,7 @@ from `include_bytes!`. The exact layout is documented in
 
 Same word filter as the Python engine: `A-Z` only, 2 to 15 letters.
 
-### `assets/models/cnn_ocr.onnx` + `cnn_ocr.json`
+### `app/assets/cnn_ocr.onnx` + `cnn_ocr.json`
 
 Input `input` `[batch, 1, 32, 32]` float32, output `logits` `[batch, 28]`.
 `cnn_ocr.json` gives the alphabet (`.` empty, `A`-`Z`, `?` blank) and the
@@ -80,12 +81,12 @@ preprocessing to reproduce: grayscale, bilinear resize to 32×32, `x/255`,
 then `(x - 0.5) / 0.5`. ONNX Runtime matches PyTorch on all 882 labelled
 crops (max logit difference 6e-5).
 
-### `fixtures/`
+### `fixtures/scoring.json` and `app/assets/best_moves.json`
 
-* `scoring.json`: 1,160 placements with the exact Python score, the full main
+* `fixtures/scoring.json`: 1,160 placements with the exact Python score, the full main
   word formed and the validity of main and cross-words. The Rust scorer must
   match every score.
-* `best_moves.json`: 34 positions (README regression cases, unit-test cases,
+* `app/assets/best_moves.json` (shipped in the app for its speed test): 34 positions (README regression cases, unit-test cases,
   self-play mid-game boards on ODS8) with the Python engine's best move.
 
 The Python engine is a **lower bound**, not an exact target, because it:
