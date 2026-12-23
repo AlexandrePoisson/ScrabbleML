@@ -9,7 +9,9 @@ cnn_ocr.py can train on.
     python -m scrabble.photo_dataset --out webdata/cnn_images_photos
 
 Samples saved by the app's debug mode (exported zip, unzipped) are added
-with --samples DIR: every DIR/*/label.json with its photo (photo.png).
+with --samples DIR: every DIR/*/label.json with its photo. Views of the
+shooting mode that were not checked in the app have no label.json and are left
+out.
 
 --jitter N adds N crops of every tile, each moved at random by up to 15 % of a
 square: tiles are not laid exactly in the middle of their square.
@@ -115,7 +117,13 @@ def main() -> None:
             d = json.loads(lab.read_text())
             game = f"app_{lab.parent.name}"
             labels["games"][game] = d["board"]
-            labels["photos"].append({"file": str(lab.parent / d["photo"]), "game": game, "corners": d["corners"]})
+            labels["photos"].append({
+                "file": str((lab.parent / d["photo"]).resolve()),
+                "game": game,
+                "corners": d["corners"],
+                "width": d["width"],
+                "hidden": d.get("hidden", []),
+            })
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     manifest = []
@@ -123,6 +131,8 @@ def main() -> None:
         grid = labels["games"][photo["game"]]
         src = cv2.imread(str(Path(args.labels).parent / photo["file"]))
         corners = np.array(photo["corners"], dtype=np.float32).reshape(4, 2)
+        # The app may give corners on a reduced copy of the photo it keeps.
+        corners *= src.shape[1] / photo.get("width", src.shape[1])
         w, k, agree = upright(warp(src, corners), grid)
         print(f"{photo['file']}: {k} quarter turn(s), occupancy agreement {agree:.3f}")
         if agree < 0.97:

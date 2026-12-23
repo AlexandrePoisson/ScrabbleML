@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dictionary_page.dart';
 import 'engine.dart';
 import 'scan_page.dart';
+import 'training_page.dart';
 
 void main() => runApp(const ScrabbleApp());
 
@@ -481,6 +482,14 @@ class _HomePageState extends State<HomePage> {
               onPressed: _busy ? null : _openDictionary,
               icon: const Icon(Icons.menu_book),
               label: const Text('Dictionnaire : vérifier un mot, anagrammes'),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              onPressed: _busy
+                  ? null
+                  : () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainingPage())),
+              icon: const Icon(Icons.add_a_photo),
+              label: const Text('Prise de vue pour l\'entraînement'),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(

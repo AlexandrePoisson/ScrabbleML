@@ -137,14 +137,18 @@ each square as empty (`.`), a letter (`A`-`Z`) or a blank (`?`). It is trained o
 labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos in
 `pictures/`.
 
-1. **Collect phone photos (optional).** In the app, turn on debug mode on the reading
-   screen, fix any misread squares, tap "Garder pour l'entraînement", then "Exporter" to
-   share the zip. On the PC, unzip it next to `pictures/`.
+1. **Collect phone photos (optional).** In the app, open "Prise de vue pour
+   l'entraînement" and take several views of the board during a game, from different
+   angles. Tap "Des lettres ont été posées" when tiles have been added. After the game,
+   tap one view of each board and fix its misread squares: the other views of that board
+   are labelled by the app when their reading agrees. Then share the zip with the export
+   button and unzip it on the PC. Views left unchecked are exported too, without a label;
+   the next step skips them.
 2. **Cut the photo cells.** This warps each photo, turns it upright and writes 225 cells
    per photo with a manifest:
    ```bash
    python -m scrabble.photo_dataset --jitter 6              # photos listed in pictures/labels.json
-   python -m scrabble.photo_dataset --jitter 6 --samples path/to/export # plus the app's debug samples
+   python -m scrabble.photo_dataset --jitter 6 --samples path/to/scrabble_training # plus the app's photos
    ```
 3. **Train** on both sets in a single manifest:
    ```bash
