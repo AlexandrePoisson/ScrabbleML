@@ -143,8 +143,8 @@ labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos i
 2. **Cut the photo cells.** This warps each photo, turns it upright and writes 225 cells
    per photo with a manifest:
    ```bash
-   python -m scrabble.photo_dataset                         # photos listed in pictures/labels.json
-   python -m scrabble.photo_dataset --samples path/to/export # plus the app's debug samples
+   python -m scrabble.photo_dataset --jitter 6              # photos listed in pictures/labels.json
+   python -m scrabble.photo_dataset --jitter 6 --samples path/to/export # plus the app's debug samples
    ```
 3. **Train** on both sets in a single manifest:
    ```bash
@@ -158,7 +158,7 @@ labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos i
            r = json.loads(line); r["path"] = "cnn_images_photos/" + r["path"]; f.write(json.dumps(r) + "\n")
    EOF
    python -m scrabble.cnn_ocr train --manifest webdata/train_manifest.jsonl \
-       --out models/cnn_checkpoint --epochs 30 --aug-multiplier 3 --aug-degrade 0.5 --seed 7
+       --out models/cnn_checkpoint --epochs 40 --aug-degrade 0.5 --seed 7
    ```
    `--aug-degrade` adds phone-camera damage (blur, noise, low contrast, moiré) to the
    training cells, which helps a lot on real phone photos.
