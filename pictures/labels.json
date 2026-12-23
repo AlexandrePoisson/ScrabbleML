@@ -1,5 +1,5 @@
 {
- "notes": "Photos of finished games with their true board (row 0 = the row next to the top edge when the word SCRABBLE printed on the board is at the bottom). corners: grid corners in photo pixels (any order), found by scrabble_ocr's detector and checked by eye. Used by src/scrabble/photo_dataset.py.",
+ "notes": "Photos of games with their true board (row 0 = the row next to the top edge when the word SCRABBLE printed on the board is at the bottom). corners: grid corners in photo pixels (any order), found by scrabble_ocr's detector and checked by eye. Used by src/scrabble/photo_dataset.py. game_c_*: one game at three moments. hidden: squares (row, column) covered by a hand or a rack, left out of the training cells.",
  "games": {
   "game_a": [
    "..FOG....BANQUE",
@@ -34,6 +34,57 @@
    "..DIT...WAGONS.",
    "...LA..P...S...",
    "....THEIRE....."
+  ],
+  "game_c_1840": [
+   ".RUINES........",
+   "WU....A..PAL...",
+   "......P...B....",
+   "....T.E...I....",
+   "...NULS...M....",
+   ".....A....E....",
+   ".....R.SKIS....",
+   ".....VRAI......",
+   "..DOSE..TE.....",
+   "..E............",
+   "..C..G.........",
+   "TOIT.R.........",
+   "..M..O.........",
+   ".JETAI.........",
+   "FEE..N........."
+  ],
+  "game_c_1851": [
+   ".RUINES........",
+   "WU....A..PAL...",
+   "?.....P...B....",
+   "X...T.E...I....",
+   "...NULS...M....",
+   ".ZOU.A...VE....",
+   ".E...R.SKIS....",
+   ".N...VRAIL.....",
+   "..DOSE..TE.....",
+   "..E............",
+   "..C..G.........",
+   "TOIT.R.........",
+   "..M..O.........",
+   ".JETAI.........",
+   "FEE..NOM......."
+  ],
+  "game_c_1921": [
+   ".RUINES......C.",
+   "WU.D..A..PAL.A.",
+   "?.HE..P...B..N.",
+   "X...T.E..FIL?U.",
+   "...NULS...MENT.",
+   ".ZOU.A...VE....",
+   "BE...R.SKIS....",
+   "EN.D.VRAIL.....",
+   "..DOSE..TE.....",
+   ".HE............",
+   "..C..G.QUOI....",
+   "TOIT.R...R.....",
+   "A.M.ROYALES....",
+   ".JETAI...E.....",
+   "FEE..NOM......."
   ]
  },
  "photos": [
@@ -134,6 +185,203 @@
     1232.62,
     120.9,
     1235.49
+   ]
+  },
+  {
+   "file": "A40_20261223_184101.jpeg",
+   "game": "game_c_1840",
+   "device": "Galaxy A40",
+   "corners": [
+    584.2,
+    738.2,
+    1391.7,
+    866.9,
+    1042.0,
+    1865.4,
+    57.1,
+    1392.1
+   ],
+   "hidden": [
+    [
+     14,
+     3
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     14,
+     6
+    ]
+   ]
+  },
+  {
+   "file": "A40_20261223_185143.jpeg",
+   "game": "game_c_1851",
+   "device": "Galaxy A40",
+   "corners": [
+    249.7,
+    542.2,
+    1196.1,
+    535.5,
+    1468.5,
+    1447.7,
+    60.4,
+    1504.2
+   ]
+  },
+  {
+   "file": "A40_20261223_185148.jpeg",
+   "game": "game_c_1851",
+   "device": "Galaxy A40",
+   "corners": [
+    207.6,
+    539.0,
+    1202.1,
+    500.5,
+    1333.6,
+    1551.4,
+    118.4,
+    1588.9
+   ]
+  },
+  {
+   "file": "A40_20261223_185351.jpeg",
+   "game": "game_c_1851",
+   "device": "Galaxy A40",
+   "corners": [
+    429.1,
+    612.1,
+    1233.7,
+    756.6,
+    1157.9,
+    1566.1,
+    -5.2,
+    1285.7
+   ],
+   "hidden": [
+    [
+     11,
+     9
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     13,
+     12
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     13,
+     14
+    ]
+   ]
+  },
+  {
+   "file": "A40_20261223_192101.jpeg",
+   "game": "game_c_1921",
+   "device": "Galaxy A40",
+   "corners": [
+    241.9,
+    729.1,
+    1147.1,
+    681.8,
+    1571.3,
+    1478.9,
+    58.3,
+    1643.2
+   ]
+  },
+  {
+   "file": "A40_20261223_192106.jpeg",
+   "game": "game_c_1921",
+   "device": "Galaxy A40",
+   "corners": [
+    62.2,
+    1064.0,
+    734.0,
+    652.9,
+    1467.1,
+    1010.1,
+    930.5,
+    1777.3
+   ]
+  },
+  {
+   "file": "A40_20261223_192113.jpeg",
+   "game": "game_c_1921",
+   "device": "Galaxy A40",
+   "corners": [
+    257.7,
+    502.5,
+    1308.8,
+    491.5,
+    1388.3,
+    1611.8,
+    164.8,
+    1594.4
    ]
   }
  ]

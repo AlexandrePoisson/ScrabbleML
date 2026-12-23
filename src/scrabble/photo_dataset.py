@@ -10,6 +10,9 @@ cnn_ocr.py can train on.
 
 Samples saved by the app's debug mode (exported zip, unzipped) are added
 with --samples DIR: every DIR/*/label.json with its photo (photo.png).
+
+--jitter N adds N crops of every tile, each moved at random by up to 15 % of a
+square: tiles are not laid exactly in the middle of their square.
 """
 
 from __future__ import annotations
@@ -25,11 +28,38 @@ from scrabble import ocr
 
 ROOT = Path(__file__).resolve().parents[2]
 INNER_MARGIN = 0.18
+MAX_SHIFT = 0.15
+# Same values as the phone (OcrOptions::tile_height, pipeline::FOCAL).
+TILE_HEIGHT = 0.25
+FOCAL = 0.75
+
+
+def clockwise(corners: np.ndarray) -> np.ndarray:
+    """The 4 corners clockwise on screen, from the one with the smallest x + y."""
+    centre = corners.mean(axis=0)
+    q = corners[np.argsort(np.arctan2(*(corners - centre).T[::-1]))]
+    return np.roll(q, -int(np.argmin(q.sum(axis=1))), axis=0)
+
+
+def lift(corners: np.ndarray, width: int, height: int) -> np.ndarray:
+    """Corners in the plane of the tiles' faces (pipeline::lift_corners in the
+    Rust crate): seen at an angle, letters stand away from their square."""
+    f = FOCAL * max(width, height)
+    centre = np.array([width / 2, height / 2])
+    grid = np.array([[0, 0], [15, 0], [15, 15], [0, 15]], dtype=np.float32)
+    m = cv2.getPerspectiveTransform(grid, ((corners - centre) / f).astype(np.float32))
+    u, v, t = m.T
+    up = np.cross(u, v)
+    up *= TILE_HEIGHT * np.sqrt(np.linalg.norm(u) * np.linalg.norm(v)) / np.linalg.norm(up)
+    if up @ t > 0:  # towards the camera, at the origin
+        up = -up
+    p = grid @ np.stack([u, v]) + t + up
+    return centre + f * p[:, :2] / p[:, 2:]
 
 
 def warp(src: np.ndarray, corners: np.ndarray) -> np.ndarray:
-    """Same as webapp /api/warp."""
-    rect = ocr._order_points(corners.astype(np.float32))
+    """Same as webapp /api/warp, in the plane of the tiles' faces."""
+    rect = lift(clockwise(corners), src.shape[1], src.shape[0]).astype(np.float32)
     (tl, tr, br, bl) = rect
     max_w = int(max(np.linalg.norm(br - bl), np.linalg.norm(tr - tl)))
     max_h = int(max(np.linalg.norm(tr - br), np.linalg.norm(tl - bl)))
@@ -60,12 +90,25 @@ def upright(warped: np.ndarray, grid: list[str]) -> tuple[np.ndarray, int, float
     return best
 
 
+def shifted_cell(board: np.ndarray, r: int, c: int, dx: float, dy: float) -> np.ndarray:
+    """Square (r, c) cut like ocr._slice_board_grid, moved by (dx, dy) squares."""
+    step = board.shape[0] / 15
+    x0, y0 = (c + dx + INNER_MARGIN) * step, (r + dy + INNER_MARGIN) * step
+    side = int(round((1 - 2 * INNER_MARGIN) * step))
+    x0 = min(max(int(round(x0)), 0), board.shape[1] - side)
+    y0 = min(max(int(round(y0)), 0), board.shape[0] - side)
+    return board[y0:y0 + side, x0:x0 + side]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--labels", default=str(ROOT / "pictures/labels.json"))
     ap.add_argument("--out", default=str(ROOT / "webdata/cnn_images_photos"))
     ap.add_argument("--samples", action="append", default=[], help="folder of samples exported by the app")
+    ap.add_argument("--jitter", type=int, default=0, help="extra shifted crops per tile")
+    ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
+    rng = np.random.default_rng(args.seed)
     labels = json.loads(Path(args.labels).read_text())
     for folder in args.samples:
         for lab in sorted(Path(folder).glob("*/label.json")):
@@ -89,10 +132,17 @@ def main() -> None:
         stem = Path(photo["file"]).parent.name + "_" + Path(photo["file"]).stem if "/" in photo["file"] else Path(photo["file"]).stem
         for r, row in enumerate(cells):
             for c, cell in enumerate(row):
+                if [r, c] in photo.get("hidden", []):
+                    continue
                 label = grid[r][c]
                 name = f"{stem}_{r:02d}_{c:02d}.png"
                 cv2.imwrite(str(out / name), ocr._prep_cell_image(cell))
                 manifest.append({"path": name, "label": label, "row": r, "col": c, "photo": photo["file"]})
+                for k in range(args.jitter if label != "." else 0):
+                    dx, dy = rng.uniform(-MAX_SHIFT, MAX_SHIFT, 2)
+                    name = f"{stem}_{r:02d}_{c:02d}_j{k}.png"
+                    cv2.imwrite(str(out / name), ocr._prep_cell_image(shifted_cell(w, r, c, dx, dy)))
+                    manifest.append({"path": name, "label": label, "row": r, "col": c, "photo": photo["file"]})
     with (out / "manifest.jsonl").open("w") as f:
         for m in manifest:
             f.write(json.dumps(m) + "\n")

@@ -1,13 +1,14 @@
 //! Grid detection on real photos (`pictures/` at the repository root):
 //! the original test photo and six iPhone photos of another game, taken
-//! from several angles, two of them with the board turned by 90°. The
+//! from several angles, two of them with the board turned by 90°, and seven
+//! Galaxy A40 photos of a game in progress, from the players' seats. The
 //! expected corners were checked by eye on zoomed crops.
 
 use std::path::Path;
 
 use scrabble_ocr::detect::{detect_grid, DetectOptions};
 
-const PHOTOS: [(&str, [f64; 8]); 7] = [
+const PHOTOS: [(&str, [f64; 8]); 14] = [
     (
         "IMG_5002.jpeg",
         [126.8, 407.7, 1100.3, 406.8, 1135.9, 1405.4, 81.6, 1393.7],
@@ -35,6 +36,34 @@ const PHOTOS: [(&str, [f64; 8]); 7] = [
     (
         "IMG_5181.jpeg",
         [153.6, 608.4, 934.2, 613.7, 999.3, 1369.5, 244.2, 1536.9],
+    ),
+    (
+        "A40_20261223_184101.jpeg",
+        [584.2, 738.2, 1391.7, 866.9, 1042.0, 1865.4, 57.1, 1392.1],
+    ),
+    (
+        "A40_20261223_185143.jpeg",
+        [249.7, 542.2, 1196.1, 535.5, 1468.5, 1447.7, 60.4, 1504.2],
+    ),
+    (
+        "A40_20261223_185148.jpeg",
+        [207.6, 539.0, 1202.1, 500.5, 1333.6, 1551.4, 118.4, 1588.9],
+    ),
+    (
+        "A40_20261223_185351.jpeg",
+        [429.1, 612.1, 1233.7, 756.6, 1157.9, 1566.1, -5.2, 1285.7],
+    ),
+    (
+        "A40_20261223_192101.jpeg",
+        [241.9, 729.1, 1147.1, 681.8, 1571.3, 1478.9, 58.3, 1643.2],
+    ),
+    (
+        "A40_20261223_192106.jpeg",
+        [62.2, 1064.0, 734.0, 652.9, 1467.1, 1010.1, 930.5, 1777.3],
+    ),
+    (
+        "A40_20261223_192113.jpeg",
+        [257.7, 502.5, 1308.8, 491.5, 1388.3, 1611.8, 164.8, 1594.4],
     ),
 ];
 
@@ -68,14 +97,13 @@ fn finds_the_grid_on_real_photos() {
     assert!(failures.is_empty(), "{failures:#?}");
 }
 
-/// Board reading on the iPhone photos against `pictures/labels.json`: the
-/// right orientation must be found (two photos show the board turned by a
-/// quarter turn), and most squares read right. These photos are in the
+/// Board reading on the labelled photos against `pictures/labels.json`: the
+/// right orientation must be found (some photos show the board turned), and most squares read right. These photos are in the
 /// model's training set, so this checks the pipeline, not the model's
 /// accuracy on new photos.
 #[cfg(feature = "onnx")]
 #[test]
-fn reads_the_iphone_photos_upright() {
+fn reads_the_photos_upright() {
     use scrabble_ocr::{BoardOcr, OcrOptions};
     if std::env::var_os("ORT_DYLIB_PATH").is_none() {
         eprintln!("ORT_DYLIB_PATH not set: skipping");

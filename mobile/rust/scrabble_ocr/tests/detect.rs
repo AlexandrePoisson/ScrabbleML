@@ -139,3 +139,57 @@ fn finds_the_grid_on_distorted_photos() {
     }
     assert!(failures.is_empty(), "{failures:?}");
 }
+
+/// Views from a player's seat: strong perspective, board turned by up to 45
+/// degrees, a corner of the grid just out of the picture.
+#[test]
+fn finds_the_grid_on_slanted_views() {
+    let src = photo();
+    let (w, h) = (src.width, src.height);
+    // Where the four corners of the grid land.
+    let cases: [[[f64; 2]; 4]; 4] = [
+        [
+            [250.0, 420.0],
+            [640.0, 415.0],
+            [800.0, 850.0],
+            [60.0, 870.0],
+        ],
+        [
+            [420.0, 380.0],
+            [820.0, 560.0],
+            [430.0, 960.0],
+            [40.0, 640.0],
+        ],
+        [
+            [330.0, 480.0],
+            [790.0, 560.0],
+            [590.0, 1100.0],
+            [30.0, 830.0],
+        ],
+        [
+            [130.0, 480.0],
+            [620.0, 455.0],
+            [848.0, 880.0],
+            [30.0, 970.0],
+        ],
+    ];
+    for (i, expected) in cases.iter().enumerate() {
+        let f = |q: &[[f64; 2]; 4]| q.map(|p| [p[0] as f32, p[1] as f32]);
+        let m = cv::get_perspective_transform(&f(&MANUAL), &f(expected)).unwrap();
+        let view = cv::warp_perspective(&src, &m, w, h).unwrap();
+        for (work_side, fine_side) in [(800, Some(1600)), (640, None)] {
+            let opts = DetectOptions {
+                work_side,
+                fine_side,
+            };
+            let d = detect_grid(&view, &opts)
+                .unwrap_or_else(|| panic!("view {i} at {work_side} px: board not found"));
+            let e = error(&d.corners, expected);
+            assert!(
+                e < 0.015,
+                "view {i} at {work_side} px: off by {:.1} %",
+                e * 100.0
+            );
+        }
+    }
+}

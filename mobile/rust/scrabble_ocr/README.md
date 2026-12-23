@@ -27,7 +27,7 @@ the fixtures, and `cargo test` checks:
 | What | Result |
 | --- | --- |
 | 32x32 inputs of the 882 labelled crops (`webdata/cnn_images_flat`) | byte-identical |
-| Predictions on those crops | identical (99.2 % accuracy vs labels, as Python) |
+| Predictions on those crops | identical (98.2 % accuracy vs labels, as Python) |
 | `pictures/IMG_5002.jpeg`, 8 corner placements (hand-placed + jittered, shuffled order): warped board, 225 inputs each | byte-identical |
 | Predictions on those 8 boards | identical |
 | INTER_AREA photo reduction | byte-identical |
@@ -59,12 +59,29 @@ x86 core, warp + 225 cells + CNN take about 140 ms for a 1134x2016 photo.
 `cnn_ocr.onnx` is exported from `models/cnn_checkpoint/cnn_ocr.pt`
 (`python -m scrabble.export_onnx`). It is trained on the 882 labelled crops
 of `webdata/cnn_images_flat` plus the cells of the photos in `pictures/`
-(`pictures/labels.json`, cut by `python -m scrabble.photo_dataset`): six
-iPhone photos and one Galaxy A40 photo from the app's debug mode. Training
-adds phone-camera damage to the cells (`--aug-degrade 0.5 --seed 7`: blur, loss of
-detail, low contrast, noise, moire), 30 epochs, `--aug-multiplier 3`.
+(`pictures/labels.json`, cut by `python -m scrabble.photo_dataset --jitter 6`):
+six iPhone photos, one Galaxy A40 photo from the app's debug mode and seven
+A40 photos of a game taken from the players' seats. `--jitter` adds crops
+moved by up to 15 % of a square, because tiles do not lie in the middle of
+their squares. Training adds phone-camera damage to the cells
+(`--aug-degrade 0.5 --seed 7`: blur, loss of detail, low contrast, noise,
+moire), 40 epochs.
 
-What the damage brings (measured with `--aug-degrade 0.7`): trained
+Measured on the seven A40 photos of that game (1,575 squares, photos reduced
+to 2016 px as in the app, true grid corners), errors left after the dictionary:
+
+| | Errors |
+| --- | --- |
+| Before | 172 |
+| Cells cut in the plane of the tiles' faces, same model | 10 |
+| Same, model retrained without these seven photos | 4 |
+| Same, model in the repository (trained with them, so not a fair test) | 2 |
+
+The tile height was checked on the same photos.
+
+What the damage brought to an earlier model:
+
+Measured with `--aug-degrade 0.7`: trained
 without the A40 photo and tested on it,
 the network reads 218 of its 225 squares right instead of 201 (tiles: 96
 of 102 instead of 78), and the whole chain (colour occupancy, dictionary)
@@ -97,13 +114,22 @@ C ABI for Flutter (`src/ffi.rs`, same conventions as `scrabble_core`):
 `{"ok":true,"micros":…,"rows":[15 strings],"probs":[225 numbers],…}`
 (full layout in `src/ffi.rs`).
 
+## Tiles stand above the board
+
+The letters are printed on tiles about 5 mm thick. Seen from a player's seat,
+they appear up to half a square away from their square on the far rows, and
+cutting the squares on the board cuts the letters in two.
+`pipeline::lift_corners` deduces the camera's position from the four corners
+(focal length of a phone's main camera, photo not cropped) and moves the grid
+up by `OcrOptions::tile_height` (0.25 square). 0 gives the web app's crops.
+
 ## From the network's guesses to the board
 
 The network reads each square alone; two steps use what it cannot see.
 
 * **Empty or occupied, from the colour** (`OcrOptions::colour_occupancy`,
   `pipeline::tile_fraction`): tiles are beige, the board's squares are
-  coloured. On the 7 photos of `pictures/` the share of light, grey pixels
+  coloured. On the first 7 photos of `pictures/` the share of light, grey pixels
   is 0.60 or more on every tile and 0.27 or less on every empty square, so
   above 0.45 the square holds a tile (the network picks the letter, "empty"
   left out) and below 0.33 it is empty. On the Galaxy A40 photo this alone
@@ -125,18 +151,22 @@ true boards of `pictures/labels.json`.
 
 ## Grid detection
 
-`src/detect.rs` finds the grid without help: board outline from its
-blue-green colour, a comb of 16 lines fitted inside it, refinement on the
-line response, premium squares to settle one-cell shifts, Hough lines as a
-fallback (see the module doc). On the 7 photos of `pictures/`: within 1 %
-of the corners checked by eye, about 0.3 s per photo with the fine pass.
+`src/lattice.rs` finds the grid from its empty squares: small blue-green
+parallelograms between the light lines, numbered step by step from one to its
+neighbours with a homography, then the 15x15 window whose premium squares fall
+on coloured squares. Slanted views, tiles, a hand, a rack or the box next to
+the board do not disturb it. When it sees too few squares, `src/detect.rs`
+falls back on the outline of the board, a comb of 16 lines and Hough lines
+(see the module doc).
+
+On the 14 photos of `pictures/labels.json` and `IMG_5002`: within 1 % of the
+corners checked by eye. On the seven A40 photos taken from the players' seats,
+the outline and lines alone found the grid once.
 
 C ABI: `scrabble_ocr_detect_pixels` (RGB/RGBA photo) and
 `scrabble_ocr_detect_yuv420` (camera preview frame, reduced to 640 px).
-The latter takes the previous frame's corners to follow the grid instead
-of searching it again: on simulated hand-held sequences, 45-70 ms per
-frame instead of about 150 ms on a desktop core, within 6 % of the grid
-(a full search: 2.5 %). The board reading turns the grid upright by
+The latter takes the previous frame's corners, used only when too few empty
+squares are seen: about 55 ms per frame on a desktop core. The board reading turns the grid upright by
 itself (`"turns"` in the JSON).
 
 ## Android

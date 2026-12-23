@@ -24,6 +24,7 @@
 pub mod cv;
 pub mod detect;
 pub mod image;
+mod lattice;
 pub mod pil;
 pub mod pipeline;
 pub mod words;
@@ -60,6 +61,10 @@ pub struct OcrOptions {
     /// a clear tile the network read as empty gets its best letter, a clear
     /// empty square read as a letter is emptied.
     pub colour_occupancy: bool,
+    /// Thickness of the tiles, in cells: the squares are cut in the plane of
+    /// the tiles' faces rather than on the board (see
+    /// [`pipeline::lift_corners`]). 0 cuts them on the board, like the web app.
+    pub tile_height: f64,
 }
 
 impl Default for OcrOptions {
@@ -70,6 +75,7 @@ impl Default for OcrOptions {
             min_confidence: 0.0,
             auto_orient: true,
             colour_occupancy: true,
+            tile_height: 0.25,
         }
     }
 }
@@ -197,13 +203,20 @@ pub fn board_inputs(
 }
 
 /// [`board_inputs`] plus the colour evidence of a tile on each cell
-/// ([`pipeline::tile_fraction`]).
+/// ([`pipeline::tile_fraction`]), cut in the plane of the tiles' faces
+/// ([`OcrOptions::tile_height`]).
 pub fn board_inputs_and_tiles(
     photo: &Img,
     corners: &[[f64; 2]; 4],
     opts: &OcrOptions,
     size: usize,
 ) -> Result<(Vec<Img>, Vec<f32>), OcrError> {
+    let corners = if opts.tile_height > 0.0 {
+        pipeline::lift_corners(corners, photo.width, photo.height, opts.tile_height)
+            .unwrap_or(*corners)
+    } else {
+        *corners
+    };
     let (img, s) = match opts.max_side {
         Some(m) => pipeline::limit_size(photo, m),
         None => (photo.clone(), 1.0),
