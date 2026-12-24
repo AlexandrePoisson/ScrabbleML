@@ -11,7 +11,7 @@ fn mobile_dir() -> PathBuf {
 }
 
 fn load_dawg(name: &str) -> Dawg {
-    let bytes = std::fs::read(mobile_dir().join(format!("assets/dict/{name}.dawg"))).unwrap();
+    let bytes = std::fs::read(mobile_dir().join(format!("app/assets/{name}.dawg"))).unwrap();
     Dawg::from_bytes(&bytes).unwrap()
 }
 
@@ -63,7 +63,12 @@ struct File<T> {
 }
 
 fn read<T: for<'de> Deserialize<'de>>(name: &str) -> Vec<T> {
-    let text = std::fs::read_to_string(mobile_dir().join("fixtures").join(name)).unwrap();
+    read_from("fixtures", name)
+}
+
+/// `best_moves.json` lives with the app assets (the app ships it for its speed test).
+fn read_from<T: for<'de> Deserialize<'de>>(dir: &str, name: &str) -> Vec<T> {
+    let text = std::fs::read_to_string(mobile_dir().join(dir).join(name)).unwrap();
     serde_json::from_str::<File<T>>(&text).unwrap().cases
 }
 
@@ -162,7 +167,7 @@ fn legal_python_placements_are_generated() {
 
 #[test]
 fn at_least_as_good_as_python_on_reference_positions() {
-    let cases: Vec<BestCase> = read("best_moves.json");
+    let cases: Vec<BestCase> = read_from("app/assets", "best_moves.json");
     let mut dicts: HashMap<String, Dawg> = HashMap::new();
     let rules = Rules { bingo_bonus: 0 };
     let mut better = Vec::new();

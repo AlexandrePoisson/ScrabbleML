@@ -18,17 +18,91 @@ pub const BOARD_SIZE: usize = 15;
 
 /// `_order_points`: top-left, top-right, bottom-right, bottom-left, with the
 /// same float32 sums/differences and first-minimum tie breaking as numpy.
+/// On a board seen at about 45 degrees, that rule picks the same point twice;
+/// the corners are then taken clockwise from the one with the smallest x + y.
 pub fn order_points(pts: &[[f32; 2]; 4]) -> [[f32; 2]; 4] {
     let argmin = |v: &[f32; 4]| (0..4).fold(0, |b, i| if v[i] < v[b] { i } else { b });
     let argmax = |v: &[f32; 4]| (0..4).fold(0, |b, i| if v[i] > v[b] { i } else { b });
     let s: [f32; 4] = std::array::from_fn(|i| pts[i][0] + pts[i][1]);
     let d: [f32; 4] = std::array::from_fn(|i| pts[i][1] - pts[i][0]);
-    [
-        pts[argmin(&s)],
-        pts[argmin(&d)],
-        pts[argmax(&s)],
-        pts[argmax(&d)],
-    ]
+    let order = [argmin(&s), argmin(&d), argmax(&s), argmax(&d)];
+    if (0..4).all(|i| order.contains(&i)) {
+        return order.map(|i| pts[i]);
+    }
+    let cx = pts.iter().map(|p| p[0]).sum::<f32>() / 4.0;
+    let cy = pts.iter().map(|p| p[1]).sum::<f32>() / 4.0;
+    let mut turn = [0, 1, 2, 3];
+    turn.sort_by(|&a, &b| {
+        let angle = |i: usize| (pts[i][1] - cy).atan2(pts[i][0] - cx);
+        angle(a).total_cmp(&angle(b))
+    });
+    let first = turn.iter().position(|&i| i == order[0]).unwrap_or(0);
+    std::array::from_fn(|k| pts[turn[(first + k) % 4]])
+}
+
+/// Focal length of a phone's main camera, as a share of the photo's longest
+/// side (26 mm equivalent: 26 / 34.6 for a 4:3 sensor).
+const FOCAL: f64 = 0.75;
+
+/// Corners of the plane of the tiles' faces, `height` cells above the board.
+///
+/// The letters are printed on top of tiles about 5 mm thick: seen at an angle
+/// they stand away from their square, by up to half a cell on the far rows.
+/// The grid's homography gives the pose of the board (pinhole camera, focal
+/// length [`FOCAL`], optical axis at the centre of the photo); moving the
+/// plane along its normal gives where a grid drawn on the tiles would be.
+/// `corners` in any order, in the pixels of a `width` x `height` photo.
+/// `None` when the corners do not describe a board seen from above.
+pub fn lift_corners(
+    corners: &[[f64; 2]; 4],
+    width: usize,
+    height: usize,
+    lift: f64,
+) -> Option<[[f64; 2]; 4]> {
+    let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
+    let f = FOCAL * width.max(height) as f64;
+    let rect = order_points(&corners.map(|c| [c[0] as f32, c[1] as f32]));
+    // Grid (0..15) to normalised camera coordinates.
+    let n = BOARD_SIZE as f32;
+    let m = cv::get_perspective_transform(
+        &[[0.0, 0.0], [n, 0.0], [n, n], [0.0, n]],
+        &rect.map(|p| {
+            [
+                ((p[0] as f64 - cx) / f) as f32,
+                ((p[1] as f64 - cy) / f) as f32,
+            ]
+        }),
+    )?;
+    let column = |k: usize| [m[k], m[k + 3], m[k + 6]];
+    let (u, v, t) = (column(0), column(1), column(2));
+    let norm = |a: [f64; 3]| (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt();
+    let cell = (norm(u) * norm(v)).sqrt();
+    let mut up = [
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+    ];
+    let len = norm(up);
+    if len <= 0.0 || !len.is_finite() {
+        return None;
+    }
+    // Towards the camera, which is at the origin.
+    let away = up[0] * t[0] + up[1] * t[1] + up[2] * t[2] > 0.0;
+    let k = lift * cell / len * if away { -1.0 } else { 1.0 };
+    up = up.map(|x| x * k);
+    let size = BOARD_SIZE as f64;
+    let mut out = [[0.0; 2]; 4];
+    for (q, (a, b)) in out
+        .iter_mut()
+        .zip([(0.0, 0.0), (size, 0.0), (size, size), (0.0, size)])
+    {
+        let p: [f64; 3] = std::array::from_fn(|i| a * u[i] + b * v[i] + t[i] + up[i]);
+        if p[2] <= 0.0 {
+            return None;
+        }
+        *q = [cx + f * p[0] / p[2], cy + f * p[1] / p[2]];
+    }
+    Some(out)
 }
 
 fn norm32(a: [f32; 2], b: [f32; 2]) -> f32 {

@@ -1,31 +1,43 @@
-// ScrabbleML test app: type a board and a rack, get the best moves from the
-// Rust engine, and time it on the phone.
+// ScrabbleML app, and its game page: scan or type a board and a rack, get the
+// best moves from the Rust engine.
 
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'dictionary_page.dart';
 import 'engine.dart';
+import 'engines.dart';
+import 'game.dart';
+import 'home_page.dart';
+import 'rack_camera_page.dart';
 import 'scan_page.dart';
+import 'settings.dart';
+import 'settings_page.dart';
+import 'theme.dart';
 
-void main() => runApp(const ScrabbleApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await settings.load();
+  runApp(const ScrabbleApp());
+}
 
 class ScrabbleApp extends StatelessWidget {
   const ScrabbleApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ScrabbleML',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green)),
-      home: const HomePage(),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => MaterialApp(
+        title: 'ScrabbleML',
+        // It would cover the settings button.
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.light),
+        darkTheme: appTheme(Brightness.dark),
+        themeMode: settings.themeMode,
+        home: const HomePage(),
+      ),
     );
   }
 }
-
-const int boardSize = 15;
 
 /// Same layout as src/scrabble/board.py: T = triple word, D = double word,
 /// t = triple letter, d = double letter.
@@ -47,54 +59,35 @@ const List<String> premiumLayout = [
   'T..d...T...d..T',
 ];
 
-const String sampleBoard = '''
-.......MODELENT
-.......A.....O.
-.......L.....D.
-..TAVELLE....A.
-....I..E.....L.
-....N........E.
-....M..........
-.AUREOLA.......
-....S..........
-...............
-...............
-...............
-...............
-...............
-...............''';
+class GamePage extends StatefulWidget {
+  const GamePage({super.key, this.scan = false});
 
-class DictChoice {
-  const DictChoice(this.label, this.asset, this.lang);
-  final String label;
-  final String asset;
-  final String lang;
-}
-
-const dicts = [
-  DictChoice('Français (ODS8)', 'assets/fr_ods8.dawg', 'FR'),
-  DictChoice('English (petit dico de test)', 'assets/en_small.dawg', 'EN'),
-];
-
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  /// Start by reading the board from a photo.
+  final bool scan;
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<GamePage> createState() => _GamePageState();
 }
 
-class _HomePageState extends State<HomePage> {
-  final Map<String, ScrabbleEngine> _engines = {};
-  List<List<String>> _board = _parseBoard(sampleBoard);
-  final _rack = TextEditingController(text: 'EIRRLSB');
-  DictChoice _dict = dicts.first;
-  bool _bingo = true;
+class _GamePageState extends State<GamePage> {
+  List<List<String>> get _board => game.board;
+  set _board(List<List<String>> board) => game.board = board;
+  final _rack = TextEditingController(text: game.rack);
   bool _busy = false;
   String? _error;
-  String? _loadInfo;
   EngineResult? _result;
   int? _selected;
-  String? _bench;
+
+  @override
+  void initState() {
+    super.initState();
+    _rack.addListener(() => game.rack = _rack.text);
+    if (widget.scan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scanBoard();
+      });
+    }
+  }
 
   static List<List<String>> _parseBoard(String text) {
     final lines = text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
@@ -110,22 +103,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    for (final e in _engines.values) {
-      e.dispose();
-    }
     _rack.dispose();
     super.dispose();
-  }
-
-  Future<ScrabbleEngine> _engineFor(DictChoice d) async {
-    final cached = _engines[d.asset];
-    if (cached != null) return cached;
-    final sw = Stopwatch()..start();
-    final data = await rootBundle.load(d.asset);
-    final engine = ScrabbleEngine.load(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), d.lang);
-    sw.stop();
-    _loadInfo = '${engine.wordCount} mots chargés en ${sw.elapsedMilliseconds} ms';
-    return _engines[d.asset] = engine;
   }
 
   Future<void> _run() async {
@@ -134,16 +113,22 @@ class _HomePageState extends State<HomePage> {
       _error = null;
     });
     try {
-      final engine = await _engineFor(_dict);
-      final res = engine.bestMoves(_boardText, _rack.text.trim().toUpperCase(), limit: 10, bingoBonus: _bingo ? 50 : 0);
+      final engine = await engineFor(settings.dict);
+      if (!mounted) return;
+      final res = engine.bestMoves(
+        _boardText,
+        _rack.text.trim().toUpperCase(),
+        limit: settings.moveLimit,
+        bingoBonus: settings.bingo ? 50 : 0,
+      );
       setState(() {
         _result = res;
         _selected = res.moves.isEmpty ? null : 0;
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = e.toString());
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -172,17 +157,12 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Future<void> _openDictionary() async {
-    try {
-      final engine = await _engineFor(_dict);
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => DictionaryPage(engine: engine, dictName: _dict.label)),
-      );
-    } catch (e) {
-      setState(() => _error = e.toString());
-    }
+  /// The moves shown depend on the settings: search again if they changed.
+  Future<void> _openSettings() async {
+    final before = (settings.dict, settings.bingo, settings.moveLimit);
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+    if (!mounted || _result == null || before == (settings.dict, settings.bingo, settings.moveLimit)) return;
+    await _run();
   }
 
   Future<void> _editCell(int r, int c) async {
@@ -272,43 +252,16 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  /// Runs the 34 reference positions (mobile/fixtures/best_moves.json).
-  Future<void> _benchmark() async {
+  /// Reads the rack with the camera (rack_camera_page.dart).
+  Future<void> _scanRack() async {
+    final letters = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const RackCameraPage()));
+    if (letters == null || !mounted) return;
     setState(() {
-      _busy = true;
-      _bench = 'Mesure en cours…';
+      _rack.text = letters;
+      _result = null;
+      _selected = null;
+      _error = null;
     });
-    try {
-      final cases = (jsonDecode(await rootBundle.loadString('assets/best_moves.json'))['cases'] as List)
-          .cast<Map<String, dynamic>>();
-      final times = <double>[];
-      var ok = 0;
-      for (final c in cases) {
-        final d = DictChoice(c['dict'] as String, 'assets/${c['dict']}.dawg', c['lang'] as String);
-        final engine = await _engineFor(d);
-        const reps = 5;
-        EngineResult? res;
-        final sw = Stopwatch()..start();
-        for (var i = 0; i < reps; i++) {
-          res = engine.bestMoves(c['board'] as String, c['rack'] as String, limit: 1, bingoBonus: 0);
-        }
-        sw.stop();
-        if (c['dict'] == 'fr_ods8') times.add(sw.elapsedMicroseconds / reps / 1000);
-        final py = c['python_best'] as Map<String, dynamic>?;
-        final best = res!.moves.isEmpty ? null : res.moves.first.score;
-        if (py == null || (best != null && best >= (py['score'] as int))) ok++;
-        await Future<void>.delayed(Duration.zero); // keep the UI responsive
-      }
-      times.sort();
-      final mean = times.reduce((a, b) => a + b) / times.length;
-      setState(() => _bench = '${cases.length} positions, $ok/${cases.length} au moins aussi bonnes que Python\n'
-          'ODS8 : moyenne ${mean.toStringAsFixed(2)} ms, médiane ${times[times.length ~/ 2].toStringAsFixed(2)} ms, '
-          'max ${times.last.toStringAsFixed(2)} ms');
-    } catch (e) {
-      setState(() => _bench = 'Erreur : $e');
-    } finally {
-      setState(() => _busy = false);
-    }
   }
 
   Color _cellColor(int r, int c, ColorScheme cs) {
@@ -394,20 +347,33 @@ class _HomePageState extends State<HomePage> {
     final res = _result;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ScrabbleML (test moteur)'),
+        title: const Text('Partie'),
         actions: [
-          IconButton(tooltip: 'Lire le plateau sur une photo', icon: const Icon(Icons.photo_camera), onPressed: _busy ? null : _scanBoard),
-          IconButton(tooltip: 'Plateau en texte', icon: const Icon(Icons.text_fields), onPressed: _busy ? null : _pasteBoard),
+          IconButton(
+            tooltip: 'Lire le plateau sur une photo',
+            icon: const Icon(Icons.photo_camera_rounded),
+            onPressed: _busy ? null : _scanBoard,
+          ),
+          IconButton(
+            tooltip: 'Plateau en texte',
+            icon: const Icon(Icons.keyboard_rounded),
+            onPressed: _busy ? null : _pasteBoard,
+          ),
           IconButton(
             tooltip: 'Vider le plateau',
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(Icons.delete_sweep_rounded),
             onPressed: _busy
                 ? null
                 : () => setState(() {
-                      _board = List.generate(boardSize, (_) => List.filled(boardSize, ''));
-                      _result = null;
-                      _selected = null;
-                    }),
+                    game.clearBoard();
+                    _result = null;
+                    _selected = null;
+                  }),
+          ),
+          IconButton(
+            tooltip: 'Réglages',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: _busy ? null : _openSettings,
           ),
         ],
       ),
@@ -428,28 +394,19 @@ class _HomePageState extends State<HomePage> {
                     onSubmitted: (_) => _run(),
                   ),
                 ),
-                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Lire le chevalet avec la caméra',
+                  icon: const Icon(Icons.photo_camera_rounded),
+                  onPressed: _busy ? null : _scanRack,
+                ),
                 FilledButton.icon(
                   onPressed: _busy ? null : _run,
-                  icon: const Icon(Icons.search),
+                  icon: const Icon(Icons.search_rounded),
                   label: const Text('Meilleur coup'),
                 ),
               ],
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButton<DictChoice>(
-                    isExpanded: true,
-                    value: _dict,
-                    items: [for (final d in dicts) DropdownMenuItem(value: d, child: Text(d.label))],
-                    onChanged: _busy ? null : (d) => setState(() => _dict = d ?? _dict),
-                  ),
-                ),
-                const Text('Bonus 50'),
-                Switch(value: _bingo, onChanged: (v) => setState(() => _bingo = v)),
-              ],
-            ),
+            const SizedBox(height: 8),
             if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             if (res != null) ...[
               Text(
@@ -457,7 +414,6 @@ class _HomePageState extends State<HomePage> {
                 '${(res.wallMicros / 1000).toStringAsFixed(2)} ms au total · ${res.total} coups légaux',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              if (_loadInfo != null) Text(_loadInfo!, style: Theme.of(context).textTheme.bodySmall),
               if (res.moves.isEmpty) const Text('Aucun coup possible.'),
               for (var i = 0; i < res.moves.length; i++)
                 ListTile(
@@ -472,23 +428,10 @@ class _HomePageState extends State<HomePage> {
               if (_selected != null)
                 OutlinedButton.icon(
                   onPressed: _play,
-                  icon: const Icon(Icons.check),
+                  icon: const Icon(Icons.check_rounded),
                   label: const Text('Jouer ce coup sur le plateau'),
                 ),
             ],
-            const Divider(),
-            FilledButton.tonalIcon(
-              onPressed: _busy ? null : _openDictionary,
-              icon: const Icon(Icons.menu_book),
-              label: const Text('Dictionnaire : vérifier un mot, anagrammes'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _benchmark,
-              icon: const Icon(Icons.speed),
-              label: const Text('Mesurer la vitesse (34 positions de référence)'),
-            ),
-            if (_bench != null) Padding(padding: const EdgeInsets.all(8), child: Text(_bench!)),
           ],
         ),
       ),

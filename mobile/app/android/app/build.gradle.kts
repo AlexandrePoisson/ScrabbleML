@@ -1,9 +1,32 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// --- What this build was made from, shown in the app's settings ---
+/** Output of a git command, empty if it fails (sources without git). */
+fun git(vararg args: String): String = try {
+    providers.exec {
+        workingDir = rootDir
+        commandLine(listOf("git") + args)
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+} catch (e: Exception) {
+    ""
+}
+
+/** For example "main · commit ca7f37c (modifié)": modified when the build has uncommitted changes. */
+fun buildSource(): String {
+    val commit = git("rev-parse", "--short", "HEAD")
+    if (commit.isEmpty()) return "source inconnue"
+    val branch = git("branch", "--show-current").ifEmpty { "sans branche" }
+    val modified = if (git("status", "--porcelain", "--untracked-files=no").isEmpty()) "" else " (modifié)"
+    return "$branch · commit $commit$modified"
 }
 
 android {
@@ -29,10 +52,18 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Read by MainActivity.
+        manifestPlaceholders["buildSource"] = buildSource()
+        manifestPlaceholders["buildDate"] =
+            LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm"))
         // Only the ABIs the Rust libraries are built for (the ONNX Runtime
-        // AAR also ships x86 and x86_64).
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        // AAR also ships x86 and x86_64). Not with `flutter build apk
+        // --split-per-abi`: Gradle refuses ndk abiFilters next to ABI splits
+        // (the split APKs already hold one ABI each; install the arm64 one).
+        if (!project.hasProperty("split-per-abi")) {
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
     }
 

@@ -6,7 +6,7 @@
   "word_format": "uppercase = tile from rack or board, lowercase = blank tile",
   "dir": "H = left to right along a row, V = top to bottom along a column",
   "coords": "row and col are 0-based; (7, 7) is the centre star",
-  "dict": "dictionaries/<dict>.txt, compiled to mobile/assets/dict/<dict>.dawg",
+  "dict": "dictionaries/<dict>.txt, compiled to mobile/app/assets/<dict>.dawg",
   "notes": [
    "python_best is a lower bound: the Python engine misses parallel/hook plays",
    "scores exclude the 50-point bonus for using all 7 tiles"

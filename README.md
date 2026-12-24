@@ -18,17 +18,20 @@ the APK. It has been tested on a Samsung Galaxy A40 (Android 11, arm64).
   a small CNN through ONNX Runtime, then cleaned up in two steps: tile colour decides
   whether a square is empty or occupied, and the dictionary corrects letters so that the
   words on the board are valid. Touch any square to fix it.
-- **Best move.** Type the rack (`?` = blank) to get the 10 best moves with their scores
+- **Best move.** Type the rack (`?` = blank), or read it with the camera button next to the
+  field, to get the best moves with their scores
   and positions, preview a move on the board, and play it. The engine finds parallel plays
   and hooks, and adds the 50-point bonus for playing all 7 tiles. Dictionaries: French
   ODS8 (402,325 words) and a small English test list.
 - **Dictionary mode.** Check whether a word is valid, search a pattern (`?` = one letter,
   `*` = any letters, e.g. `Z?UK`, `*ZOUKS`), list the anagrams of a rack using every
   letter, or list the shorter words it can make. Blanks are shown in red.
-- **Speed test.** "Mesurer la vitesse" runs 34 reference positions. On the Galaxy A40 the
+- **Speed test.** "Mesurer la vitesse", in the settings, runs 34 reference positions. On the Galaxy A40 the
   engine takes 1.9 ms per move on average and 8.7 ms at worst with ODS8, and its move is
   never worse than the Python engine's.
-- **Debug mode** (bug icon on the reading screen). It keeps board photos with their
+- **Settings.** Dictionary, 50-point bonus, number of moves listed, automatic photo, light or
+  dark theme.
+- **Keep the photos read** (in the settings). The app keeps board photos with their
   corrected reading and exports them as a zip, so the CNN can be retrained on real phone
   photos (see [Retrain the tile CNN](#retrain-the-tile-cnn)).
 
@@ -41,8 +44,8 @@ The UI is in French.
 | `mobile/app/` | Flutter app (Android; the iOS project exists but is not wired to the Rust libraries yet) |
 | `mobile/rust/scrabble_core/` | Move engine: DAWG dictionary, scoring, Appel-Jacobson move generation, dictionary search, C ABI |
 | `mobile/rust/scrabble_ocr/` | Board reading: grid detection, perspective warp, cell preparation (bit-identical to the Python/OpenCV path), CNN via ONNX Runtime, dictionary correction |
-| `mobile/assets/` | Generated assets: `dict/*.dawg`, `models/cnn_ocr.onnx` + `.json` |
-| `mobile/fixtures/` | Reference cases exported from the Python engine for the Rust tests |
+| `mobile/app/assets/` | Generated assets, shipped in the APK and used by the Rust and Python tests: `*.dawg`, `cnn_ocr.onnx` + `.json`, `best_moves.json` |
+| `mobile/fixtures/` | `scoring.json`, reference scores exported from the Python engine for the Rust tests |
 | `src/scrabble/` | Python package: reference engine, OCR, CNN training, asset exports, legacy web app |
 | `dictionaries/` | Word lists (`fr_ods8.txt`, small FR/EN test lists) |
 | `models/cnn_checkpoint/` | Trained tile CNN (PyTorch) |
@@ -88,14 +91,19 @@ always built in release mode, so timings are meaningful even with `flutter run`.
 To build an APK and install it:
 
 ```bash
-flutter build apk --release --split-per-abi
-adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 Common errors (NDK not found, `cargo` not found, `libscrabble_core.so` missing) are covered
 in [`mobile/app/README.md`](mobile/app/README.md#problèmes-fréquents).
 
 ## Tests
+
+GitHub Actions (`.github/workflows/ci.yml`) runs everything below on every push to `main`
+and every pull request: the Python tests, the Rust engine and board-OCR tests (with ONNX
+Runtime), `flutter analyze` + `flutter test`, and a release APK build. The APK (arm64 + armv7) is
+kept as a build artifact for 14 days, so it can be installed with `adb install -r`.
 
 Python (Python 3.10+):
 
@@ -137,14 +145,18 @@ each square as empty (`.`), a letter (`A`-`Z`) or a blank (`?`). It is trained o
 labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos in
 `pictures/`.
 
-1. **Collect phone photos (optional).** In the app, turn on debug mode on the reading
-   screen, fix any misread squares, tap "Garder pour l'entraînement", then "Exporter" to
-   share the zip. On the PC, unzip it next to `pictures/`.
+1. **Collect phone photos (optional).** In the app, open "Prise de vue pour
+   l'entraînement" and take several views of the board during a game, from different
+   angles. Tap "Des lettres ont été posées" when tiles have been added. After the game,
+   tap one view of each board and fix its misread squares: the other views of that board
+   are labelled by the app when their reading agrees. Then share the zip with the export
+   button and unzip it on the PC. Views left unchecked are exported too, without a label;
+   the next step skips them.
 2. **Cut the photo cells.** This warps each photo, turns it upright and writes 225 cells
    per photo with a manifest:
    ```bash
-   python -m scrabble.photo_dataset                         # photos listed in pictures/labels.json
-   python -m scrabble.photo_dataset --samples path/to/export # plus the app's debug samples
+   python -m scrabble.photo_dataset --jitter 6              # photos listed in pictures/labels.json
+   python -m scrabble.photo_dataset --jitter 6 --samples path/to/scrabble_training # plus the app's photos
    ```
 3. **Train** on both sets in a single manifest:
    ```bash
@@ -158,15 +170,15 @@ labelled crops in `webdata/cnn_images_flat` plus the cells cut from the photos i
            r = json.loads(line); r["path"] = "cnn_images_photos/" + r["path"]; f.write(json.dumps(r) + "\n")
    EOF
    python -m scrabble.cnn_ocr train --manifest webdata/train_manifest.jsonl \
-       --out models/cnn_checkpoint --epochs 30 --aug-multiplier 3 --aug-degrade 0.5 --seed 7
+       --out models/cnn_checkpoint --epochs 40 --aug-degrade 0.5 --seed 7
    ```
    `--aug-degrade` adds phone-camera damage (blur, noise, low contrast, moiré) to the
    training cells, which helps a lot on real phone photos.
 4. **Export to ONNX and update the app:**
    ```bash
    python -m scrabble.export_onnx --verify-manifest webdata/cnn_manifest_flat.jsonl
-   cp mobile/assets/models/cnn_ocr.onnx mobile/assets/models/cnn_ocr.json mobile/app/assets/
    ```
+   This writes `cnn_ocr.onnx` and `cnn_ocr.json` straight into `mobile/app/assets/`.
    `--verify-manifest` checks that ONNX Runtime and PyTorch give the same predictions.
 
 The labelling and training UI of the web app (`/label`) still works for crops that come
@@ -175,11 +187,13 @@ from web app sessions.
 ### Regenerate the other mobile assets
 
 ```bash
-python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/assets/dict/fr_ods8.dawg
-python -m scrabble.dawg check mobile/assets/dict/fr_ods8.dawg dictionaries/fr_ods8.txt
-python -m scrabble.export_fixtures      # mobile/fixtures/*.json for the Rust tests
-cp mobile/assets/dict/*.dawg mobile/fixtures/best_moves.json mobile/app/assets/
+python -m scrabble.dawg build dictionaries/fr_ods8.txt mobile/app/assets/fr_ods8.dawg
+python -m scrabble.dawg check mobile/app/assets/fr_ods8.dawg dictionaries/fr_ods8.txt
+python -m scrabble.export_fixtures      # mobile/fixtures/scoring.json + mobile/app/assets/best_moves.json
 ```
+
+Every asset has a single copy, in `mobile/app/assets/`: the app, the Rust tests and the
+Python tests all read it there, so there is nothing to copy after regenerating.
 
 The DAWG is a minimal word automaton stored as a flat array of little-endian `u32`. The
 format is documented in `src/scrabble/dawg.py`.

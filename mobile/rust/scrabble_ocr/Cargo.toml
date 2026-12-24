@@ -33,3 +33,7 @@ codegen-units = 1
 [[example]]
 name = "read_board"
 required-features = ["onnx"]
+
+[[example]]
+name = "find_rack"
+required-features = ["onnx"]

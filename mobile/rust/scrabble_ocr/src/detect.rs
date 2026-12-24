@@ -1,5 +1,9 @@
 //! Automatic detection of the 15x15 grid in a photo or a camera frame.
 //!
+//! First the grid is looked for from its empty squares ([`crate::lattice`]),
+//! which copes with slanted views, tiles and clutter; steps 2 to 5 are the
+//! fallback.
+//!
 //! 1. Work on a reduced image (`work_side`, 800 px by default). The line
 //!    response is a white top-hat (gray minus a 5x5 opening): the grid's
 //!    light lines on the blue-green board.
@@ -21,6 +25,7 @@
 
 use crate::cv::{self, Inter};
 use crate::image::Img;
+use crate::lattice;
 
 /// A detected grid: corners in the input image's pixels (top-left,
 /// top-right, bottom-right, bottom-left of the grid as seen in the image)
@@ -65,7 +70,7 @@ fn reduce(img: &Img, side: usize) -> (Img, f64) {
 
 /// Board-coloured pixels: the blue-green board and its navy frame
 /// (blue and green clearly above red, not white).
-fn board_mask(rgb: &Img) -> Vec<bool> {
+pub(crate) fn board_mask(rgb: &Img) -> Vec<bool> {
     if rgb.channels < 3 {
         return vec![false; rgb.width * rgb.height];
     }
@@ -710,7 +715,7 @@ fn grid_homography(c: &[[f64; 2]; 4]) -> Option<[f64; 9]> {
     cv::get_perspective_transform(&src, &dst)
 }
 
-fn project(m: &[f64; 9], u: f64, v: f64) -> [f64; 2] {
+pub(crate) fn project(m: &[f64; 9], u: f64, v: f64) -> [f64; 2] {
     let z = m[6] * u + m[7] * v + m[8];
     [
         (m[0] * u + m[1] * v + m[2]) / z,
@@ -777,7 +782,7 @@ fn score(rd: &Ridge, c: &[[f64; 2]; 4]) -> f64 {
 
 /// Premium squares of the standard layout (the same after any rotation or
 /// mirroring of the board).
-fn is_premium(r: usize, c: usize) -> bool {
+pub(crate) fn is_premium(r: usize, c: usize) -> bool {
     // Fold onto the top-left quarter, then onto the triangle c <= r.
     let (r, c) = (r.min(14 - r), c.min(14 - c));
     let (r, c) = (r.max(c), r.min(c));
@@ -1046,67 +1051,13 @@ pub fn detect_grid(img: &Img, opts: &DetectOptions) -> Option<GridDetection> {
     let gray = cv::rgb_to_gray(&small);
     let rd = ridge(&gray);
     lap("reduce+ridge");
-    // The outline needs no precision: find it at half resolution.
-    let half = cv::resize(
-        &small,
-        (small.width / 2).max(1),
-        (small.height / 2).max(1),
-        Inter::Area,
-    );
-    let outline = board_outline(&half).map(|o| {
-        o.map(|p| {
-            [
-                p[0] * small.width as f64 / half.width as f64,
-                p[1] * small.height as f64 / half.height as f64,
-            ]
-        })
-    });
-    lap("outline");
-    if debug {
-        eprintln!("outline {outline:.0?}");
-    }
-    let mask = outline.as_ref().map(|o| allowed_mask(o, rd.w, rd.h, 1.03));
-    // Blur about a tenth of a cell (cells are ~20 px on an 800 px image).
-    let small_work = rd.w.max(rd.h) < 700;
-    let soft = soften(&rd, if small_work { 1 } else { 2 });
-    // `structural`: also try moving whole sides by one cell (the Hough
-    // start can be off by a line; the outline start is not).
-    let try_start = |q: [[f64; 2]; 4], allowed: Option<Vec<bool>>, structural: bool| {
-        // Coarse search on a blurred response (wider basin), then sharp.
-        let soft = Ridge {
-            allowed,
-            ..soft.clone()
-        };
-        let (c, _) = refine(&soft, q, &[4.0, 2.0, 1.0], structural);
-        let (c, sc) = refine_corners(&rd, c, &[1.0, 0.5]);
-        let (c, sc) = fix_shift(&rd, &small, c, sc);
-        if debug {
-            eprintln!("start {q:.1?} -> {c:.1?} score {sc:.2}");
-        }
-        (c, sc)
+    let squares = grid_from_squares(&small, &rd);
+    lap("lattice");
+    let (mut c, mut sc) = match squares {
+        Some(found) => found,
+        None => grid_from_lines(&small, &rd, debug)?,
     };
-    let mut best = outline
-        .as_ref()
-        .and_then(|o| grid_in_outline(&small, o))
-        .map(|q| try_start(q, mask, false));
-    lap("outline grid");
-    // Hough lines when the board's colour did not give a clear grid.
-    // Thin lines respond less on a smaller image.
-    let good = if small_work {
-        0.75 * GOOD_WORK_SCORE
-    } else {
-        GOOD_WORK_SCORE
-    };
-    if best.is_none_or(|b| b.1 < good) {
-        if let Some(r) = initial_quad(&rd).map(|q| try_start(q, None, true)) {
-            if best.is_none_or(|b| r.1 > b.1) {
-                best = Some(r);
-            }
-        }
-        lap("hough grid");
-    }
     lap("refine");
-    let (mut c, mut sc) = best?;
     let mut scale = s;
     if let Some(fine) = opts.fine_side {
         if fine > opts.work_side && img.width.max(img.height) > opts.work_side {
@@ -1127,6 +1078,78 @@ pub fn detect_grid(img: &Img, opts: &DetectOptions) -> Option<GridDetection> {
     let corners =
         clockwise_from_top_left(std::array::from_fn(|i| [c[i][0] / scale, c[i][1] / scale]));
     Some(GridDetection { corners, score: sc })
+}
+
+/// The grid from its empty squares ([`lattice::find`]), then set on its lines.
+fn grid_from_squares(small: &Img, rd: &Ridge) -> Option<([[f64; 2]; 4], f64)> {
+    let q = lattice::find(small, &rd.raw)?;
+    let found = refine_corners(rd, q, &[1.0, 0.5]);
+    if std::env::var_os("DETECT_DEBUG").is_some() {
+        eprintln!("lattice {q:.1?} -> {:.1?} score {:.2}", found.0, found.1);
+    }
+    (found.1 >= MIN_SCORE).then_some(found)
+}
+
+/// The grid from the outline of the board and its long lines, for the photos
+/// where [`lattice::find`] sees too few empty squares.
+fn grid_from_lines(small: &Img, rd: &Ridge, debug: bool) -> Option<([[f64; 2]; 4], f64)> {
+    // The outline needs no precision: find it at half resolution.
+    let half = cv::resize(
+        small,
+        (small.width / 2).max(1),
+        (small.height / 2).max(1),
+        Inter::Area,
+    );
+    let outline = board_outline(&half).map(|o| {
+        o.map(|p| {
+            [
+                p[0] * small.width as f64 / half.width as f64,
+                p[1] * small.height as f64 / half.height as f64,
+            ]
+        })
+    });
+    if debug {
+        eprintln!("outline {outline:.0?}");
+    }
+    let mask = outline.as_ref().map(|o| allowed_mask(o, rd.w, rd.h, 1.03));
+    // Blur about a tenth of a cell (cells are ~20 px on an 800 px image).
+    let small_work = rd.w.max(rd.h) < 700;
+    let soft = soften(rd, if small_work { 1 } else { 2 });
+    // `structural`: also try moving whole sides by one cell (the Hough
+    // start can be off by a line; the outline start is not).
+    let try_start = |q: [[f64; 2]; 4], allowed: Option<Vec<bool>>, structural: bool| {
+        // Coarse search on a blurred response (wider basin), then sharp.
+        let soft = Ridge {
+            allowed,
+            ..soft.clone()
+        };
+        let (c, _) = refine(&soft, q, &[4.0, 2.0, 1.0], structural);
+        let (c, sc) = refine_corners(rd, c, &[1.0, 0.5]);
+        let (c, sc) = fix_shift(rd, small, c, sc);
+        if debug {
+            eprintln!("start {q:.1?} -> {c:.1?} score {sc:.2}");
+        }
+        (c, sc)
+    };
+    let mut best = outline
+        .as_ref()
+        .and_then(|o| grid_in_outline(small, o))
+        .map(|q| try_start(q, mask, false));
+    // Hough lines when the board's colour did not give a clear grid.
+    // Thin lines respond less on a smaller image.
+    let good = if small_work {
+        0.75 * GOOD_WORK_SCORE
+    } else {
+        GOOD_WORK_SCORE
+    };
+    if best.is_none_or(|b| b.1 < good) {
+        if let Some(r) = initial_quad(rd).map(|q| try_start(q, None, true)) {
+            if best.is_none_or(|b| r.1 > b.1) {
+                best = Some(r);
+            }
+        }
+    }
+    best
 }
 
 /// Corners in clockwise order on screen (y down), starting from the one
@@ -1159,14 +1182,19 @@ pub fn grid_score(img: &Img, corners: &[[f64; 2]; 4], work_side: usize) -> f64 {
     )
 }
 
-/// Follow a grid from one camera frame to the next: start from `previous`
-/// (corners in `img` pixels, e.g. the last frame's result) and only refine
-/// it, which is several times faster than [`detect_grid`]. Returns `None`
+/// Follow a grid from one camera frame to the next: found again from its empty
+/// squares, or, when too few are seen, by refining `previous` (corners in
+/// `img` pixels, e.g. the last frame's result). Returns `None`
 /// when the grid is lost (weak lines, or premium squares out of place), so
 /// that the caller searches the whole frame again.
 pub fn track_grid(img: &Img, previous: &[[f64; 2]; 4], work_side: usize) -> Option<GridDetection> {
     let (small, s) = reduce(img, work_side);
     let rd = ridge(&cv::rgb_to_gray(&small));
+    // The empty squares give the grid without the previous frame, and faster.
+    if let Some((c, sc)) = grid_from_squares(&small, &rd) {
+        let corners = clockwise_from_top_left(c.map(|p| [p[0] / s, p[1] / s]));
+        return Some(GridDetection { corners, score: sc });
+    }
     let small_work = rd.w.max(rd.h) < 700;
     let soft = soften(&rd, if small_work { 1 } else { 2 });
     let mut start: [[f64; 2]; 4] =

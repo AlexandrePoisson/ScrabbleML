@@ -2,6 +2,9 @@
 // grid is drawn over the preview. When the grid holds still for about a
 // second, a full-resolution photo is taken and returned (XFile) to the
 // caller, which reads it like a picked photo.
+//
+// Shooting mode ([LiveCameraPage.onPhoto]): the camera stays open and every
+// press on the button hands over one more photo, grid found or not.
 
 import 'dart:async';
 
@@ -10,9 +13,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ocr.dart';
+import 'settings.dart';
 
 class LiveCameraPage extends StatefulWidget {
-  const LiveCameraPage({super.key});
+  const LiveCameraPage({super.key, this.onPhoto, this.onNewBoard});
+
+  /// Shooting mode: called with every photo, which is then its to delete.
+  final Future<void> Function(XFile photo)? onPhoto;
+
+  /// Shooting mode: tiles were added, the next photos show another board.
+  final VoidCallback? onNewBoard;
 
   @override
   State<LiveCameraPage> createState() => _LiveCameraPageState();
@@ -23,7 +33,11 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   String? _error;
   bool _detecting = false;
   bool _capturing = false;
-  bool _autoCapture = true;
+  late bool _autoCapture = widget.onPhoto == null && settings.autoCapture;
+
+  /// Photos taken in shooting mode: in all, and of the current board.
+  int _taken = 0;
+  int _takenOfBoard = 0;
 
   /// Last detections, corners normalised to the displayed (portrait)
   /// preview: 0..1 in both axes. null entries: no board in that frame.
@@ -100,7 +114,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
         .detect(frame, previous: _previous)
         .then((d) {
           if (!mounted) return;
-          final corners = d == null ? null : [for (final c in d.corners) _toDisplay(c, img.width, img.height, sensor)];
+          final corners = d == null ? null : [for (final c in d.corners) frameToDisplay(c, img.width, img.height, sensor)];
           _previous = d?.corners;
           setState(() {
             _lastMs = d == null ? 0 : d.micros ~/ 1000;
@@ -115,18 +129,6 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
           if (mounted) setState(() => _error = 'Erreur de détection : $e');
         })
         .whenComplete(() => _detecting = false);
-  }
-
-  /// Sensor pixel -> 0..1 on the portrait preview (the frame turned by the
-  /// sensor orientation, clockwise).
-  static Offset _toDisplay((double, double) p, int w, int h, int sensor) {
-    final (x, y) = p;
-    return switch (sensor) {
-      90 => Offset((h - y) / h, x / w),
-      180 => Offset((w - x) / w, (h - y) / h),
-      270 => Offset(y / h, (w - x) / w),
-      _ => Offset(x / w, y / h),
-    };
   }
 
   /// The last 3 frames all found the board, and no corner moved more than
@@ -148,8 +150,23 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
     try {
       if (c.value.isStreamingImages) await c.stopImageStream();
       final file = await c.takePicture();
-      if (mounted) Navigator.pop(context, file);
+      final onPhoto = widget.onPhoto;
+      if (onPhoto == null) {
+        if (mounted) Navigator.pop(context, file);
+        return;
+      }
+      await onPhoto(file);
+      if (!mounted) return;
+      _recent.clear();
+      setState(() {
+        _taken++;
+        _takenOfBoard++;
+        _shown = null;
+        _capturing = false;
+      });
+      await c.startImageStream(_onFrame);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = 'Photo impossible : $e';
         _capturing = false;
@@ -168,17 +185,19 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
         : _autoCapture
         ? 'Plateau ${_lastTracked ? 'suivi' : 'trouvé'} ($_lastMs ms) : ne bouge plus'
         : 'Plateau ${_lastTracked ? 'suivi' : 'trouvé'} ($_lastMs ms)';
+    final series = widget.onPhoto != null;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Caméra'),
+        title: Text(series ? 'Prise de vue ($_taken)' : 'Caméra'),
         actions: [
-          Row(
-            children: [
-              const Text('Auto'),
-              Switch(value: _autoCapture, onChanged: (v) => setState(() => _autoCapture = v)),
-            ],
-          ),
+          if (!series)
+            Row(
+              children: [
+                const Text('Auto'),
+                Switch(value: _autoCapture, onChanged: (v) => setState(() => _autoCapture = v)),
+              ],
+            ),
         ],
       ),
       body: SafeArea(
@@ -202,7 +221,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
                           fit: StackFit.expand,
                           children: [
                             CameraPreview(c),
-                            if (shown != null) CustomPaint(painter: _QuadPainter(shown, _stable())),
+                            if (shown != null) CustomPaint(painter: QuadPainter(shown, _stable())),
                           ],
                         ),
                       ),
@@ -213,8 +232,11 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(status, style: const TextStyle(color: Colors.white)),
+                          child: series
+                              ? _seriesInfo(shown != null)
+                              : Text(status, style: const TextStyle(color: Colors.white)),
                         ),
+                        const SizedBox(width: 12),
                         FloatingActionButton(onPressed: _capturing ? null : _capture, child: const Icon(Icons.camera)),
                       ],
                     ),
@@ -224,10 +246,54 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
       ),
     );
   }
+
+  Widget _seriesInfo(bool found) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          _capturing
+              ? 'Photo…'
+              : '$_takenOfBoard vue(s) de ce plateau${found ? ', grille trouvée' : ''}. '
+                    'Change d\'angle et de distance entre deux photos.',
+          style: const TextStyle(color: Colors.white),
+        ),
+        TextButton.icon(
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.lightGreenAccent,
+            disabledForegroundColor: Colors.white38,
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: _capturing || _takenOfBoard == 0
+              ? null
+              : () {
+                  widget.onNewBoard?.call();
+                  setState(() => _takenOfBoard = 0);
+                },
+          icon: const Icon(Icons.extension_rounded),
+          label: const Text('Des lettres ont été posées'),
+        ),
+      ],
+    );
+  }
 }
 
-class _QuadPainter extends CustomPainter {
-  _QuadPainter(this.corners, this.stable);
+/// Sensor pixel -> 0..1 on the portrait preview (the frame turned by the
+/// sensor orientation, clockwise).
+Offset frameToDisplay((double, double) p, int w, int h, int sensor) {
+  final (x, y) = p;
+  return switch (sensor) {
+    90 => Offset((h - y) / h, x / w),
+    180 => Offset((w - x) / w, (h - y) / h),
+    270 => Offset(y / h, (w - x) / w),
+    _ => Offset(x / w, y / h),
+  };
+}
+
+/// Four corners (0..1 on the preview) and the lines between them.
+class QuadPainter extends CustomPainter {
+  QuadPainter(this.corners, this.stable);
   final List<Offset> corners;
   final bool stable;
 
@@ -245,5 +311,5 @@ class _QuadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QuadPainter old) => true;
+  bool shouldRepaint(QuadPainter old) => true;
 }

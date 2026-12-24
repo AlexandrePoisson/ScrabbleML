@@ -65,6 +65,30 @@ typedef _DetectYuvD = Pointer<Utf8> Function(
   int,
   Pointer<Double>,
 );
+typedef _FindRackC = Pointer<Utf8> Function(
+  Pointer<Void>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+  Uint32,
+);
+typedef _FindRackD = Pointer<Utf8> Function(
+  Pointer<Void>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  Pointer<Uint8>,
+  int,
+  int,
+  int,
+  int,
+  int,
+  int,
+);
 typedef _SetDictC = Bool Function(Pointer<Void>, Pointer<Uint8>, IntPtr);
 typedef _SetDictD = bool Function(Pointer<Void>, Pointer<Uint8>, int);
 typedef _StrFreeC = Void Function(Pointer<Utf8>);
@@ -131,12 +155,16 @@ class BoardReading {
 
 /// What the OCR read on the rack.
 class RackReading {
-  RackReading(this.letters, this.probs, this.micros);
+  RackReading(this.letters, this.probs, this.micros, [this.corners = const []]);
 
   /// Tiles left to right, '?' for a blank.
   final String letters;
   final List<double> probs;
   final int micros;
+
+  /// Around the tiles in photo or frame pixels, when the OCR found them by
+  /// itself ([RackFinder]).
+  final List<(double, double)> corners;
 }
 
 /// Decoded photo: RGBA pixels as the platform decoded them.
@@ -147,7 +175,7 @@ class RgbaPhoto {
   final int height;
 }
 
-/// The model files shipped as assets (mobile/assets/models).
+/// The model files shipped as assets (mobile/app/assets).
 class OcrModel {
   OcrModel(this.onnx, this.json, [this.dictionary]);
   final Uint8List onnx;
@@ -428,6 +456,131 @@ class FrameDetector {
           malloc.free(p);
         }
         if (prevPtr != nullptr) malloc.free(prevPtr);
+      }
+    });
+  }
+}
+
+/// Finds the rack in camera frames and reads it, in one long-lived background
+/// isolate that keeps the model loaded.
+class RackFinder {
+  RackFinder._(this._requests, this._replies);
+
+  final SendPort _requests;
+  final ReceivePort _replies;
+  final _queue = <Completer<RackReading?>>[];
+
+  static Future<RackFinder> start(OcrModel model) async {
+    final replies = ReceivePort();
+    await Isolate.spawn(_worker, (
+      replies.sendPort,
+      TransferableTypedData.fromList([model.onnx]),
+      model.json,
+    ));
+    final events = replies.asBroadcastStream();
+    final first = await events.first;
+    if (first is! SendPort) {
+      replies.close();
+      throw OcrException('$first');
+    }
+    final finder = RackFinder._(first, replies);
+    events.listen((msg) {
+      if (finder._queue.isEmpty) return;
+      final c = finder._queue.removeAt(0);
+      if (msg is String) {
+        c.completeError(OcrException(msg));
+      } else {
+        c.complete(msg as RackReading?);
+      }
+    });
+    return finder;
+  }
+
+  /// The rack in a frame, corners in frame pixels; null when there is none.
+  /// [rotation]: clockwise turn that shows the frame upright (the camera's
+  /// sensor orientation).
+  Future<RackReading?> find(YuvFrame f, {required int rotation}) {
+    final c = Completer<RackReading?>();
+    _queue.add(c);
+    _requests.send([
+      TransferableTypedData.fromList([f.y]),
+      TransferableTypedData.fromList([f.u]),
+      TransferableTypedData.fromList([f.v]),
+      [f.width, f.height, f.yRowStride, f.uvRowStride, f.uvPixelStride, rotation],
+    ]);
+    return c.future;
+  }
+
+  void dispose() {
+    // The isolate frees the model after the frame it is reading, and exits.
+    _requests.send(null);
+    _replies.close();
+    for (final c in _queue) {
+      c.complete(null);
+    }
+    _queue.clear();
+  }
+
+  static void _worker((SendPort, TransferableTypedData, String) args) {
+    final (replies, onnx, json) = args;
+    final Pointer<Void> ocr;
+    final DynamicLibrary lib;
+    try {
+      lib = openScrabbleOcr();
+      final bytes = onnx.materialize().asUint8List();
+      final model = malloc<Uint8>(bytes.length);
+      final info = json.toNativeUtf8();
+      model.asTypedList(bytes.length).setAll(0, bytes);
+      ocr = lib.lookupFunction<_NewC, _NewD>('scrabble_ocr_new')(model, bytes.length, info, nullptr);
+      malloc.free(model);
+      malloc.free(info);
+      if (ocr == nullptr) throw OcrException('impossible de charger le modèle OCR (ONNX Runtime absent ?)');
+    } catch (e) {
+      replies.send('$e');
+      return;
+    }
+    final find = lib.lookupFunction<_FindRackC, _FindRackD>('scrabble_ocr_find_rack_yuv420');
+    final free = lib.lookupFunction<_FreeC, _FreeD>('scrabble_ocr_free');
+    final strFree = lib.lookupFunction<_StrFreeC, _StrFreeD>('scrabble_ocr_string_free');
+    final requests = ReceivePort();
+    replies.send(requests.sendPort);
+    requests.listen((msg) {
+      if (msg == null) {
+        free(ocr);
+        requests.close();
+        return;
+      }
+      final m = msg as List;
+      final bytes = [for (var i = 0; i < 3; i++) (m[i] as TransferableTypedData).materialize().asUint8List()];
+      final dims = (m[3] as List).cast<int>();
+      final ptrs = [for (final b in bytes) malloc<Uint8>(b.length)];
+      Pointer<Utf8> out = nullptr;
+      try {
+        for (var i = 0; i < 3; i++) {
+          ptrs[i].asTypedList(bytes[i].length).setAll(0, bytes[i]);
+        }
+        out = find(ocr, ptrs[0], ptrs[1], ptrs[2], dims[0], dims[1], dims[2], dims[3], dims[4], dims[5]);
+        if (out == nullptr) throw OcrException('erreur interne OCR');
+        final j = jsonDecode(out.toDartString()) as Map<String, dynamic>;
+        if (j['ok'] != true) {
+          if (j['error'] != 'no rack') throw OcrException(j['error'] as String? ?? 'erreur OCR');
+          replies.send(null);
+          return;
+        }
+        List<double> doubles(String key) => [for (final v in j[key] as List) (v as num).toDouble()];
+        final c = doubles('corners');
+        replies.send(
+          RackReading(j['letters'] as String, doubles('probs'), j['micros'] as int, [
+            for (var i = 0; i < 4; i++) (c[2 * i], c[2 * i + 1]),
+          ]),
+        );
+      } catch (e) {
+        replies.send('$e');
+      } finally {
+        if (out != nullptr) strFree(out);
+        for (final p in ptrs) {
+          malloc.free(p);
+        }
       }
     });
   }

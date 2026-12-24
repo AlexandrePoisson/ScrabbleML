@@ -66,7 +66,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
     final theme = Theme.of(context);
     final res = _result;
     return Scaffold(
-      appBar: AppBar(title: Text('Dictionnaire · ${widget.dictName}')),
+      appBar: AppBar(title: const Text('Dictionnaire')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -94,7 +94,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 enableSuggestions: false,
                 decoration: InputDecoration(
                   labelText: _hint,
-                  suffixIcon: IconButton(icon: const Icon(Icons.search), onPressed: _run),
+                  suffixIcon: IconButton(icon: const Icon(Icons.search_rounded), onPressed: _run),
                 ),
                 onChanged: (_) => _run(),
                 onSubmitted: (_) => _run(),
@@ -103,11 +103,12 @@ class _DictionaryPageState extends State<DictionaryPage> {
               if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
               if (_checked != null && _valid != null)
                 Card(
-                  color: _valid! ? Colors.green.shade100 : Colors.red.shade100,
+                  color: _valid! ? Colors.green.shade100 : Colors.red.shade100, // light in both themes
                   child: ListTile(
-                    leading: Icon(_valid! ? Icons.check_circle : Icons.cancel,
+                    leading: Icon(_valid! ? Icons.check_circle_rounded : Icons.cancel_rounded,
                         color: _valid! ? Colors.green.shade800 : Colors.red.shade800),
-                    title: Text(_checked!, style: theme.textTheme.titleLarge),
+                    textColor: Colors.black87,
+                    title: Text(_checked!, style: theme.textTheme.titleLarge?.copyWith(color: Colors.black87)),
                     subtitle: Text(_valid! ? 'Valide dans ${widget.dictName}' : 'Absent de ${widget.dictName}'),
                   ),
                 ),
@@ -149,7 +150,7 @@ class _WordTile extends StatelessWidget {
         for (final ch in word.split(''))
           TextSpan(
             text: ch.toUpperCase(),
-            style: ch == ch.toLowerCase() ? base.copyWith(color: Colors.red.shade700) : base,
+            style: ch == ch.toLowerCase() ? base.copyWith(color: Theme.of(context).colorScheme.error) : base,
           ),
       ])),
       trailing: Text('${word.length}'),

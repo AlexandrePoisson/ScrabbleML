@@ -10,10 +10,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'camera_page.dart';
 import 'ocr.dart';
+import 'photo.dart';
+import 'settings.dart';
+import 'shot_labeler.dart';
 import 'training_store.dart';
 
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key});
+  const ScanPage({super.key, this.shot});
+
+  /// Check this view of the shooting mode instead of reading a new photo:
+  /// the page saves its label and returns the checked board.
+  final Shot? shot;
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -35,6 +42,13 @@ class _ScanPageState extends State<ScanPage> {
   Set<int> _doubtful = const {}; // squares of words not in the dictionary
 
   @override
+  void initState() {
+    super.initState();
+    final shot = widget.shot;
+    if (shot != null) _load(XFile(shot.photo.path));
+  }
+
+  @override
   void dispose() {
     _image?.dispose();
     super.dispose();
@@ -51,9 +65,6 @@ class _ScanPageState extends State<ScanPage> {
     if (file != null) await _load(file);
   }
 
-  /// About the resolution of the photos the CNN was trained on.
-  static const _maxSide = 2016;
-
   Future<void> _load(XFile file) async {
     setState(() {
       _busy = true;
@@ -62,22 +73,8 @@ class _ScanPageState extends State<ScanPage> {
       _rows = null;
     });
     try {
-      final bytes = await file.readAsBytes();
-      // Decode (EXIF orientation applied by the platform codec), reduced
-      // so that the longest side is at most _maxSide.
-      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      final codec = await ui.instantiateImageCodecWithSize(
-        buffer,
-        getTargetSize: (w, h) {
-          final m = w > h ? w : h;
-          if (m <= _maxSide) return ui.TargetImageSize(width: w, height: h);
-          return ui.TargetImageSize(width: (w * _maxSide / m).round(), height: (h * _maxSide / m).round());
-        },
-      );
-      final frame = await codec.getNextFrame();
-      final image = frame.image;
-      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final photo = RgbaPhoto(data!.buffer.asUint8List(), image.width, image.height);
+      final (image, photo) = await decodePhoto(await file.readAsBytes());
+      if (!mounted) return image.dispose();
       _image?.dispose();
       setState(() {
         _image = image;
@@ -86,9 +83,9 @@ class _ScanPageState extends State<ScanPage> {
       });
       await _detect();
     } catch (e) {
-      setState(() => _status = 'Erreur : $e');
+      if (mounted) setState(() => _status = 'Erreur : $e');
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -107,6 +104,7 @@ class _ScanPageState extends State<ScanPage> {
     });
     try {
       final d = await detectGrid(photo);
+      if (!mounted) return;
       setState(() {
         if (d == null) {
           _status = 'Plateau non trouvé : place les 4 coins à la main.';
@@ -118,9 +116,9 @@ class _ScanPageState extends State<ScanPage> {
         }
       });
     } catch (e) {
-      setState(() => _status = 'Erreur : $e');
+      if (mounted) setState(() => _status = 'Erreur : $e');
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -135,6 +133,12 @@ class _ScanPageState extends State<ScanPage> {
       final model = _model ??= await OcrModel.load();
       final r =
           await readPhoto(model, photo, [for (final c in _corners) (c.dx, c.dy)], OcrTarget.board) as BoardReading;
+      // Another view of the same board has been checked: only this one's
+      // corners are left to check.
+      final shot = widget.shot;
+      final known = shot == null ? null : await TrainingStore.boardOf(shot.position);
+      final same = known != null && sameBoard(r.rows, known);
+      if (!mounted) return;
       final unsure = r.probs.where((p) => p < 0.8).length;
       setState(() {
         _reading = r;
@@ -149,11 +153,20 @@ class _ScanPageState extends State<ScanPage> {
         final doubtful = r.doubtful.isEmpty ? '' : ' Mots hors dictionnaire en rouge.';
         _status =
             'Lu en ${(r.micros / 1000).round()} ms.$turned$fixed$doubtful $unsure case(s) incertaine(s) en orange.';
+        if (same) {
+          _rows = known;
+          _probs = List.filled(225, 1.0);
+          _fixed = const {};
+          _doubtful = const {};
+          _status = 'Plateau repris d\'une vue déjà vérifiée.';
+        } else if (known != null) {
+          _status = 'Ce plateau diffère d\'une vue déjà vérifiée : relis chaque lettre. ${_status!}';
+        }
       });
     } catch (e) {
-      setState(() => _status = 'Erreur : $e');
+      if (mounted) setState(() => _status = 'Erreur : $e');
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -213,7 +226,7 @@ class _ScanPageState extends State<ScanPage> {
     });
   }
 
-  /// The reading as the CNN gave it, turned like [_rows] (for the debug
+  /// The reading as the CNN gave it, turned like [_rows] (for the training
   /// sample's "read" field): same turns applied to the original rows.
   int _userTurns = 0;
 
@@ -247,6 +260,27 @@ class _ScanPageState extends State<ScanPage> {
       setState(() => _status = 'Enregistré ($name). $n photo(s) gardée(s) pour l\'entraînement.');
     } catch (e) {
       setState(() => _status = 'Erreur d\'enregistrement : $e');
+    }
+  }
+
+  /// Save the checked board as the label of [ScanPage.shot].
+  Future<void> _saveShot() async {
+    final reading = _reading, photo = _photo, rows = _rows;
+    if (reading == null || photo == null || rows == null) return;
+    try {
+      await TrainingStore.saveLabel(
+        widget.shot!,
+        width: photo.width,
+        height: photo.height,
+        corners: [for (final c in _corners) (c.dx, c.dy)],
+        readRows: _turnRows(reading.read, _userTurns),
+        rows: rows,
+        probs: _probs!,
+        turns: reading.turns + _userTurns,
+      );
+      if (mounted) Navigator.pop(context, rows);
+    } catch (e) {
+      if (mounted) setState(() => _status = 'Erreur d\'enregistrement : $e');
     }
   }
 
@@ -293,41 +327,44 @@ class _ScanPageState extends State<ScanPage> {
     final image = _image;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lire le plateau'),
-        actions: [
-          IconButton(
-            tooltip: TrainingStore.debugMode ? 'Mode debug activé' : 'Mode debug',
-            icon: Icon(Icons.bug_report, color: TrainingStore.debugMode ? Colors.orange : null),
-            onPressed: () => setState(() => TrainingStore.debugMode = !TrainingStore.debugMode),
-          ),
-          if (TrainingStore.debugMode)
-            IconButton(tooltip: 'Exporter les photos gardées', icon: const Icon(Icons.ios_share), onPressed: _export),
-          IconButton(
-            tooltip: 'Prendre une photo',
-            icon: const Icon(Icons.photo_camera),
-            onPressed: _busy ? null : () => _pick(ImageSource.camera),
-          ),
-          IconButton(
-            tooltip: 'Choisir une photo',
-            icon: const Icon(Icons.photo_library),
-            onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-          ),
-        ],
+        title: Text(widget.shot == null ? 'Lire le plateau' : 'Vérifier la vue'),
+        actions: widget.shot != null
+            ? null
+            : [
+                if (settings.keepPhotos)
+                  IconButton(
+                    tooltip: 'Exporter les photos gardées',
+                    icon: const Icon(Icons.ios_share_rounded),
+                    onPressed: _export,
+                  ),
+                IconButton(
+                  tooltip: 'Prendre une photo',
+                  icon: const Icon(Icons.photo_camera_rounded),
+                  onPressed: _busy ? null : () => _pick(ImageSource.camera),
+                ),
+                IconButton(
+                  tooltip: 'Choisir une photo',
+                  icon: const Icon(Icons.photo_library_rounded),
+                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+                ),
+              ],
       ),
       body: SafeArea(
-        child: image == null
+        child: image == null && widget.shot != null
+            ? Center(child: _busy ? const CircularProgressIndicator() : Text(_status ?? ''))
+            : image == null
             ? Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     FilledButton.icon(
-                      icon: const Icon(Icons.photo_camera),
+                      icon: const Icon(Icons.photo_camera_rounded),
                       label: const Text('Prendre une photo du plateau'),
                       onPressed: _busy ? null : () => _pick(ImageSource.camera),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.photo_library),
+                      icon: const Icon(Icons.photo_library_rounded),
                       label: const Text('Choisir dans la galerie'),
                       onPressed: _busy ? null : () => _pick(ImageSource.gallery),
                     ),
@@ -453,17 +490,20 @@ class _ScanPageState extends State<ScanPage> {
             alignment: WrapAlignment.end,
             children: [
               OutlinedButton(onPressed: () => setState(() => _rows = null), child: const Text('Revoir les coins')),
-              OutlinedButton.icon(onPressed: _turn, icon: const Icon(Icons.rotate_right), label: const Text('Tourner')),
-              if (TrainingStore.debugMode)
+              OutlinedButton.icon(onPressed: _turn, icon: const Icon(Icons.rotate_right_rounded), label: const Text('Tourner')),
+              if (settings.keepPhotos && widget.shot == null)
                 OutlinedButton.icon(
                   onPressed: _saveSample,
-                  icon: const Icon(Icons.save_alt),
+                  icon: const Icon(Icons.save_alt_rounded),
                   label: const Text('Garder pour l\'entraînement'),
                 ),
-              FilledButton(
-                onPressed: _reading == null ? null : () => Navigator.pop(context, rows),
-                child: const Text('Utiliser ce plateau'),
-              ),
+              if (widget.shot != null)
+                FilledButton(onPressed: _saveShot, child: const Text('Tout est juste, enregistrer'))
+              else
+                FilledButton(
+                  onPressed: _reading == null ? null : () => Navigator.pop(context, rows),
+                  child: const Text('Utiliser ce plateau'),
+                ),
             ],
           ),
         ),
