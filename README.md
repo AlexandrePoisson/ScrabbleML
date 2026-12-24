@@ -19,17 +19,19 @@ the APK. It has been tested on a Samsung Galaxy A40 (Android 11, arm64).
   whether a square is empty or occupied, and the dictionary corrects letters so that the
   words on the board are valid. Touch any square to fix it.
 - **Best move.** Type the rack (`?` = blank), or read it with the camera button next to the
-  field, to get the 10 best moves with their scores
+  field, to get the best moves with their scores
   and positions, preview a move on the board, and play it. The engine finds parallel plays
   and hooks, and adds the 50-point bonus for playing all 7 tiles. Dictionaries: French
   ODS8 (402,325 words) and a small English test list.
 - **Dictionary mode.** Check whether a word is valid, search a pattern (`?` = one letter,
   `*` = any letters, e.g. `Z?UK`, `*ZOUKS`), list the anagrams of a rack using every
   letter, or list the shorter words it can make. Blanks are shown in red.
-- **Speed test.** "Mesurer la vitesse" runs 34 reference positions. On the Galaxy A40 the
+- **Speed test.** "Mesurer la vitesse", in the settings, runs 34 reference positions. On the Galaxy A40 the
   engine takes 1.9 ms per move on average and 8.7 ms at worst with ODS8, and its move is
   never worse than the Python engine's.
-- **Debug mode** (bug icon on the reading screen). It keeps board photos with their
+- **Settings.** Dictionary, 50-point bonus, number of moves listed, automatic photo, light or
+  dark theme.
+- **Keep the photos read** (in the settings). The app keeps board photos with their
   corrected reading and exports them as a zip, so the CNN can be retrained on real phone
   photos (see [Retrain the tile CNN](#retrain-the-tile-cnn)).
 

@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:scrabbleml/game.dart';
 import 'package:scrabbleml/main.dart';
 import 'package:scrabbleml/ocr.dart';
 import 'package:scrabbleml/rack_camera_page.dart';
@@ -48,7 +49,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const ScrabbleApp());
+    game.rack = 'EIRRLSB';
+    addTearDown(game.clear);
+    await tester.pumpWidget(const MaterialApp(home: GamePage()));
     final field = tester.getRect(find.widgetWithText(TextField, 'EIRRLSB'));
     final button = tester.getRect(find.byTooltip('Lire le chevalet avec la caméra'));
     expect(button.left, greaterThanOrEqualTo(field.right));

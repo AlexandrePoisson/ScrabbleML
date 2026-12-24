@@ -133,14 +133,14 @@ class _TrainingPageState extends State<TrainingPage> {
         actions: [
           IconButton(
             tooltip: 'Exporter',
-            icon: const Icon(Icons.ios_share),
+            icon: const Icon(Icons.ios_share_rounded),
             onPressed: _busy || shots == null || shots.isEmpty ? null : _export,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _busy ? null : _shoot,
-        icon: const Icon(Icons.add_a_photo),
+        icon: const Icon(Icons.add_a_photo_rounded),
         label: const Text('Prendre des vues'),
       ),
       body: SafeArea(
@@ -188,7 +188,7 @@ class _TrainingPageState extends State<TrainingPage> {
               child: CircleAvatar(
                 radius: 12,
                 backgroundColor: ready ? Colors.green : Colors.orange,
-                child: Icon(ready ? Icons.check : Icons.edit, size: 16, color: Colors.white),
+                child: Icon(ready ? Icons.check_rounded : Icons.edit_rounded, size: 16, color: Colors.white),
               ),
             ),
           ],
