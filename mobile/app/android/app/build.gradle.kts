@@ -30,9 +30,13 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Only the ABIs the Rust libraries are built for (the ONNX Runtime
-        // AAR also ships x86 and x86_64).
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        // AAR also ships x86 and x86_64). Not with `flutter build apk
+        // --split-per-abi`: Gradle refuses ndk abiFilters next to ABI splits
+        // (the split APKs already hold one ABI each; install the arm64 one).
+        if (!project.hasProperty("split-per-abi")) {
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
     }
 
