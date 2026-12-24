@@ -7,6 +7,7 @@ use ort::environment::Environment;
 use ort::session::Session;
 use ort::value::Tensor;
 
+use crate::rack::{self, RackReading};
 use crate::{BoardReading, Cell, Img, OcrError, OcrOptions};
 
 fn model_err(e: impl std::fmt::Display) -> OcrError {
@@ -325,7 +326,150 @@ impl BoardOcr {
             .filter(|c| c.label != '.' && c.prob >= opts.min_confidence)
             .collect())
     }
+
+    /// Find the rack in `photo` and read its tiles (see [`crate::rack`]).
+    /// `right` is the direction of the viewer's right in the photo: [1, 0]
+    /// for an upright photo, something else for a camera frame in the
+    /// sensor's orientation. `None` when nothing reads like tiles.
+    pub fn find_rack(
+        &mut self,
+        photo: &Img,
+        right: [f64; 2],
+        opts: &OcrOptions,
+    ) -> Result<Option<RackReading>, OcrError> {
+        let mut found: Vec<(f64, RackReading)> = Vec::new();
+        let mut best = f64::NEG_INFINITY;
+        for row in rack::find_rows(photo, right).iter().take(MAX_ROWS) {
+            // Rows come with the most promising first: the rest cannot win,
+            // nor vote.
+            if row.best_score() < best - VOTE_MARGIN {
+                break;
+            }
+            // Upright for the viewer, unless the phone is held sideways: then
+            // both ways are tried.
+            let ways = if row.level > 0.7 {
+                vec![row.clone()]
+            } else {
+                vec![row.clone(), row.turned()]
+            };
+            for row in ways {
+                let Some(strip) = row.strip(photo) else {
+                    continue;
+                };
+                // Of the cuts of a row, the one whose letters read best.
+                let mut read: Option<(f64, f64, Vec<Cell>)> = None;
+                for cut in row.cuts() {
+                    let crops: Vec<Img> = cut
+                        .iter()
+                        .map(|&t| rack::tile_crop(&strip, t, opts.inner_margin))
+                        .collect();
+                    if crops.iter().any(|c| c.width < 8 || c.height < 8) {
+                        continue;
+                    }
+                    let inputs: Vec<Img> = crops
+                        .iter()
+                        .map(|c| rack::tile_input(c, self.info.image_size))
+                        .collect();
+                    let mut tiles = self.classify(&inputs)?;
+                    apply_occupancy(&mut tiles, &vec![1.0; crops.len()]);
+                    for (cell, crop) in tiles.iter_mut().zip(&crops) {
+                        if rack::is_blank(crop) {
+                            cell.label = '?';
+                            cell.prob = 1.0;
+                        }
+                    }
+                    // The game has two blanks; plain light things look like
+                    // more of them, or like nothing else.
+                    let letters: Vec<f64> = tiles
+                        .iter()
+                        .filter(|c| c.label != '?')
+                        .map(|c| c.prob.max(1e-4).ln() as f64)
+                        .collect();
+                    if letters.is_empty() || tiles.len() - letters.len() > 2 {
+                        continue;
+                    }
+                    let fit = letters.iter().sum::<f64>() / letters.len() as f64;
+                    if std::env::var_os("OCR_DEBUG").is_some() {
+                        eprintln!(
+                            "rack: {} fit {fit:.2} height {:.0} spans {:.2?}",
+                            tiles.iter().map(|c| c.label).collect::<String>(),
+                            row.height,
+                            row.spans
+                        );
+                    }
+                    if fit < MIN_RACK_FIT {
+                        continue;
+                    }
+                    let blanks = tiles.len() - letters.len();
+                    let clear = fit - 0.1 * blanks as f64;
+                    if read.as_ref().is_none_or(|r| clear > r.0) {
+                        let score = letters.len() as f64 * fit
+                            + rack::evidence(letters.len(), blanks, row.height);
+                        read = Some((clear, score, tiles));
+                    }
+                }
+                if let Some((_, score, tiles)) = read {
+                    best = best.max(score);
+                    found.push((
+                        score,
+                        RackReading {
+                            tiles,
+                            corners: row.corners,
+                        },
+                    ));
+                }
+            }
+        }
+        Ok(vote(found))
+    }
 }
+
+/// The best reading, each letter chosen by all the good readings of the same
+/// tiles: found at several light levels, a row is not cut exactly the same,
+/// and a crop slightly off can turn a B into a very sure E.
+fn vote(mut found: Vec<(f64, RackReading)>) -> Option<RackReading> {
+    found.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let (best, mut reading) = found.first().cloned()?;
+    let [a, _, _, d] = reading.corners;
+    let height = (a[0] - d[0]).hypot(a[1] - d[1]);
+    let voters: Vec<&RackReading> = found
+        .iter()
+        .filter(|(score, r)| {
+            *score > best - VOTE_MARGIN
+                && r.tiles.len() == reading.tiles.len()
+                && r.corners
+                    .iter()
+                    .zip(&reading.corners)
+                    .all(|(p, q)| (p[0] - q[0]).hypot(p[1] - q[1]) < 0.4 * height)
+        })
+        .map(|f| &f.1)
+        .collect();
+    for (i, tile) in reading.tiles.iter_mut().enumerate() {
+        let mut votes: Vec<(char, f32)> = Vec::new();
+        for v in &voters {
+            let c = &v.tiles[i];
+            match votes.iter_mut().find(|x| x.0 == c.label) {
+                Some(x) => x.1 += c.prob,
+                None => votes.push((c.label, c.prob)),
+            }
+        }
+        if let Some(&(label, sum)) = votes.iter().max_by(|a, b| a.1.total_cmp(&b.1)) {
+            tile.label = label;
+            tile.prob = sum / voters.len() as f32;
+        }
+    }
+    Some(reading)
+}
+
+/// Readings this close to the best score take part in the vote.
+const VOTE_MARGIN: f64 = 1.0;
+
+/// Rows of light areas tried by [`BoardOcr::find_rack`], largest first.
+const MAX_ROWS: usize = 12;
+
+/// Mean log-probability of the letters below which a row is not a rack
+/// (a geometric mean of 0.7).
+const MIN_RACK_FIT: f64 = -0.35;
 
 /// The 15x15 grid turned a quarter turn clockwise: cell (r, c) moves to
 /// (c, N-1-r).

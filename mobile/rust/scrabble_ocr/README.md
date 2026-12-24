@@ -169,6 +169,25 @@ The latter takes the previous frame's corners, used only when too few empty
 squares are seen: about 55 ms per frame on a desktop core. The board reading turns the grid upright by
 itself (`"turns"` in the JSON).
 
+## Rack
+
+`src/rack.rs` finds the player's rack in a picture: light, nearly grey areas in
+line, at six light levels. `BoardOcr::find_rack` cuts each row into 1 to 7 equal
+tiles, lets the network tell which row and which cut read best, and settles
+each letter by a vote between the light levels. A tile with nothing dark on it
+is a blank. Tiles must stand out from what is behind them: on a white table the
+rack is not found.
+
+Tried on four Galaxy A40 photos of a rack (not in the repository, not used for
+training) and 80 altered copies (darker, blurred, turned, slanted, smaller,
+other table colours): all read right, except on a white table (4 more copies,
+no rack found). They come from one game with one set of tiles. About 100 ms per
+1440x1080 frame on a desktop.
+
+C ABI: `scrabble_ocr_find_rack_yuv420` (camera preview frame).
+`cargo run --release --example find_rack -- MODEL.onnx MODEL.json PHOTO...`
+reads photos.
+
 ## Android
 
 * `cargo ndk -t arm64-v8a build --release` builds `libscrabble_ocr.so`

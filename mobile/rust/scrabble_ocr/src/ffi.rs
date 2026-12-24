@@ -438,6 +438,147 @@ pub unsafe extern "C" fn scrabble_ocr_detect_pixels(
     })
 }
 
+/// A camera frame in YUV 4:2:0, as described for `scrabble_ocr_detect_yuv420`.
+struct YuvFrame {
+    y: *const u8,
+    u: *const u8,
+    v: *const u8,
+    width: usize,
+    height: usize,
+    y_row_stride: usize,
+    uv_row_stride: usize,
+    uv_pixel_stride: usize,
+}
+
+impl YuvFrame {
+    /// RGB image (BT.601, video range), reduced by an integer factor to at
+    /// most about `side`, and that factor.
+    ///
+    /// # Safety
+    /// The planes must have the sizes `scrabble_ocr_detect_yuv420` asks for.
+    unsafe fn to_rgb(&self, side: usize) -> Result<(Img, usize), String> {
+        let (w, h) = (self.width, self.height);
+        let (ys, uvs, uvp) = (self.y_row_stride, self.uv_row_stride, self.uv_pixel_stride);
+        if self.y.is_null()
+            || self.u.is_null()
+            || self.v.is_null()
+            || w < 2
+            || h < 2
+            || ys < w
+            || uvp == 0
+        {
+            return Err("bad YUV frame".into());
+        }
+        let f = w.max(h).div_ceil(side).max(1);
+        let (ow, oh) = (w / f, h / f);
+        let yb = std::slice::from_raw_parts(self.y, ys * (h - 1) + w);
+        let uv_len = uvs * (h / 2 - 1) + uvp * (w / 2 - 1) + 1;
+        let (ub, vb) = (
+            std::slice::from_raw_parts(self.u, uv_len),
+            std::slice::from_raw_parts(self.v, uv_len),
+        );
+        let mut rgb = vec![0u8; ow * oh * 3];
+        for oy in 0..oh {
+            for ox in 0..ow {
+                let (x0, y0) = (ox * f, oy * f);
+                let mut sum = 0u32;
+                for yy in y0..y0 + f {
+                    for xx in x0..x0 + f {
+                        sum += yb[yy * ys + xx] as u32;
+                    }
+                }
+                let luma = sum as f32 / (f * f) as f32;
+                let (cx, cy) = ((x0 + f / 2) / 2, (y0 + f / 2) / 2);
+                let ci = cy.min(h / 2 - 1) * uvs + cx.min(w / 2 - 1) * uvp;
+                let (cb, cr) = (ub[ci] as f32 - 128.0, vb[ci] as f32 - 128.0);
+                let l = 1.164 * (luma - 16.0);
+                let px = [l + 1.596 * cr, l - 0.392 * cb - 0.813 * cr, l + 2.017 * cb];
+                let o = (oy * ow + ox) * 3;
+                for k in 0..3 {
+                    rgb[o + k] = px[k].round().clamp(0.0, 255.0) as u8;
+                }
+            }
+        }
+        Ok((Img::from_raw(ow, oh, 3, rgb), f))
+    }
+}
+
+/// Find the rack in a camera frame and read its tiles. Same frame as
+/// `scrabble_ocr_detect_yuv420`, at full resolution up to 1920 pixels.
+/// `rotation` is the clockwise turn, in degrees, that shows the frame upright
+/// (the camera's sensor orientation). Result:
+/// `{"ok":true,"micros":…,"letters":"EIRSB?","probs":[…],"corners":[x0,y0,…,x3,y3]}`:
+/// tiles from left to right, `?` for a blank, corners around them in frame
+/// pixels (top-left, top-right, bottom-right, bottom-left as the letters are
+/// read), or `{"ok":false,"error":"no rack"}`.
+///
+/// # Safety
+/// `ocr` must come from `scrabble_ocr_new`; the planes as in
+/// `scrabble_ocr_detect_yuv420`.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn scrabble_ocr_find_rack_yuv420(
+    ocr: *mut BoardOcr,
+    y: *const u8,
+    u: *const u8,
+    v: *const u8,
+    width: u32,
+    height: u32,
+    y_row_stride: u32,
+    uv_row_stride: u32,
+    uv_pixel_stride: u32,
+    rotation: u32,
+) -> *mut c_char {
+    let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
+        let ocr = ocr.as_mut().ok_or("null ocr")?;
+        let t0 = Instant::now();
+        let frame = YuvFrame {
+            y,
+            u,
+            v,
+            width: width as usize,
+            height: height as usize,
+            y_row_stride: y_row_stride as usize,
+            uv_row_stride: uv_row_stride as usize,
+            uv_pixel_stride: uv_pixel_stride as usize,
+        };
+        let (img, f) = frame.to_rgb(1920)?;
+        let right = match rotation % 360 {
+            90 => [0.0, -1.0],
+            180 => [-1.0, 0.0],
+            270 => [0.0, 1.0],
+            _ => [1.0, 0.0],
+        };
+        let rack = ocr
+            .find_rack(&img, right, &OcrOptions::default())
+            .map_err(|e| e.to_string())?
+            .ok_or("no rack")?;
+        let probs: Vec<String> = rack
+            .tiles
+            .iter()
+            .map(|c| format!("{:.4}", c.prob))
+            .collect();
+        let corners: Vec<String> = rack
+            .corners
+            .iter()
+            .flatten()
+            .map(|v| format!("{:.2}", v * f as f64))
+            .collect();
+        Ok(format!(
+            "{{\"ok\":true,\"micros\":{},\"letters\":{},\"probs\":[{}],\"corners\":[{}]}}",
+            t0.elapsed().as_micros(),
+            json_str(&rack.letters()),
+            probs.join(","),
+            corners.join(",")
+        ))
+    }));
+    to_c(match r {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) => error_json(&e),
+        Err(_) => error_json("internal error"),
+    })
+}
+
 /// Find the grid in a camera frame in YUV 4:2:0 (Android's
 /// `ImageFormat.YUV_420_888`, as the Flutter camera plugin streams it).
 /// The frame is converted to RGB (BT.601, video range) while being reduced
@@ -467,52 +608,24 @@ pub unsafe extern "C" fn scrabble_ocr_detect_yuv420(
     previous: *const f64,
 ) -> *mut c_char {
     let r = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
-        let (w, h) = (width as usize, height as usize);
-        let (ys, uvs, uvp) = (
-            y_row_stride as usize,
-            uv_row_stride as usize,
-            uv_pixel_stride as usize,
-        );
-        if y.is_null() || u.is_null() || v.is_null() || w < 2 || h < 2 || ys < w || uvp == 0 {
-            return Err("bad YUV frame".into());
-        }
         let t0 = Instant::now();
         let side = if work_side == 0 {
             640
         } else {
             work_side as usize
         };
-        let f = w.max(h).div_ceil(side).max(1);
-        let (ow, oh) = (w / f, h / f);
-        let yb = std::slice::from_raw_parts(y, ys * (h - 1) + w);
-        let uv_len = uvs * (h / 2 - 1) + uvp * (w / 2 - 1) + 1;
-        let (ub, vb) = (
-            std::slice::from_raw_parts(u, uv_len),
-            std::slice::from_raw_parts(v, uv_len),
-        );
-        let mut rgb = vec![0u8; ow * oh * 3];
-        for oy in 0..oh {
-            for ox in 0..ow {
-                let (x0, y0) = (ox * f, oy * f);
-                let mut sum = 0u32;
-                for yy in y0..y0 + f {
-                    for xx in x0..x0 + f {
-                        sum += yb[yy * ys + xx] as u32;
-                    }
-                }
-                let luma = sum as f32 / (f * f) as f32;
-                let (cx, cy) = ((x0 + f / 2) / 2, (y0 + f / 2) / 2);
-                let ci = cy.min(h / 2 - 1) * uvs + cx.min(w / 2 - 1) * uvp;
-                let (cb, cr) = (ub[ci] as f32 - 128.0, vb[ci] as f32 - 128.0);
-                let l = 1.164 * (luma - 16.0);
-                let px = [l + 1.596 * cr, l - 0.392 * cb - 0.813 * cr, l + 2.017 * cb];
-                let o = (oy * ow + ox) * 3;
-                for k in 0..3 {
-                    rgb[o + k] = px[k].round().clamp(0.0, 255.0) as u8;
-                }
-            }
-        }
-        let img = Img::from_raw(ow, oh, 3, rgb);
+        let frame = YuvFrame {
+            y,
+            u,
+            v,
+            width: width as usize,
+            height: height as usize,
+            y_row_stride: y_row_stride as usize,
+            uv_row_stride: uv_row_stride as usize,
+            uv_pixel_stride: uv_pixel_stride as usize,
+        };
+        let (img, f) = frame.to_rgb(side)?;
+        let (ow, oh) = (img.width, img.height);
         let k = f as f64;
         let mut tracked = false;
         let mut found = None;

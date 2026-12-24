@@ -18,7 +18,8 @@ the APK. It has been tested on a Samsung Galaxy A40 (Android 11, arm64).
   a small CNN through ONNX Runtime, then cleaned up in two steps: tile colour decides
   whether a square is empty or occupied, and the dictionary corrects letters so that the
   words on the board are valid. Touch any square to fix it.
-- **Best move.** Type the rack (`?` = blank) to get the 10 best moves with their scores
+- **Best move.** Type the rack (`?` = blank), or read it with the camera button next to the
+  field, to get the 10 best moves with their scores
   and positions, preview a move on the board, and play it. The engine finds parallel plays
   and hooks, and adds the 50-point bonus for playing all 7 tiles. Dictionaries: French
   ODS8 (402,325 words) and a small English test list.

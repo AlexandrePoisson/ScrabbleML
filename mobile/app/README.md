@@ -63,6 +63,7 @@ Sous macOS, la bibliothèque s'appelle `libscrabble_core.dylib`. Sous Windows, e
 ## Fichiers
 
 * `lib/engine.dart` : liaison `dart:ffi` vers l'interface C du moteur (`../rust/scrabble_core/src/ffi.rs`).
+* `lib/rack_camera_page.dart` : lecture du chevalet avec la caméra (bouton à droite du champ).
 * `lib/main.dart` : interface (plateau, chevalet, résultats, mesure de vitesse).
 * `assets/` : copies de `../assets/dict/*.dawg` et de `../fixtures/best_moves.json`. Il faut les recopier si on les régénère.
 * iOS : le projet est créé, mais la liaison avec la bibliothèque statique Rust n'est pas encore faite (prévu à l'étape 4).

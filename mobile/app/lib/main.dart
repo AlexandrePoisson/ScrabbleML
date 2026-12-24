@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dictionary_page.dart';
 import 'engine.dart';
+import 'rack_camera_page.dart';
 import 'scan_page.dart';
 import 'training_page.dart';
 
@@ -273,6 +274,18 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  /// Reads the rack with the camera (rack_camera_page.dart).
+  Future<void> _scanRack() async {
+    final letters = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const RackCameraPage()));
+    if (letters == null || !mounted) return;
+    setState(() {
+      _rack.text = letters;
+      _result = null;
+      _selected = null;
+      _error = null;
+    });
+  }
+
   /// Runs the 34 reference positions (mobile/fixtures/best_moves.json).
   Future<void> _benchmark() async {
     setState(() {
@@ -429,7 +442,11 @@ class _HomePageState extends State<HomePage> {
                     onSubmitted: (_) => _run(),
                   ),
                 ),
-                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Lire le chevalet avec la caméra',
+                  icon: const Icon(Icons.photo_camera),
+                  onPressed: _busy ? null : _scanRack,
+                ),
                 FilledButton.icon(
                   onPressed: _busy ? null : _run,
                   icon: const Icon(Icons.search),

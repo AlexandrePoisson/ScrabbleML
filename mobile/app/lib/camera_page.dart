@@ -113,7 +113,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
         .detect(frame, previous: _previous)
         .then((d) {
           if (!mounted) return;
-          final corners = d == null ? null : [for (final c in d.corners) _toDisplay(c, img.width, img.height, sensor)];
+          final corners = d == null ? null : [for (final c in d.corners) frameToDisplay(c, img.width, img.height, sensor)];
           _previous = d?.corners;
           setState(() {
             _lastMs = d == null ? 0 : d.micros ~/ 1000;
@@ -128,18 +128,6 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
           if (mounted) setState(() => _error = 'Erreur de détection : $e');
         })
         .whenComplete(() => _detecting = false);
-  }
-
-  /// Sensor pixel -> 0..1 on the portrait preview (the frame turned by the
-  /// sensor orientation, clockwise).
-  static Offset _toDisplay((double, double) p, int w, int h, int sensor) {
-    final (x, y) = p;
-    return switch (sensor) {
-      90 => Offset((h - y) / h, x / w),
-      180 => Offset((w - x) / w, (h - y) / h),
-      270 => Offset(y / h, (w - x) / w),
-      _ => Offset(x / w, y / h),
-    };
   }
 
   /// The last 3 frames all found the board, and no corner moved more than
@@ -232,7 +220,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
                           fit: StackFit.expand,
                           children: [
                             CameraPreview(c),
-                            if (shown != null) CustomPaint(painter: _QuadPainter(shown, _stable())),
+                            if (shown != null) CustomPaint(painter: QuadPainter(shown, _stable())),
                           ],
                         ),
                       ),
@@ -290,8 +278,21 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   }
 }
 
-class _QuadPainter extends CustomPainter {
-  _QuadPainter(this.corners, this.stable);
+/// Sensor pixel -> 0..1 on the portrait preview (the frame turned by the
+/// sensor orientation, clockwise).
+Offset frameToDisplay((double, double) p, int w, int h, int sensor) {
+  final (x, y) = p;
+  return switch (sensor) {
+    90 => Offset((h - y) / h, x / w),
+    180 => Offset((w - x) / w, (h - y) / h),
+    270 => Offset(y / h, (w - x) / w),
+    _ => Offset(x / w, y / h),
+  };
+}
+
+/// Four corners (0..1 on the preview) and the lines between them.
+class QuadPainter extends CustomPainter {
+  QuadPainter(this.corners, this.stable);
   final List<Offset> corners;
   final bool stable;
 
@@ -309,5 +310,5 @@ class _QuadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QuadPainter old) => true;
+  bool shouldRepaint(QuadPainter old) => true;
 }

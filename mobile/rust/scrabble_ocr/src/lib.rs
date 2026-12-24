@@ -27,6 +27,7 @@ pub mod image;
 mod lattice;
 pub mod pil;
 pub mod pipeline;
+pub mod rack;
 pub mod words;
 
 #[cfg(feature = "onnx")]
