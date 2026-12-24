@@ -13,11 +13,11 @@ use scrabble_core::{generate, Board, Dawg, Dir, Lang, Rules};
 fn main() {
     let json = std::env::args().any(|a| a == "--json");
     let mobile = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let text = std::fs::read_to_string(mobile.join("fixtures/best_moves.json")).unwrap();
+    let text = std::fs::read_to_string(mobile.join("app/assets/best_moves.json")).unwrap();
     let v: serde_json::Value = serde_json::from_str(&text).unwrap();
 
     let t0 = Instant::now();
-    let bytes = std::fs::read(mobile.join("assets/dict/fr_ods8.dawg")).unwrap();
+    let bytes = std::fs::read(mobile.join("app/assets/fr_ods8.dawg")).unwrap();
     let ods8 = Dawg::from_bytes(&bytes).unwrap();
     let load = t0.elapsed();
 
@@ -29,7 +29,7 @@ fn main() {
             &ods8
         } else {
             other = Dawg::from_bytes(
-                &std::fs::read(mobile.join(format!("assets/dict/{dict}.dawg"))).unwrap(),
+                &std::fs::read(mobile.join(format!("app/assets/{dict}.dawg"))).unwrap(),
             )
             .unwrap();
             &other

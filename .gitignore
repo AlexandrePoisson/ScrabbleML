@@ -10,3 +10,6 @@ src/scrabble/__pycache__
 uv.lock
 tests/__pycache__
 webdata/cnn_images_photos/
+__pycache__/
+*.pyc
+.pytest_cache/

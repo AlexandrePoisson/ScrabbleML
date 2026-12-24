@@ -22,7 +22,11 @@ Rust scorer.
 
 Usage::
 
-    python -m scrabble.export_fixtures --out mobile/fixtures
+    python -m scrabble.export_fixtures
+
+``scoring.json`` goes to ``mobile/fixtures/`` (``--out``) and
+``best_moves.json`` to ``mobile/app/assets/`` (``--assets``), because the app
+ships it for its speed test. The Rust tests read both from there.
 """
 
 from __future__ import annotations
@@ -285,7 +289,10 @@ def scoring_cases(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Export Python-engine reference cases as JSON")
-    p.add_argument("--out", default=os.path.join(ROOT, "mobile", "fixtures"))
+    p.add_argument("--out", default=os.path.join(ROOT, "mobile", "fixtures"),
+                   help="directory for scoring.json")
+    p.add_argument("--assets", default=os.path.join(ROOT, "mobile", "app", "assets"),
+                   help="directory for best_moves.json (shipped in the app)")
     p.add_argument("--games", type=int, default=3)
     p.add_argument("--turns", type=int, default=8)
     p.add_argument("--scoring-per-board", type=int, default=40)
@@ -293,6 +300,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = p.parse_args(argv)
 
     os.makedirs(args.out, exist_ok=True)
+    os.makedirs(args.assets, exist_ok=True)
     dicts = _Dicts()
 
     best_cases: List[Dict[str, Any]] = []
@@ -321,13 +329,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "word_format": "uppercase = tile from rack or board, lowercase = blank tile",
         "dir": "H = left to right along a row, V = top to bottom along a column",
         "coords": "row and col are 0-based; (7, 7) is the centre star",
-        "dict": "dictionaries/<dict>.txt, compiled to mobile/assets/dict/<dict>.dawg",
+        "dict": "dictionaries/<dict>.txt, compiled to mobile/app/assets/<dict>.dawg",
         "notes": [
             "python_best is a lower bound: the Python engine misses parallel/hook plays",
             "scores exclude the 50-point bonus for using all 7 tiles",
         ],
     }
-    with open(os.path.join(args.out, "best_moves.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.assets, "best_moves.json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "cases": best_cases}, f, indent=1, ensure_ascii=False)
         f.write("\n")
     with open(os.path.join(args.out, "scoring.json"), "w", encoding="utf-8") as f:

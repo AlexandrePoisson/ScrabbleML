@@ -11,6 +11,7 @@ from scrabble.board import Board  # noqa: E402
 from scrabble.scoring import compute_play_score  # noqa: E402
 
 FIXTURES = os.path.join(ROOT, "mobile", "fixtures")
+ASSETS = os.path.join(ROOT, "mobile", "app", "assets")
 
 
 def test_scoring_fixtures_match_python_scorer():
@@ -24,13 +25,13 @@ def test_scoring_fixtures_match_python_scorer():
 
 
 def test_best_move_fixtures_are_well_formed():
-    with open(os.path.join(FIXTURES, "best_moves.json"), encoding="utf-8") as f:
+    with open(os.path.join(ASSETS, "best_moves.json"), encoding="utf-8") as f:
         cases = json.load(f)["cases"]
     names = [c["name"] for c in cases]
     assert len(names) == len(set(names))
     for c in cases:
         Board.from_string(c["board"])
-        assert os.path.exists(os.path.join(ROOT, "mobile", "assets", "dict", c["dict"] + ".dawg"))
+        assert os.path.exists(os.path.join(ASSETS, c["dict"] + ".dawg"))
         best = c["python_best"]
         if best is not None:
             board = Board.from_string(c["board"])
