@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ocr.dart';
+import 'settings.dart';
 
 class LiveCameraPage extends StatefulWidget {
   const LiveCameraPage({super.key, this.onPhoto, this.onNewBoard});
@@ -32,7 +33,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
   String? _error;
   bool _detecting = false;
   bool _capturing = false;
-  late bool _autoCapture = widget.onPhoto == null;
+  late bool _autoCapture = widget.onPhoto == null && settings.autoCapture;
 
   /// Photos taken in shooting mode: in all, and of the current board.
   int _taken = 0;
@@ -282,7 +283,7 @@ class _LiveCameraPageState extends State<LiveCameraPage> {
                   widget.onNewBoard?.call();
                   setState(() => _takenOfBoard = 0);
                 },
-          icon: const Icon(Icons.extension),
+          icon: const Icon(Icons.extension_rounded),
           label: const Text('Des lettres ont été posées'),
         ),
       ],

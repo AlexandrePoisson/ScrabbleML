@@ -82,8 +82,8 @@ void main() {
     await tester.pump();
     expect(find.textContaining('2 vue(s), 1 prête(s)'), findsOneWidget);
     expect(find.text('Plateau 2'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(find.byIcon(Icons.edit), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
   });
 
   testWidgets('labels the other views of a checked board', (tester) async {

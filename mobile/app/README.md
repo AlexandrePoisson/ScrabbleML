@@ -1,7 +1,8 @@
-# ScrabbleML : appli de test du moteur (Flutter + Rust)
+# ScrabbleML : l'appli (Flutter + Rust)
 
-Cette appli de test permet de saisir un plateau et un chevalet. Elle affiche les 10 meilleurs coups trouvés par le moteur Rust
-(`../rust/scrabble_core`) et le temps de calcul. Le bouton « Mesurer la vitesse » lance les
+La page d'accueil mène à la partie (plateau photographié ou saisi, chevalet, meilleurs coups trouvés par le moteur Rust
+`../rust/scrabble_core`), au dictionnaire, aux photos d'entraînement et aux réglages : dictionnaire, bonus de 50 points,
+nombre de coups proposés, photo automatique, thème. Dans les réglages, « Mesurer la vitesse » lance les
 34 positions de référence (`../fixtures/best_moves.json`) et affiche le temps moyen et le temps maximum mesurés sur le
 téléphone. Tout fonctionne hors ligne : le dictionnaire ODS8 (449 Ko) est inclus dans l'appli.
 
@@ -63,6 +64,10 @@ Sous macOS, la bibliothèque s'appelle `libscrabble_core.dylib`. Sous Windows, e
 ## Fichiers
 
 * `lib/engine.dart` : liaison `dart:ffi` vers l'interface C du moteur (`../rust/scrabble_core/src/ffi.rs`).
-* `lib/main.dart` : interface (plateau, chevalet, résultats, mesure de vitesse).
+* `lib/home_page.dart` : page d'accueil. `lib/main.dart` : démarrage et page de jeu (plateau, chevalet, résultats).
+* `lib/settings.dart` et `lib/settings_page.dart` : réglages, gardés dans `settings.json` sur le téléphone.
+* `lib/theme.dart` : couleurs, tuiles et pastilles d'icônes communes aux pages.
+* `tool/icon/` : dessins SVG de l'icône de l'appli. Après une modification, `python tool/icon/make_icons.py` refait les
+  images Android et iOS.
 * `assets/` : copies de `../assets/dict/*.dawg` et de `../fixtures/best_moves.json`. Il faut les recopier si on les régénère.
 * iOS : le projet est créé, mais la liaison avec la bibliothèque statique Rust n'est pas encore faite (prévu à l'étape 4).

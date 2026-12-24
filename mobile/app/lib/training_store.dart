@@ -1,4 +1,4 @@
-// Debug mode: keep board photos with their corrected reading, to retrain
+// Training photos: keep board photos with their corrected reading, to retrain
 // the tile CNN later. Each sample is a folder in the app's documents:
 //
 //   training/<time>/photo.png   the photo as read (reduced, upright), or
@@ -35,9 +35,6 @@ class Shot {
 }
 
 class TrainingStore {
-  /// Debug mode is on for the app's lifetime once switched on.
-  static bool debugMode = false;
-
   /// Where the samples are, instead of the app's documents (tests).
   static Directory? root;
 

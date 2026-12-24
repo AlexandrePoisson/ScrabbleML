@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'camera_page.dart';
 import 'ocr.dart';
 import 'photo.dart';
+import 'settings.dart';
 import 'shot_labeler.dart';
 import 'training_store.dart';
 
@@ -225,7 +226,7 @@ class _ScanPageState extends State<ScanPage> {
     });
   }
 
-  /// The reading as the CNN gave it, turned like [_rows] (for the debug
+  /// The reading as the CNN gave it, turned like [_rows] (for the training
   /// sample's "read" field): same turns applied to the original rows.
   int _userTurns = 0;
 
@@ -330,25 +331,20 @@ class _ScanPageState extends State<ScanPage> {
         actions: widget.shot != null
             ? null
             : [
-                IconButton(
-                  tooltip: TrainingStore.debugMode ? 'Mode debug activé' : 'Mode debug',
-                  icon: Icon(Icons.bug_report, color: TrainingStore.debugMode ? Colors.orange : null),
-                  onPressed: () => setState(() => TrainingStore.debugMode = !TrainingStore.debugMode),
-                ),
-                if (TrainingStore.debugMode)
+                if (settings.keepPhotos)
                   IconButton(
                     tooltip: 'Exporter les photos gardées',
-                    icon: const Icon(Icons.ios_share),
+                    icon: const Icon(Icons.ios_share_rounded),
                     onPressed: _export,
                   ),
                 IconButton(
                   tooltip: 'Prendre une photo',
-                  icon: const Icon(Icons.photo_camera),
+                  icon: const Icon(Icons.photo_camera_rounded),
                   onPressed: _busy ? null : () => _pick(ImageSource.camera),
                 ),
                 IconButton(
                   tooltip: 'Choisir une photo',
-                  icon: const Icon(Icons.photo_library),
+                  icon: const Icon(Icons.photo_library_rounded),
                   onPressed: _busy ? null : () => _pick(ImageSource.gallery),
                 ),
               ],
@@ -362,13 +358,13 @@ class _ScanPageState extends State<ScanPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     FilledButton.icon(
-                      icon: const Icon(Icons.photo_camera),
+                      icon: const Icon(Icons.photo_camera_rounded),
                       label: const Text('Prendre une photo du plateau'),
                       onPressed: _busy ? null : () => _pick(ImageSource.camera),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.photo_library),
+                      icon: const Icon(Icons.photo_library_rounded),
                       label: const Text('Choisir dans la galerie'),
                       onPressed: _busy ? null : () => _pick(ImageSource.gallery),
                     ),
@@ -494,11 +490,11 @@ class _ScanPageState extends State<ScanPage> {
             alignment: WrapAlignment.end,
             children: [
               OutlinedButton(onPressed: () => setState(() => _rows = null), child: const Text('Revoir les coins')),
-              OutlinedButton.icon(onPressed: _turn, icon: const Icon(Icons.rotate_right), label: const Text('Tourner')),
-              if (TrainingStore.debugMode && widget.shot == null)
+              OutlinedButton.icon(onPressed: _turn, icon: const Icon(Icons.rotate_right_rounded), label: const Text('Tourner')),
+              if (settings.keepPhotos && widget.shot == null)
                 OutlinedButton.icon(
                   onPressed: _saveSample,
-                  icon: const Icon(Icons.save_alt),
+                  icon: const Icon(Icons.save_alt_rounded),
                   label: const Text('Garder pour l\'entraînement'),
                 ),
               if (widget.shot != null)
