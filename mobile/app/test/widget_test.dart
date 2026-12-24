@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrabbleml/game.dart';
@@ -100,6 +101,21 @@ void main() {
     expect(settings.bingo, isFalse);
     expect(settings.dict.lang, 'EN');
     expect(Theme.of(tester.element(find.text('Thème'))).brightness, Brightness.dark);
+  });
+
+  testWidgets('settings show which build is installed', (tester) async {
+    const channel = MethodChannel('scrabbleml/build');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (_) async => {'version': '1.0.0', 'source': 'main · commit ca7f37c', 'date': '24/12/2026 à 11:30'},
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    await start(tester);
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('1.0.0 · main · commit ca7f37c\nCompilée le 24/12/2026 à 11:30'), findsOneWidget);
   });
 
   testWidgets('changing the bonus searches again', (tester) async {

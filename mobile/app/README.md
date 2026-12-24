@@ -39,6 +39,12 @@ flutter build apk --release --split-per-abi
 adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
+## Savoir quelle version est installée
+
+Dans l'appli : *Réglages > À propos > Version installée*. On y voit la branche, le commit et la date de compilation ;
+« (modifié) » signale des changements non commités. Gradle les inscrit à chaque build (`android/app/build.gradle.kts`),
+sans option à ajouter. Pour comparer avec le dépôt : `git log --oneline -1`.
+
 ## Problèmes fréquents
 
 * **`Android NDK 28.2.13676358 not found`** : installez cette version (étape 2 des prérequis), ou faites pointer

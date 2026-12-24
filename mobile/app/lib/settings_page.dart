@@ -1,8 +1,10 @@
 // Settings page: every change applies and is saved at once.
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'benchmark.dart';
+import 'build_info.dart';
 import 'settings.dart';
 import 'theme.dart';
 import 'training_store.dart';
@@ -18,6 +20,15 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _exporting = false;
   bool _measuring = false;
   String? _bench;
+  String _build = '…';
+
+  @override
+  void initState() {
+    super.initState();
+    buildInfo().then((text) {
+      if (mounted) setState(() => _build = text);
+    });
+  }
 
   static const _themes = {
     ThemeMode.system: 'Comme le téléphone',
@@ -169,6 +180,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   subtitle: Text(_bench ?? '34 positions de référence'),
                   enabled: !_measuring,
                   onTap: _measure,
+                ),
+              ]),
+              _Section('À propos', [
+                ListTile(
+                  leading: const IconBadge(Icons.info_rounded, badgePlum, size: 40),
+                  title: const Text('Version installée'),
+                  subtitle: Text(_build),
+                  trailing: const Icon(Icons.copy_rounded),
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: _build));
+                    _say('Version copiée.');
+                  },
                 ),
               ]),
             ],
